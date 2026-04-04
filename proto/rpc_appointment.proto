@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package proto;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message Appointment {
+    int64 id = 1;
+    int64 owner_id = 2;
+    int64 booker_id = 3;
+    string title = 4;
+    google.protobuf.Timestamp start_at = 5;
+    google.protobuf.Timestamp stop_at = 6;
+}
+
+message CreateAppointmentRequest {
+    int64 owner_id = 1;
+    int64 booker_id = 2;
+    string title = 3;
+    google.protobuf.Timestamp start_at = 4;
+    google.protobuf.Timestamp stop_at = 5;
+}
+
+message CreateAppointmentResponse {
+    bool success = 1;
+    string message = 2; 
+    Appointment data = 3;
+    optional string error = 4;
+}
+
+message UpdateAppointmentRequest {
+    int64 id = 1;
+    int64 owner_id = 2;
+    int64 booker_id = 3;
+    string title = 4;
+    google.protobuf.Timestamp start_at = 5;
+    google.protobuf.Timestamp stop_at = 6;
+}
+
+message UpdateAppointmentResponse {
+    bool success = 1;
+    string message = 2; 
+    Appointment data = 3;
+    optional string error = 4;
+}
+
+message GetAppointmentRequest {
+    int64 id = 1;
+}
+
+message GetAppointmentResponse {
+    bool success = 1;
+    string message = 2;
+    Appointment data = 3;
+    optional string error = 4;
+}
+
+message ListAppointmentsRequest {
+    int64 user_id = 1;
+    int32 limit = 2;
+    int32 offset = 3;
+    google.protobuf.Timestamp start_at = 4;
+    google.protobuf.Timestamp stop_at = 5;
+}
+
+message ListAppointmentsResponse {
+    bool success = 1;
+    string message = 2;
+    repeated Appointment data = 3;
+    optional string error = 4;
+}
+
+message DeleteAppointmentRequest {
+    int64 id = 1;
+    int64 user_id = 2;
+}
+
+message DeleteAppointmentResponse {
+    bool success = 1;
+    string message = 2;
+    optional string error = 4;
+}

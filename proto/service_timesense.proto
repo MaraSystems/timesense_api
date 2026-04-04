@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package proto;
+
+import "google/api/annotations.proto";
+import "rpc_user.proto";
+import "rpc_appointment.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+// TimeSense is a gRPC service that provides methods for managing users and appointments.
+service TimeSense {
+    // Ping is a simple method that can be used to check if the service is alive.
+    rpc Ping (google.protobuf.Empty) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+        get: "/v1/ping"
+        };
+    }
+
+    //< Create a new user
+    rpc CreateUser (CreateUserRequest) returns (CreateUserResponse) {
+        option (google.api.http) = {
+        post: "/v1/users"
+        body: "*"
+        };
+    }
+
+    // Get a user by ID
+    rpc GetUser (GetUserRequest) returns (GetUserResponse) {
+        option (google.api.http) = {
+        get: "/v1/users/{id}"
+        };
+    }
+
+    // Create a new appointment
+    rpc CreateAppointment (CreateAppointmentRequest) returns (CreateAppointmentResponse) {
+        option (google.api.http) = {
+        post: "/v1/appointments"
+        body: "*"
+        };
+    }
+
+    // Update an existing appointment
+    rpc UpdateAppointment (UpdateAppointmentRequest) returns (UpdateAppointmentResponse) {
+        option (google.api.http) = {
+        put: "/v1/appointments/{id}"
+        body: "*"
+        };
+    }
+
+    // Get an appointment by ID
+    rpc GetAppointment (GetAppointmentRequest) returns (GetAppointmentResponse) {
+        option (google.api.http) = {
+        get: "/v1/appointments/{id}"
+        };
+    }
+
+    // List all appointments for a user
+    rpc ListAppointments (ListAppointmentsRequest) returns (ListAppointmentsResponse) {
+        option (google.api.http) = {
+        get: "/v1/appointments"
+        };
+    }
+
+    // Delete an appointment by ID
+    rpc DeleteAppointment (DeleteAppointmentRequest) returns (DeleteAppointmentResponse) {
+        option (google.api.http) = {
+        delete: "/v1/appointments/{id}"
+        };
+    }
+}
