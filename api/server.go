@@ -6,6 +6,7 @@ import (
 	"net"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/domains/users"
 	"github.com/MaraSystems/timesense/pb"
 	"github.com/MaraSystems/timesense/utils"
 	"google.golang.org/grpc"
@@ -15,14 +16,16 @@ import (
 
 type Server struct {
 	pb.UnimplementedTimeSenseServer
-	Config *utils.Config
-	Store  db.Store
+	config      *utils.Config
+	store       db.Store
+	userHandler users.Handler
 }
 
 func NewServer(config *utils.Config, store db.Store) Server {
 	server := Server{
-		Config: config,
-		Store:  store,
+		config:      config,
+		store:       store,
+		userHandler: *users.NewHandler(config, store),
 	}
 
 	return server
@@ -44,7 +47,7 @@ func (s *Server) Start() error {
 	pb.RegisterTimeSenseServer(server, s)
 	reflection.Register(server)
 
-	listener, err := net.Listen("tcp", ":"+s.Config.ServerPort)
+	listener, err := net.Listen("tcp", ":"+s.config.ServerPort)
 	if err != nil {
 		log.Fatal("unable to create listener: " + err.Error())
 		return err

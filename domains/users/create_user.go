@@ -1,4 +1,4 @@
-package api
+package users
 
 import (
 	"context"
@@ -11,18 +11,18 @@ import (
 
 var ErrUserAlreadyExists = errors.New("user with the given email already exists")
 
-func (s *Server) CreateUser(ctx context.Context, req *pb.CreateUserRequest) (*pb.CreateUserResponse, error) {
+func (h *Handler) CreateUserService(ctx context.Context, req *pb.CreateUserRequest) (*pb.CreateUserResponse, error) {
 	// validate the request
 	if _, err := mail.ParseAddress(req.Email); err != nil {
 		return nil, errors.New("invalid email address")
 	}
 
-	existingUser, err := s.Store.GetUserByEmail(ctx, req.Email)
+	existingUser, err := h.store.GetUserByEmail(ctx, req.Email)
 	if err == nil && existingUser.ID != 0 {
 		return nil, ErrUserAlreadyExists
 	}
 
-	user, err := s.Store.CreateUser(ctx, req.Email)
+	user, err := h.store.CreateUser(ctx, req.Email)
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %w", err)
 	}

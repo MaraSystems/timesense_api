@@ -1,4 +1,4 @@
-package api
+package users
 
 import (
 	"database/sql"
@@ -74,12 +74,12 @@ func TestGetUser(t *testing.T) {
 			store := mockdb.NewMockStore(ctrl)
 			id := tc.builder(store)
 
-			server := TestServer(store)
+			server := NewHandler(&utils.Config{}, store)
 			req := &pb.GetUserRequest{
 				Id: id,
 			}
 
-			res, err := server.GetUser(t.Context(), req)
+			res, err := server.GetUserService(t.Context(), req)
 			tc.checker(res, err)
 		})
 	}

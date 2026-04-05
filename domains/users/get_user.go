@@ -1,4 +1,4 @@
-package api
+package users
 
 import (
 	"context"
@@ -11,8 +11,8 @@ import (
 
 var ErrUserDoesNotExist = errors.New("user does not exist")
 
-func (s *Server) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserResponse, error) {
-	user, err := s.Store.GetUserById(ctx, req.GetId())
+func (s *Handler) GetUserService(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserResponse, error) {
+	user, err := s.store.GetUserById(ctx, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrUserDoesNotExist
