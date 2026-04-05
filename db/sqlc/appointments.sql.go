@@ -5,47 +5,45 @@ package db
 
 import (
 	"context"
-	"database/sql"
-	"time"
 )
 
 const createAppointment = `-- name: CreateAppointment :one
 INSERT INTO appointments (
-  owner_id,
+  calendar_id,
   booker_id,
   title,
-  start_at,
-  stop_at
+  start_time,
+  stop_time
 ) VALUES (
   $1, $2, $3, $4, $5
 )
-RETURNING id, owner_id, booker_id, title, start_at, stop_at, updated_at, created_at
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, updated_at, created_at
 `
 
 type CreateAppointmentParams struct {
-	OwnerID  sql.NullInt64 `json:"owner_id"`
-	BookerID sql.NullInt64 `json:"booker_id"`
-	Title    string        `json:"title"`
-	StartAt  time.Time     `json:"start_at"`
-	StopAt   time.Time     `json:"stop_at"`
+	CalendarID int64  `json:"calendar_id"`
+	BookerID   int64  `json:"booker_id"`
+	Title      string `json:"title"`
+	StartTime  int32  `json:"start_time"`
+	StopTime   int32  `json:"stop_time"`
 }
 
 func (q *Queries) CreateAppointment(ctx context.Context, arg CreateAppointmentParams) (Appointment, error) {
 	row := q.db.QueryRowContext(ctx, createAppointment,
-		arg.OwnerID,
+		arg.CalendarID,
 		arg.BookerID,
 		arg.Title,
-		arg.StartAt,
-		arg.StopAt,
+		arg.StartTime,
+		arg.StopTime,
 	)
 	var i Appointment
 	err := row.Scan(
 		&i.ID,
-		&i.OwnerID,
+		&i.CalendarID,
 		&i.BookerID,
 		&i.Title,
-		&i.StartAt,
-		&i.StopAt,
+		&i.StartTime,
+		&i.StopTime,
 		&i.UpdatedAt,
 		&i.CreatedAt,
 	)
@@ -63,7 +61,7 @@ func (q *Queries) DeleteAppointment(ctx context.Context, id int64) error {
 }
 
 const getAppointment = `-- name: GetAppointment :one
-SELECT id, owner_id, booker_id, title, start_at, stop_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, updated_at, created_at FROM appointments
 WHERE id = $1 
 LIMIT 1
 `
@@ -73,11 +71,11 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 	var i Appointment
 	err := row.Scan(
 		&i.ID,
-		&i.OwnerID,
+		&i.CalendarID,
 		&i.BookerID,
 		&i.Title,
-		&i.StartAt,
-		&i.StopAt,
+		&i.StartTime,
+		&i.StopTime,
 		&i.UpdatedAt,
 		&i.CreatedAt,
 	)
@@ -85,7 +83,7 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 }
 
 const getAppointmentForUpdate = `-- name: GetAppointmentForUpdate :one
-SELECT id, owner_id, booker_id, title, start_at, stop_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, updated_at, created_at FROM appointments
 WHERE id = $1 
 LIMIT 1
 FOR NO KEY UPDATE
@@ -96,11 +94,11 @@ func (q *Queries) GetAppointmentForUpdate(ctx context.Context, id int64) (Appoin
 	var i Appointment
 	err := row.Scan(
 		&i.ID,
-		&i.OwnerID,
+		&i.CalendarID,
 		&i.BookerID,
 		&i.Title,
-		&i.StartAt,
-		&i.StopAt,
+		&i.StartTime,
+		&i.StopTime,
 		&i.UpdatedAt,
 		&i.CreatedAt,
 	)
@@ -108,21 +106,21 @@ func (q *Queries) GetAppointmentForUpdate(ctx context.Context, id int64) (Appoin
 }
 
 const listAppointments = `-- name: ListAppointments :many
-SELECT id, owner_id, booker_id, title, start_at, stop_at, updated_at, created_at FROM appointments
-WHERE owner_id = $1
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, updated_at, created_at FROM appointments
+WHERE calendar_id = $1
 ORDER BY id
 LIMIT $2
 OFFSET $3
 `
 
 type ListAppointmentsParams struct {
-	OwnerID sql.NullInt64 `json:"owner_id"`
-	Limit   int32         `json:"limit"`
-	Offset  int32         `json:"offset"`
+	CalendarID int64 `json:"calendar_id"`
+	Limit      int32 `json:"limit"`
+	Offset     int32 `json:"offset"`
 }
 
 func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsParams) ([]Appointment, error) {
-	rows, err := q.db.QueryContext(ctx, listAppointments, arg.OwnerID, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listAppointments, arg.CalendarID, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
@@ -132,11 +130,11 @@ func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsPara
 		var i Appointment
 		if err := rows.Scan(
 			&i.ID,
-			&i.OwnerID,
+			&i.CalendarID,
 			&i.BookerID,
 			&i.Title,
-			&i.StartAt,
-			&i.StopAt,
+			&i.StartTime,
+			&i.StopTime,
 			&i.UpdatedAt,
 			&i.CreatedAt,
 		); err != nil {
@@ -157,35 +155,35 @@ const updateAppointment = `-- name: UpdateAppointment :one
 UPDATE appointments 
 SET 
   title = COALESCE($1, title),
-  start_at = COALESCE($2, start_at),
-  stop_at = COALESCE($3, stop_at),
+  start_time = COALESCE($2, start_time),
+  stop_time = COALESCE($3, stop_time),
   updated_at = now()
 WHERE id = $4
-RETURNING id, owner_id, booker_id, title, start_at, stop_at, updated_at, created_at
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, updated_at, created_at
 `
 
 type UpdateAppointmentParams struct {
-	Title   string    `json:"title"`
-	StartAt time.Time `json:"start_at"`
-	StopAt  time.Time `json:"stop_at"`
-	ID      int64     `json:"id"`
+	Title     string `json:"title"`
+	StartTime int32  `json:"start_time"`
+	StopTime  int32  `json:"stop_time"`
+	ID        int64  `json:"id"`
 }
 
 func (q *Queries) UpdateAppointment(ctx context.Context, arg UpdateAppointmentParams) (Appointment, error) {
 	row := q.db.QueryRowContext(ctx, updateAppointment,
 		arg.Title,
-		arg.StartAt,
-		arg.StopAt,
+		arg.StartTime,
+		arg.StopTime,
 		arg.ID,
 	)
 	var i Appointment
 	err := row.Scan(
 		&i.ID,
-		&i.OwnerID,
+		&i.CalendarID,
 		&i.BookerID,
 		&i.Title,
-		&i.StartAt,
-		&i.StopAt,
+		&i.StartTime,
+		&i.StopTime,
 		&i.UpdatedAt,
 		&i.CreatedAt,
 	)

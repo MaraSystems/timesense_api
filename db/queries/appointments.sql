@@ -1,10 +1,10 @@
 -- name: CreateAppointment :one
 INSERT INTO appointments (
-  owner_id,
+  calendar_id,
   booker_id,
   title,
-  start_at,
-  stop_at
+  start_time,
+  stop_time
 ) VALUES (
   $1, $2, $3, $4, $5
 )
@@ -23,7 +23,7 @@ FOR NO KEY UPDATE;
 
 -- name: ListAppointments :many
 SELECT * FROM appointments
-WHERE owner_id = $1
+WHERE calendar_id = $1
 ORDER BY id
 LIMIT $2
 OFFSET $3;
@@ -32,8 +32,8 @@ OFFSET $3;
 UPDATE appointments 
 SET 
   title = COALESCE(sqlc.arg(title), title),
-  start_at = COALESCE(sqlc.arg(start_at), start_at),
-  stop_at = COALESCE(sqlc.arg(stop_at), stop_at),
+  start_time = COALESCE(sqlc.arg(start_time), start_time),
+  stop_time = COALESCE(sqlc.arg(stop_time), stop_time),
   updated_at = now()
 WHERE id = sqlc.arg(id)
 RETURNING *;

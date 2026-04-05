@@ -1,7 +1,6 @@
 package db
 
 import (
-	"database/sql"
 	"testing"
 	"time"
 
@@ -11,23 +10,24 @@ import (
 )
 
 func createRandomAppointment(t *testing.T) Appointment {
-	owner := createRandomUser(t)
+	calendar := createRandomCalendar(t)
 	booker := createRandomUser(t)
+	start := time.Hour * 12
 
 	arg := CreateAppointmentParams{
-		OwnerID:  sql.NullInt64{Int64: owner.ID, Valid: true},
-		BookerID: sql.NullInt64{Int64: booker.ID, Valid: true},
-		Title:    utils.RandomString(10),
-		StartAt:  time.Now(),
-		StopAt:   utils.RandomTime(time.Now(), time.Now().Add(time.Hour)),
+		CalendarID: calendar.ID,
+		BookerID:   booker.ID,
+		Title:      utils.RandomString(10),
+		StartTime:  int32(start),
+		StopTime:   int32(start + (time.Minute * 30)),
 	}
 
 	appointment, err := testQueries.CreateAppointment(t.Context(), arg)
 	require.NoError(t, err)
 	require.NotEmpty(t, appointment)
 
-	require.Equal(t, owner.ID, appointment.OwnerID.Int64)
-	require.Equal(t, booker.ID, appointment.BookerID.Int64)
+	require.Equal(t, calendar.ID, appointment.CalendarID)
+	require.Equal(t, booker.ID, appointment.BookerID)
 	require.NotZero(t, appointment.ID)
 	require.NotZero(t, appointment.CreatedAt)
 
@@ -67,9 +67,9 @@ func TestListAppointments(t *testing.T) {
 	}
 
 	arg := ListAppointmentsParams{
-		Limit:   5,
-		Offset:  0,
-		OwnerID: firstAppointment.OwnerID,
+		Limit:      5,
+		Offset:     0,
+		CalendarID: firstAppointment.CalendarID,
 	}
 
 	appointments, err := testQueries.ListAppointments(t.Context(), arg)

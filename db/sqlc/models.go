@@ -4,18 +4,30 @@ package db
 
 import (
 	"database/sql"
-	"time"
 )
 
 type Appointment struct {
-	ID        int64         `json:"id"`
-	OwnerID   sql.NullInt64 `json:"owner_id"`
-	BookerID  sql.NullInt64 `json:"booker_id"`
-	Title     string        `json:"title"`
-	StartAt   time.Time     `json:"start_at"`
-	StopAt    time.Time     `json:"stop_at"`
-	UpdatedAt sql.NullTime  `json:"updated_at"`
-	CreatedAt sql.NullTime  `json:"created_at"`
+	ID         int64        `json:"id"`
+	CalendarID int64        `json:"calendar_id"`
+	BookerID   int64        `json:"booker_id"`
+	Title      string       `json:"title"`
+	StartTime  int32        `json:"start_time"`
+	StopTime   int32        `json:"stop_time"`
+	UpdatedAt  sql.NullTime `json:"updated_at"`
+	CreatedAt  sql.NullTime `json:"created_at"`
+}
+
+type Calendar struct {
+	ID           int64        `json:"id"`
+	OwnerID      int64        `json:"owner_id"`
+	Title        string       `json:"title"`
+	SlotDuration int32        `json:"slot_duration"`
+	LifeSpan     int32        `json:"life_span"`
+	StartTime    int32        `json:"start_time"`
+	StopTime     int32        `json:"stop_time"`
+	DaysOff      []int32      `json:"days_off"`
+	UpdatedAt    sql.NullTime `json:"updated_at"`
+	CreatedAt    sql.NullTime `json:"created_at"`
 }
 
 type User struct {
