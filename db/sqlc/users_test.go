@@ -25,10 +25,22 @@ func TestCreateUser(t *testing.T) {
 	createRandomUser(t)
 }
 
-func TestGetUser(t *testing.T) {
+func TestGetUserById(t *testing.T) {
 	randomUser := createRandomUser(t)
 
-	user, err := testQueries.GetUser(t.Context(), randomUser.ID)
+	user, err := testQueries.GetUserById(t.Context(), randomUser.ID)
+	require.NoError(t, err)
+	require.NotEmpty(t, user)
+
+	require.Equal(t, randomUser.Email, user.Email)
+	require.NotZero(t, user.ID)
+	require.NotZero(t, user.CreatedAt)
+}
+
+func TestGetUserByEmail(t *testing.T) {
+	randomUser := createRandomUser(t)
+
+	user, err := testQueries.GetUserByEmail(t.Context(), randomUser.Email)
 	require.NoError(t, err)
 	require.NotEmpty(t, user)
 

@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package proto;
+package pb;
 
 import "google/protobuf/timestamp.proto";
 
@@ -27,7 +27,6 @@ message CreateAppointmentResponse {
     bool success = 1;
     string message = 2; 
     Appointment data = 3;
-    optional string error = 4;
 }
 
 message UpdateAppointmentRequest {
@@ -43,7 +42,6 @@ message UpdateAppointmentResponse {
     bool success = 1;
     string message = 2; 
     Appointment data = 3;
-    optional string error = 4;
 }
 
 message GetAppointmentRequest {
@@ -54,7 +52,6 @@ message GetAppointmentResponse {
     bool success = 1;
     string message = 2;
     Appointment data = 3;
-    optional string error = 4;
 }
 
 message ListAppointmentsRequest {
@@ -69,7 +66,6 @@ message ListAppointmentsResponse {
     bool success = 1;
     string message = 2;
     repeated Appointment data = 3;
-    optional string error = 4;
 }
 
 message DeleteAppointmentRequest {
@@ -80,5 +76,4 @@ message DeleteAppointmentRequest {
 message DeleteAppointmentResponse {
     bool success = 1;
     string message = 2;
-    optional string error = 4;
 }

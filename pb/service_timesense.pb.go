@@ -7,12 +7,13 @@
 package pb
 
 import (
+	reflect "reflect"
+	unsafe "unsafe"
+
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
-	reflect "reflect"
-	unsafe "unsafe"
 )
 
 const (
@@ -26,53 +27,53 @@ var File_service_timesense_proto protoreflect.FileDescriptor
 
 const file_service_timesense_proto_rawDesc = "" +
 	"\n" +
-	"\x17service_timesense.proto\x12\x05proto\x1a\x1cgoogle/api/annotations.proto\x1a\x0erpc_user.proto\x1a\x15rpc_appointment.proto\x1a\x1bgoogle/protobuf/empty.proto2\xc3\x06\n" +
+	"\x17service_timesense.proto\x12\x02pb\x1a\x1cgoogle/api/annotations.proto\x1a\x0erpc_user.proto\x1a\x15rpc_appointment.proto\x1a\x1bgoogle/protobuf/empty.proto2\x99\x06\n" +
 	"\tTimeSense\x12H\n" +
 	"\x04Ping\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x10\x82\xd3\xe4\x93\x02\n" +
-	"\x12\b/v1/ping\x12W\n" +
+	"\x12\b/v1/ping\x12Q\n" +
 	"\n" +
-	"CreateUser\x12\x18.proto.CreateUserRequest\x1a\x19.proto.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12P\n" +
-	"\aGetUser\x12\x15.proto.GetUserRequest\x1a\x16.proto.GetUserResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/users/{id}\x12s\n" +
-	"\x11CreateAppointment\x12\x1f.proto.CreateAppointmentRequest\x1a .proto.CreateAppointmentResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/appointments\x12x\n" +
-	"\x11UpdateAppointment\x12\x1f.proto.UpdateAppointmentRequest\x1a .proto.UpdateAppointmentResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/v1/appointments/{id}\x12l\n" +
-	"\x0eGetAppointment\x12\x1c.proto.GetAppointmentRequest\x1a\x1d.proto.GetAppointmentResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/appointments/{id}\x12m\n" +
-	"\x10ListAppointments\x12\x1e.proto.ListAppointmentsRequest\x1a\x1f.proto.ListAppointmentsResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/appointments\x12u\n" +
-	"\x11DeleteAppointment\x12\x1f.proto.DeleteAppointmentRequest\x1a .proto.DeleteAppointmentResponse\"\x1d\x82\xd3\xe4\x93\x02\x17*\x15/v1/appointments/{id}B(Z&github.com/MaraSystems/timesense/pb;pbb\x06proto3"
+	"CreateUser\x12\x15.pb.CreateUserRequest\x1a\x16.pb.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12J\n" +
+	"\aGetUser\x12\x12.pb.GetUserRequest\x1a\x13.pb.GetUserResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/users/{id}\x12m\n" +
+	"\x11CreateAppointment\x12\x1c.pb.CreateAppointmentRequest\x1a\x1d.pb.CreateAppointmentResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/appointments\x12r\n" +
+	"\x11UpdateAppointment\x12\x1c.pb.UpdateAppointmentRequest\x1a\x1d.pb.UpdateAppointmentResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/v1/appointments/{id}\x12f\n" +
+	"\x0eGetAppointment\x12\x19.pb.GetAppointmentRequest\x1a\x1a.pb.GetAppointmentResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/appointments/{id}\x12g\n" +
+	"\x10ListAppointments\x12\x1b.pb.ListAppointmentsRequest\x1a\x1c.pb.ListAppointmentsResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/appointments\x12o\n" +
+	"\x11DeleteAppointment\x12\x1c.pb.DeleteAppointmentRequest\x1a\x1d.pb.DeleteAppointmentResponse\"\x1d\x82\xd3\xe4\x93\x02\x17*\x15/v1/appointments/{id}B(Z&github.com/MaraSystems/timesense/pb;pbb\x06proto3"
 
 var file_service_timesense_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),             // 0: google.protobuf.Empty
-	(*CreateUserRequest)(nil),         // 1: proto.CreateUserRequest
-	(*GetUserRequest)(nil),            // 2: proto.GetUserRequest
-	(*CreateAppointmentRequest)(nil),  // 3: proto.CreateAppointmentRequest
-	(*UpdateAppointmentRequest)(nil),  // 4: proto.UpdateAppointmentRequest
-	(*GetAppointmentRequest)(nil),     // 5: proto.GetAppointmentRequest
-	(*ListAppointmentsRequest)(nil),   // 6: proto.ListAppointmentsRequest
-	(*DeleteAppointmentRequest)(nil),  // 7: proto.DeleteAppointmentRequest
-	(*CreateUserResponse)(nil),        // 8: proto.CreateUserResponse
-	(*GetUserResponse)(nil),           // 9: proto.GetUserResponse
-	(*CreateAppointmentResponse)(nil), // 10: proto.CreateAppointmentResponse
-	(*UpdateAppointmentResponse)(nil), // 11: proto.UpdateAppointmentResponse
-	(*GetAppointmentResponse)(nil),    // 12: proto.GetAppointmentResponse
-	(*ListAppointmentsResponse)(nil),  // 13: proto.ListAppointmentsResponse
-	(*DeleteAppointmentResponse)(nil), // 14: proto.DeleteAppointmentResponse
+	(*CreateUserRequest)(nil),         // 1: pb.CreateUserRequest
+	(*GetUserRequest)(nil),            // 2: pb.GetUserRequest
+	(*CreateAppointmentRequest)(nil),  // 3: pb.CreateAppointmentRequest
+	(*UpdateAppointmentRequest)(nil),  // 4: pb.UpdateAppointmentRequest
+	(*GetAppointmentRequest)(nil),     // 5: pb.GetAppointmentRequest
+	(*ListAppointmentsRequest)(nil),   // 6: pb.ListAppointmentsRequest
+	(*DeleteAppointmentRequest)(nil),  // 7: pb.DeleteAppointmentRequest
+	(*CreateUserResponse)(nil),        // 8: pb.CreateUserResponse
+	(*GetUserResponse)(nil),           // 9: pb.GetUserResponse
+	(*CreateAppointmentResponse)(nil), // 10: pb.CreateAppointmentResponse
+	(*UpdateAppointmentResponse)(nil), // 11: pb.UpdateAppointmentResponse
+	(*GetAppointmentResponse)(nil),    // 12: pb.GetAppointmentResponse
+	(*ListAppointmentsResponse)(nil),  // 13: pb.ListAppointmentsResponse
+	(*DeleteAppointmentResponse)(nil), // 14: pb.DeleteAppointmentResponse
 }
 var file_service_timesense_proto_depIdxs = []int32{
-	0,  // 0: proto.TimeSense.Ping:input_type -> google.protobuf.Empty
-	1,  // 1: proto.TimeSense.CreateUser:input_type -> proto.CreateUserRequest
-	2,  // 2: proto.TimeSense.GetUser:input_type -> proto.GetUserRequest
-	3,  // 3: proto.TimeSense.CreateAppointment:input_type -> proto.CreateAppointmentRequest
-	4,  // 4: proto.TimeSense.UpdateAppointment:input_type -> proto.UpdateAppointmentRequest
-	5,  // 5: proto.TimeSense.GetAppointment:input_type -> proto.GetAppointmentRequest
-	6,  // 6: proto.TimeSense.ListAppointments:input_type -> proto.ListAppointmentsRequest
-	7,  // 7: proto.TimeSense.DeleteAppointment:input_type -> proto.DeleteAppointmentRequest
-	0,  // 8: proto.TimeSense.Ping:output_type -> google.protobuf.Empty
-	8,  // 9: proto.TimeSense.CreateUser:output_type -> proto.CreateUserResponse
-	9,  // 10: proto.TimeSense.GetUser:output_type -> proto.GetUserResponse
-	10, // 11: proto.TimeSense.CreateAppointment:output_type -> proto.CreateAppointmentResponse
-	11, // 12: proto.TimeSense.UpdateAppointment:output_type -> proto.UpdateAppointmentResponse
-	12, // 13: proto.TimeSense.GetAppointment:output_type -> proto.GetAppointmentResponse
-	13, // 14: proto.TimeSense.ListAppointments:output_type -> proto.ListAppointmentsResponse
-	14, // 15: proto.TimeSense.DeleteAppointment:output_type -> proto.DeleteAppointmentResponse
+	0,  // 0: pb.TimeSense.Ping:input_type -> google.protobuf.Empty
+	1,  // 1: pb.TimeSense.CreateUser:input_type -> pb.CreateUserRequest
+	2,  // 2: pb.TimeSense.GetUser:input_type -> pb.GetUserRequest
+	3,  // 3: pb.TimeSense.CreateAppointment:input_type -> pb.CreateAppointmentRequest
+	4,  // 4: pb.TimeSense.UpdateAppointment:input_type -> pb.UpdateAppointmentRequest
+	5,  // 5: pb.TimeSense.GetAppointment:input_type -> pb.GetAppointmentRequest
+	6,  // 6: pb.TimeSense.ListAppointments:input_type -> pb.ListAppointmentsRequest
+	7,  // 7: pb.TimeSense.DeleteAppointment:input_type -> pb.DeleteAppointmentRequest
+	0,  // 8: pb.TimeSense.Ping:output_type -> google.protobuf.Empty
+	8,  // 9: pb.TimeSense.CreateUser:output_type -> pb.CreateUserResponse
+	9,  // 10: pb.TimeSense.GetUser:output_type -> pb.GetUserResponse
+	10, // 11: pb.TimeSense.CreateAppointment:output_type -> pb.CreateAppointmentResponse
+	11, // 12: pb.TimeSense.UpdateAppointment:output_type -> pb.UpdateAppointmentResponse
+	12, // 13: pb.TimeSense.GetAppointment:output_type -> pb.GetAppointmentResponse
+	13, // 14: pb.TimeSense.ListAppointments:output_type -> pb.ListAppointmentsResponse
+	14, // 15: pb.TimeSense.DeleteAppointment:output_type -> pb.DeleteAppointmentResponse
 	8,  // [8:16] is the sub-list for method output_type
 	0,  // [0:8] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name

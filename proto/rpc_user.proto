@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package proto;
+package pb;
 
 import "google/protobuf/timestamp.proto";
 
@@ -20,7 +20,6 @@ message CreateUserResponse {
     bool success = 1;
     string message = 2; 
     User data = 3;
-    optional string error = 4;
 }
 
 message GetUserRequest {
@@ -31,5 +30,4 @@ message GetUserResponse {
     bool success = 1;
     string message = 2;
     User data = 3;
-    optional string error = 4;
 }

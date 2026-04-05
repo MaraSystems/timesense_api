@@ -12,7 +12,8 @@ type Querier interface {
 	DeleteAppointment(ctx context.Context, id int64) error
 	GetAppointment(ctx context.Context, id int64) (Appointment, error)
 	GetAppointmentForUpdate(ctx context.Context, id int64) (Appointment, error)
-	GetUser(ctx context.Context, id int64) (User, error)
+	GetUserByEmail(ctx context.Context, email string) (User, error)
+	GetUserById(ctx context.Context, id int64) (User, error)
 	ListAppointments(ctx context.Context, arg ListAppointmentsParams) ([]Appointment, error)
 	UpdateAppointment(ctx context.Context, arg UpdateAppointmentParams) (Appointment, error)
 }

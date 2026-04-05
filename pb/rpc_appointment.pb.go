@@ -7,12 +7,13 @@
 package pb
 
 import (
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
+
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -187,7 +188,6 @@ type CreateAppointmentResponse struct {
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data          *Appointment           `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -241,13 +241,6 @@ func (x *CreateAppointmentResponse) GetData() *Appointment {
 		return x.Data
 	}
 	return nil
-}
-
-func (x *CreateAppointmentResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
 }
 
 type UpdateAppointmentRequest struct {
@@ -339,7 +332,6 @@ type UpdateAppointmentResponse struct {
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data          *Appointment           `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -395,13 +387,6 @@ func (x *UpdateAppointmentResponse) GetData() *Appointment {
 	return nil
 }
 
-func (x *UpdateAppointmentResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
-}
-
 type GetAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -451,7 +436,6 @@ type GetAppointmentResponse struct {
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data          *Appointment           `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -505,13 +489,6 @@ func (x *GetAppointmentResponse) GetData() *Appointment {
 		return x.Data
 	}
 	return nil
-}
-
-func (x *GetAppointmentResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
 }
 
 type ListAppointmentsRequest struct {
@@ -595,7 +572,6 @@ type ListAppointmentsResponse struct {
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data          []*Appointment         `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -649,13 +625,6 @@ func (x *ListAppointmentsResponse) GetData() []*Appointment {
 		return x.Data
 	}
 	return nil
-}
-
-func (x *ListAppointmentsResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
 }
 
 type DeleteAppointmentRequest struct {
@@ -714,7 +683,6 @@ type DeleteAppointmentResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -763,18 +731,11 @@ func (x *DeleteAppointmentResponse) GetMessage() string {
 	return ""
 }
 
-func (x *DeleteAppointmentResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
-}
-
 var File_rpc_appointment_proto protoreflect.FileDescriptor
 
 const file_rpc_appointment_proto_rawDesc = "" +
 	"\n" +
-	"\x15rpc_appointment.proto\x12\x05proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd7\x01\n" +
+	"\x15rpc_appointment.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd7\x01\n" +
 	"\vAppointment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1b\n" +
@@ -787,54 +748,44 @@ const file_rpc_appointment_proto_rawDesc = "" +
 	"\tbooker_id\x18\x02 \x01(\x03R\bbookerId\x12\x14\n" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x125\n" +
 	"\bstart_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"\x9c\x01\n" +
+	"\astop_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"t\n" +
 	"\x19CreateAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +
-	"\x04data\x18\x03 \x01(\v2\x12.proto.AppointmentR\x04data\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_error\"\xe4\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
+	"\x04data\x18\x03 \x01(\v2\x0f.pb.AppointmentR\x04data\"\xe4\x01\n" +
 	"\x18UpdateAppointmentRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1b\n" +
 	"\tbooker_id\x18\x03 \x01(\x03R\bbookerId\x12\x14\n" +
 	"\x05title\x18\x04 \x01(\tR\x05title\x125\n" +
 	"\bstart_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"\x9c\x01\n" +
+	"\astop_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"t\n" +
 	"\x19UpdateAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +
-	"\x04data\x18\x03 \x01(\v2\x12.proto.AppointmentR\x04data\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_error\"'\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
+	"\x04data\x18\x03 \x01(\v2\x0f.pb.AppointmentR\x04data\"'\n" +
 	"\x15GetAppointmentRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\x99\x01\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"q\n" +
 	"\x16GetAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +
-	"\x04data\x18\x03 \x01(\v2\x12.proto.AppointmentR\x04data\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_error\"\xcc\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
+	"\x04data\x18\x03 \x01(\v2\x0f.pb.AppointmentR\x04data\"\xcc\x01\n" +
 	"\x17ListAppointmentsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\x125\n" +
 	"\bstart_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"\x9b\x01\n" +
+	"\astop_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"s\n" +
 	"\x18ListAppointmentsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +
-	"\x04data\x18\x03 \x03(\v2\x12.proto.AppointmentR\x04data\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_error\"C\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
+	"\x04data\x18\x03 \x03(\v2\x0f.pb.AppointmentR\x04data\"C\n" +
 	"\x18DeleteAppointmentRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\x03R\x06userId\"t\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"O\n" +
 	"\x19DeleteAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_errorB(Z&github.com/MaraSystems/timesense/pb;pbb\x06proto3"
+	"\amessage\x18\x02 \x01(\tR\amessageB(Z&github.com/MaraSystems/timesense/pb;pbb\x06proto3"
 
 var (
 	file_rpc_appointment_proto_rawDescOnce sync.Once
@@ -850,32 +801,32 @@ func file_rpc_appointment_proto_rawDescGZIP() []byte {
 
 var file_rpc_appointment_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_rpc_appointment_proto_goTypes = []any{
-	(*Appointment)(nil),               // 0: proto.Appointment
-	(*CreateAppointmentRequest)(nil),  // 1: proto.CreateAppointmentRequest
-	(*CreateAppointmentResponse)(nil), // 2: proto.CreateAppointmentResponse
-	(*UpdateAppointmentRequest)(nil),  // 3: proto.UpdateAppointmentRequest
-	(*UpdateAppointmentResponse)(nil), // 4: proto.UpdateAppointmentResponse
-	(*GetAppointmentRequest)(nil),     // 5: proto.GetAppointmentRequest
-	(*GetAppointmentResponse)(nil),    // 6: proto.GetAppointmentResponse
-	(*ListAppointmentsRequest)(nil),   // 7: proto.ListAppointmentsRequest
-	(*ListAppointmentsResponse)(nil),  // 8: proto.ListAppointmentsResponse
-	(*DeleteAppointmentRequest)(nil),  // 9: proto.DeleteAppointmentRequest
-	(*DeleteAppointmentResponse)(nil), // 10: proto.DeleteAppointmentResponse
+	(*Appointment)(nil),               // 0: pb.Appointment
+	(*CreateAppointmentRequest)(nil),  // 1: pb.CreateAppointmentRequest
+	(*CreateAppointmentResponse)(nil), // 2: pb.CreateAppointmentResponse
+	(*UpdateAppointmentRequest)(nil),  // 3: pb.UpdateAppointmentRequest
+	(*UpdateAppointmentResponse)(nil), // 4: pb.UpdateAppointmentResponse
+	(*GetAppointmentRequest)(nil),     // 5: pb.GetAppointmentRequest
+	(*GetAppointmentResponse)(nil),    // 6: pb.GetAppointmentResponse
+	(*ListAppointmentsRequest)(nil),   // 7: pb.ListAppointmentsRequest
+	(*ListAppointmentsResponse)(nil),  // 8: pb.ListAppointmentsResponse
+	(*DeleteAppointmentRequest)(nil),  // 9: pb.DeleteAppointmentRequest
+	(*DeleteAppointmentResponse)(nil), // 10: pb.DeleteAppointmentResponse
 	(*timestamppb.Timestamp)(nil),     // 11: google.protobuf.Timestamp
 }
 var file_rpc_appointment_proto_depIdxs = []int32{
-	11, // 0: proto.Appointment.start_at:type_name -> google.protobuf.Timestamp
-	11, // 1: proto.Appointment.stop_at:type_name -> google.protobuf.Timestamp
-	11, // 2: proto.CreateAppointmentRequest.start_at:type_name -> google.protobuf.Timestamp
-	11, // 3: proto.CreateAppointmentRequest.stop_at:type_name -> google.protobuf.Timestamp
-	0,  // 4: proto.CreateAppointmentResponse.data:type_name -> proto.Appointment
-	11, // 5: proto.UpdateAppointmentRequest.start_at:type_name -> google.protobuf.Timestamp
-	11, // 6: proto.UpdateAppointmentRequest.stop_at:type_name -> google.protobuf.Timestamp
-	0,  // 7: proto.UpdateAppointmentResponse.data:type_name -> proto.Appointment
-	0,  // 8: proto.GetAppointmentResponse.data:type_name -> proto.Appointment
-	11, // 9: proto.ListAppointmentsRequest.start_at:type_name -> google.protobuf.Timestamp
-	11, // 10: proto.ListAppointmentsRequest.stop_at:type_name -> google.protobuf.Timestamp
-	0,  // 11: proto.ListAppointmentsResponse.data:type_name -> proto.Appointment
+	11, // 0: pb.Appointment.start_at:type_name -> google.protobuf.Timestamp
+	11, // 1: pb.Appointment.stop_at:type_name -> google.protobuf.Timestamp
+	11, // 2: pb.CreateAppointmentRequest.start_at:type_name -> google.protobuf.Timestamp
+	11, // 3: pb.CreateAppointmentRequest.stop_at:type_name -> google.protobuf.Timestamp
+	0,  // 4: pb.CreateAppointmentResponse.data:type_name -> pb.Appointment
+	11, // 5: pb.UpdateAppointmentRequest.start_at:type_name -> google.protobuf.Timestamp
+	11, // 6: pb.UpdateAppointmentRequest.stop_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: pb.UpdateAppointmentResponse.data:type_name -> pb.Appointment
+	0,  // 8: pb.GetAppointmentResponse.data:type_name -> pb.Appointment
+	11, // 9: pb.ListAppointmentsRequest.start_at:type_name -> google.protobuf.Timestamp
+	11, // 10: pb.ListAppointmentsRequest.stop_at:type_name -> google.protobuf.Timestamp
+	0,  // 11: pb.ListAppointmentsResponse.data:type_name -> pb.Appointment
 	12, // [12:12] is the sub-list for method output_type
 	12, // [12:12] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
@@ -888,11 +839,6 @@ func file_rpc_appointment_proto_init() {
 	if File_rpc_appointment_proto != nil {
 		return
 	}
-	file_rpc_appointment_proto_msgTypes[2].OneofWrappers = []any{}
-	file_rpc_appointment_proto_msgTypes[4].OneofWrappers = []any{}
-	file_rpc_appointment_proto_msgTypes[6].OneofWrappers = []any{}
-	file_rpc_appointment_proto_msgTypes[8].OneofWrappers = []any{}
-	file_rpc_appointment_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

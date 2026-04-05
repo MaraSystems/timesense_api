@@ -20,14 +20,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TimeSense_Ping_FullMethodName              = "/proto.TimeSense/Ping"
-	TimeSense_CreateUser_FullMethodName        = "/proto.TimeSense/CreateUser"
-	TimeSense_GetUser_FullMethodName           = "/proto.TimeSense/GetUser"
-	TimeSense_CreateAppointment_FullMethodName = "/proto.TimeSense/CreateAppointment"
-	TimeSense_UpdateAppointment_FullMethodName = "/proto.TimeSense/UpdateAppointment"
-	TimeSense_GetAppointment_FullMethodName    = "/proto.TimeSense/GetAppointment"
-	TimeSense_ListAppointments_FullMethodName  = "/proto.TimeSense/ListAppointments"
-	TimeSense_DeleteAppointment_FullMethodName = "/proto.TimeSense/DeleteAppointment"
+	TimeSense_Ping_FullMethodName              = "/pb.TimeSense/Ping"
+	TimeSense_CreateUser_FullMethodName        = "/pb.TimeSense/CreateUser"
+	TimeSense_GetUser_FullMethodName           = "/pb.TimeSense/GetUser"
+	TimeSense_CreateAppointment_FullMethodName = "/pb.TimeSense/CreateAppointment"
+	TimeSense_UpdateAppointment_FullMethodName = "/pb.TimeSense/UpdateAppointment"
+	TimeSense_GetAppointment_FullMethodName    = "/pb.TimeSense/GetAppointment"
+	TimeSense_ListAppointments_FullMethodName  = "/pb.TimeSense/ListAppointments"
+	TimeSense_DeleteAppointment_FullMethodName = "/pb.TimeSense/DeleteAppointment"
 )
 
 // TimeSenseClient is the client API for TimeSense service.
@@ -367,7 +367,7 @@ func _TimeSense_DeleteAppointment_Handler(srv interface{}, ctx context.Context, 
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var TimeSense_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "proto.TimeSense",
+	ServiceName: "pb.TimeSense",
 	HandlerType: (*TimeSenseServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

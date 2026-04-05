@@ -23,3 +23,7 @@ func RandomTime(start, end time.Time) time.Time {
 	randomDuration := time.Duration(rand.Int63n(int64(duration)))
 	return start.Add(randomDuration)
 }
+
+func RandomInt(min, max int64) int64 {
+	return min + rand.Int63n(max-min+1)
+}

@@ -7,12 +7,13 @@
 package pb
 
 import (
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
+
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -131,7 +132,6 @@ type CreateUserResponse struct {
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data          *User                  `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -187,13 +187,6 @@ func (x *CreateUserResponse) GetData() *User {
 	return nil
 }
 
-func (x *CreateUserResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
-}
-
 type GetUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -243,7 +236,6 @@ type GetUserResponse struct {
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data          *User                  `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	Error         *string                `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -299,39 +291,28 @@ func (x *GetUserResponse) GetData() *User {
 	return nil
 }
 
-func (x *GetUserResponse) GetError() string {
-	if x != nil && x.Error != nil {
-		return *x.Error
-	}
-	return ""
-}
-
 var File_rpc_user_proto protoreflect.FileDescriptor
 
 const file_rpc_user_proto_rawDesc = "" +
 	"\n" +
-	"\x0erpc_user.proto\x12\x05proto\x1a\x1fgoogle/protobuf/timestamp.proto\"g\n" +
+	"\x0erpc_user.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\"g\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x129\n" +
 	"\n" +
 	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\")\n" +
 	"\x11CreateUserRequest\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\"\x8e\x01\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"f\n" +
 	"\x12CreateUserResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1f\n" +
-	"\x04data\x18\x03 \x01(\v2\v.proto.UserR\x04data\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_error\" \n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1c\n" +
+	"\x04data\x18\x03 \x01(\v2\b.pb.UserR\x04data\" \n" +
 	"\x0eGetUserRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\x8b\x01\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"c\n" +
 	"\x0fGetUserResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1f\n" +
-	"\x04data\x18\x03 \x01(\v2\v.proto.UserR\x04data\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_errorB(Z&github.com/MaraSystems/timesense/pb;pbb\x06proto3"
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1c\n" +
+	"\x04data\x18\x03 \x01(\v2\b.pb.UserR\x04dataB(Z&github.com/MaraSystems/timesense/pb;pbb\x06proto3"
 
 var (
 	file_rpc_user_proto_rawDescOnce sync.Once
@@ -347,17 +328,17 @@ func file_rpc_user_proto_rawDescGZIP() []byte {
 
 var file_rpc_user_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_rpc_user_proto_goTypes = []any{
-	(*User)(nil),                  // 0: proto.User
-	(*CreateUserRequest)(nil),     // 1: proto.CreateUserRequest
-	(*CreateUserResponse)(nil),    // 2: proto.CreateUserResponse
-	(*GetUserRequest)(nil),        // 3: proto.GetUserRequest
-	(*GetUserResponse)(nil),       // 4: proto.GetUserResponse
+	(*User)(nil),                  // 0: pb.User
+	(*CreateUserRequest)(nil),     // 1: pb.CreateUserRequest
+	(*CreateUserResponse)(nil),    // 2: pb.CreateUserResponse
+	(*GetUserRequest)(nil),        // 3: pb.GetUserRequest
+	(*GetUserResponse)(nil),       // 4: pb.GetUserResponse
 	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
 }
 var file_rpc_user_proto_depIdxs = []int32{
-	5, // 0: proto.User.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: proto.CreateUserResponse.data:type_name -> proto.User
-	0, // 2: proto.GetUserResponse.data:type_name -> proto.User
+	5, // 0: pb.User.created_at:type_name -> google.protobuf.Timestamp
+	0, // 1: pb.CreateUserResponse.data:type_name -> pb.User
+	0, // 2: pb.GetUserResponse.data:type_name -> pb.User
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name
@@ -370,8 +351,6 @@ func file_rpc_user_proto_init() {
 	if File_rpc_user_proto != nil {
 		return
 	}
-	file_rpc_user_proto_msgTypes[2].OneofWrappers = []any{}
-	file_rpc_user_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

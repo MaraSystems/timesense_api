@@ -29,13 +29,10 @@ dev:
 	CompileDaemon -polling -build="go build -o main ." -command="./main"
 
 mock:
-	mockgen -destination db/mock/store.go -package mockdb github.com/MaraSystems/timesense_api/db/sqlc Store
+	mockgen -destination db/mock/store.go -package mockdb github.com/MaraSystems/timesense/db/sqlc Store
 
 test:
 	go test -v -cover ./...
-
-document:
-	swag fmt & swag init .
 
 proto:
 	rm -f pb/*.go
@@ -45,6 +42,6 @@ proto:
     proto/*.proto
 
 evans:
-	evans --port 9090 -r repl --host localhost --package pb
+	evans --port 8080 -r repl --host localhost --package pb
 
 .PHONY: postgres proto

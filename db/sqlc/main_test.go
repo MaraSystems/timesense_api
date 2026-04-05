@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 		log.Fatal("unable to load config: ", err)
 	}
 
-	testDb, err = sql.Open(config.DBDriver, config.DatabaseURL)
+	testDb, err = sql.Open(config.DBDriver, config.DBSource)
 	if err != nil {
 		log.Fatal("unable to open database: ", err)
 	}

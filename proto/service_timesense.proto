@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package proto;
+package pb;
 
 import "google/api/annotations.proto";
 import "rpc_user.proto";
@@ -14,7 +14,7 @@ service TimeSense {
     // Ping is a simple method that can be used to check if the service is alive.
     rpc Ping (google.protobuf.Empty) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-        get: "/v1/ping"
+        get: "/v1/ping",
         };
     }
 
