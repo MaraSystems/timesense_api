@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -126,17 +127,218 @@ func (x *GetCalendarResponse) GetData() *Calendar {
 	return nil
 }
 
+type GetCalendarSlotsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCalendarSlotsRequest) Reset() {
+	*x = GetCalendarSlotsRequest{}
+	mi := &file_rpc_calendar_get_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCalendarSlotsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCalendarSlotsRequest) ProtoMessage() {}
+
+func (x *GetCalendarSlotsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_calendar_get_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCalendarSlotsRequest.ProtoReflect.Descriptor instead.
+func (*GetCalendarSlotsRequest) Descriptor() ([]byte, []int) {
+	return file_rpc_calendar_get_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetCalendarSlotsRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *GetCalendarSlotsRequest) GetLiveAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LiveAt
+	}
+	return nil
+}
+
+func (x *GetCalendarSlotsRequest) GetExpireAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireAt
+	}
+	return nil
+}
+
+type CalendarSlotPage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Data          []*CalendarSlot        `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
+	Next          bool                   `protobuf:"varint,4,opt,name=next,proto3" json:"next,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CalendarSlotPage) Reset() {
+	*x = CalendarSlotPage{}
+	mi := &file_rpc_calendar_get_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CalendarSlotPage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CalendarSlotPage) ProtoMessage() {}
+
+func (x *CalendarSlotPage) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_calendar_get_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CalendarSlotPage.ProtoReflect.Descriptor instead.
+func (*CalendarSlotPage) Descriptor() ([]byte, []int) {
+	return file_rpc_calendar_get_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CalendarSlotPage) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *CalendarSlotPage) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *CalendarSlotPage) GetData() []*CalendarSlot {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *CalendarSlotPage) GetNext() bool {
+	if x != nil {
+		return x.Next
+	}
+	return false
+}
+
+type GetCalendarSlotsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *CalendarSlotPage      `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCalendarSlotsResponse) Reset() {
+	*x = GetCalendarSlotsResponse{}
+	mi := &file_rpc_calendar_get_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCalendarSlotsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCalendarSlotsResponse) ProtoMessage() {}
+
+func (x *GetCalendarSlotsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_calendar_get_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCalendarSlotsResponse.ProtoReflect.Descriptor instead.
+func (*GetCalendarSlotsResponse) Descriptor() ([]byte, []int) {
+	return file_rpc_calendar_get_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetCalendarSlotsResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *GetCalendarSlotsResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *GetCalendarSlotsResponse) GetData() *CalendarSlotPage {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 var File_rpc_calendar_get_proto protoreflect.FileDescriptor
 
 const file_rpc_calendar_get_proto_rawDesc = "" +
 	"\n" +
-	"\x16rpc_calendar_get.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"-\n" +
+	"\x16rpc_calendar_get.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"-\n" +
 	"\x12GetCalendarRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"k\n" +
 	"\x13GetCalendarResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12 \n" +
-	"\x04data\x18\x03 \x01(\v2\f.pb.CalendarR\x04dataB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
+	"\x04data\x18\x03 \x01(\v2\f.pb.CalendarR\x04data\"\xb0\x01\n" +
+	"\x17GetCalendarSlotsRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12;\n" +
+	"\alive_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\"z\n" +
+	"\x10CalendarSlotPage\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12$\n" +
+	"\x04data\x18\x03 \x03(\v2\x10.pb.CalendarSlotR\x04data\x12\x12\n" +
+	"\x04next\x18\x04 \x01(\bR\x04next\"x\n" +
+	"\x18GetCalendarSlotsResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12(\n" +
+	"\x04data\x18\x03 \x01(\v2\x14.pb.CalendarSlotPageR\x04dataB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
 
 var (
 	file_rpc_calendar_get_proto_rawDescOnce sync.Once
@@ -150,19 +352,28 @@ func file_rpc_calendar_get_proto_rawDescGZIP() []byte {
 	return file_rpc_calendar_get_proto_rawDescData
 }
 
-var file_rpc_calendar_get_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_rpc_calendar_get_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_rpc_calendar_get_proto_goTypes = []any{
-	(*GetCalendarRequest)(nil),  // 0: pb.GetCalendarRequest
-	(*GetCalendarResponse)(nil), // 1: pb.GetCalendarResponse
-	(*Calendar)(nil),            // 2: pb.Calendar
+	(*GetCalendarRequest)(nil),       // 0: pb.GetCalendarRequest
+	(*GetCalendarResponse)(nil),      // 1: pb.GetCalendarResponse
+	(*GetCalendarSlotsRequest)(nil),  // 2: pb.GetCalendarSlotsRequest
+	(*CalendarSlotPage)(nil),         // 3: pb.CalendarSlotPage
+	(*GetCalendarSlotsResponse)(nil), // 4: pb.GetCalendarSlotsResponse
+	(*Calendar)(nil),                 // 5: pb.Calendar
+	(*timestamppb.Timestamp)(nil),    // 6: google.protobuf.Timestamp
+	(*CalendarSlot)(nil),             // 7: pb.CalendarSlot
 }
 var file_rpc_calendar_get_proto_depIdxs = []int32{
-	2, // 0: pb.GetCalendarResponse.data:type_name -> pb.Calendar
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	5, // 0: pb.GetCalendarResponse.data:type_name -> pb.Calendar
+	6, // 1: pb.GetCalendarSlotsRequest.live_at:type_name -> google.protobuf.Timestamp
+	6, // 2: pb.GetCalendarSlotsRequest.expire_at:type_name -> google.protobuf.Timestamp
+	7, // 3: pb.CalendarSlotPage.data:type_name -> pb.CalendarSlot
+	3, // 4: pb.GetCalendarSlotsResponse.data:type_name -> pb.CalendarSlotPage
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_rpc_calendar_get_proto_init() }
@@ -177,7 +388,7 @@ func file_rpc_calendar_get_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rpc_calendar_get_proto_rawDesc), len(file_rpc_calendar_get_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

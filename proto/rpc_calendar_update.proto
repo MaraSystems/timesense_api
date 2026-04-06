@@ -19,20 +19,7 @@ message UpdateCalendarRequest {
     optional int32 start_time = 7 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
     optional int32 stop_time = 8 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
     optional WeekDays week_days = 9;
-    bool allow_overlap = 10 [(buf.validate.field).required = true];
-
-
-    option (buf.validate.message).cel = {
-      id: "update_stop_time_after_start_time",
-      message: "stop_time must be after start_time",
-      expression: "!has(this.stop_time) || !has(this.start_time) || this.stop_time > this.start_time"
-    };
-
-    option (buf.validate.message).cel = {
-      id: "update_expire_at_after_live_at",
-      message: "expire_at must be after live_at",
-      expression: "!has(this.expire_at) || !has(this.live_at) || this.expire_at > this.live_at"
-    };
+    bool allow_overlap = 10;
 }
 
 message UpdateCalendarResponse {

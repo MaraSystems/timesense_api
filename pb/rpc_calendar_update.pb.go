@@ -203,7 +203,7 @@ var File_rpc_calendar_update_proto protoreflect.FileDescriptor
 
 const file_rpc_calendar_update_proto_rawDesc = "" +
 	"\n" +
-	"\x19rpc_calendar_update.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"\x88\a\n" +
+	"\x19rpc_calendar_update.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"\xcb\x04\n" +
 	"\x15UpdateCalendarRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\"\n" +
 	"\bowner_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12\"\n" +
@@ -216,11 +216,9 @@ const file_rpc_calendar_update_proto_rawDesc = "" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x04R\tstartTime\x88\x01\x01\x12,\n" +
 	"\tstop_time\x18\b \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x05R\bstopTime\x88\x01\x01\x12.\n" +
-	"\tweek_days\x18\t \x01(\v2\f.pb.WeekDaysH\x06R\bweekDays\x88\x01\x01\x12+\n" +
+	"\tweek_days\x18\t \x01(\v2\f.pb.WeekDaysH\x06R\bweekDays\x88\x01\x01\x12#\n" +
 	"\rallow_overlap\x18\n" +
-	" \x01(\bB\x06\xbaH\x03\xc8\x01\x01R\fallowOverlap:\xb2\x02\xbaH\xae\x02\x1a\x9a\x01\n" +
-	"!update_stop_time_after_start_time\x12\"stop_time must be after start_time\x1aQ!has(this.stop_time) || !has(this.start_time) || this.stop_time > this.start_time\x1a\x8e\x01\n" +
-	"\x1eupdate_expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1aK!has(this.expire_at) || !has(this.live_at) || this.expire_at > this.live_atB\b\n" +
+	" \x01(\bR\fallowOverlapB\b\n" +
 	"\x06_titleB\x10\n" +
 	"\x0e_slot_durationB\n" +
 	"\n" +

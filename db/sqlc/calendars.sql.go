@@ -157,14 +157,18 @@ AND expire_at::date > $3
 AND start_time < $4
 AND stop_time > $5
 ORDER BY live_at
+LIMIT $7
+OFFSET $6
 `
 
 type ListCalendarsWithinRangeParams struct {
-	OwnerID   int64     `json:"owner_id"`
-	ExpireAt  time.Time `json:"expire_at"`
-	LiveAt    time.Time `json:"live_at"`
-	StartTime int32     `json:"start_time"`
-	StopTime  int32     `json:"stop_time"`
+	OwnerID    int64     `json:"owner_id"`
+	ExpireAt   time.Time `json:"expire_at"`
+	LiveAt     time.Time `json:"live_at"`
+	StartTime  int32     `json:"start_time"`
+	StopTime   int32     `json:"stop_time"`
+	PageOffset int32     `json:"page_offset"`
+	PageSize   int32     `json:"page_size"`
 }
 
 func (q *Queries) ListCalendarsWithinRange(ctx context.Context, arg ListCalendarsWithinRangeParams) ([]Calendar, error) {
@@ -174,6 +178,8 @@ func (q *Queries) ListCalendarsWithinRange(ctx context.Context, arg ListCalendar
 		arg.LiveAt,
 		arg.StartTime,
 		arg.StopTime,
+		arg.PageOffset,
+		arg.PageSize,
 	)
 	if err != nil {
 		return nil, err

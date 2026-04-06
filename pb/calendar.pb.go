@@ -25,7 +25,7 @@ const (
 
 type WeekDays struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Values        []int32                `protobuf:"varint,1,rep,packed,name=values,proto3" json:"values,omitempty"` // 0=Sunday, 6=Saturday
+	Values        []int32                `protobuf:"varint,1,rep,packed,name=values,proto3" json:"values,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -78,6 +78,8 @@ type Calendar struct {
 	StartTime     int32                  `protobuf:"varint,7,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	StopTime      int32                  `protobuf:"varint,8,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
 	WeekDays      *WeekDays              `protobuf:"bytes,9,opt,name=week_days,json=weekDays,proto3" json:"week_days,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -175,6 +177,88 @@ func (x *Calendar) GetWeekDays() *WeekDays {
 	return nil
 }
 
+func (x *Calendar) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Calendar) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type CalendarSlot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StartTime     int32                  `protobuf:"varint,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StopTime      int32                  `protobuf:"varint,2,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
+	Date          *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date,proto3" json:"date,omitempty"`
+	Booked        bool                   `protobuf:"varint,4,opt,name=booked,proto3" json:"booked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CalendarSlot) Reset() {
+	*x = CalendarSlot{}
+	mi := &file_calendar_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CalendarSlot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CalendarSlot) ProtoMessage() {}
+
+func (x *CalendarSlot) ProtoReflect() protoreflect.Message {
+	mi := &file_calendar_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CalendarSlot.ProtoReflect.Descriptor instead.
+func (*CalendarSlot) Descriptor() ([]byte, []int) {
+	return file_calendar_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CalendarSlot) GetStartTime() int32 {
+	if x != nil {
+		return x.StartTime
+	}
+	return 0
+}
+
+func (x *CalendarSlot) GetStopTime() int32 {
+	if x != nil {
+		return x.StopTime
+	}
+	return 0
+}
+
+func (x *CalendarSlot) GetDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Date
+	}
+	return nil
+}
+
+func (x *CalendarSlot) GetBooked() bool {
+	if x != nil {
+		return x.Booked
+	}
+	return false
+}
+
 var File_calendar_proto protoreflect.FileDescriptor
 
 const file_calendar_proto_rawDesc = "" +
@@ -182,7 +266,7 @@ const file_calendar_proto_rawDesc = "" +
 	"\x0ecalendar.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\"4\n" +
 	"\bWeekDays\x12(\n" +
 	"\x06values\x18\x01 \x03(\x05B\x10\xbaH\r\x92\x01\n" +
-	"\x10\a\"\x06\x1a\x04\x18\x06(\x00R\x06values\"\xd1\x02\n" +
+	"\x10\a\"\x06\x1a\x04\x18\x06(\x00R\x06values\"\xbb\x03\n" +
 	"\bCalendar\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x14\n" +
@@ -191,10 +275,20 @@ const file_calendar_proto_rawDesc = "" +
 	"\alive_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06liveAt\x127\n" +
 	"\texpire_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bexpireAt\x12\x1d\n" +
 	"\n" +
-	"start_time\x18\a \x01(\x05R\tstartTime\x12'\n" +
-	"\tstop_time\x18\b \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12)\n" +
-	"\tweek_days\x18\t \x01(\v2\f.pb.WeekDaysR\bweekDaysB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
+	"start_time\x18\a \x01(\x05R\tstartTime\x12\x1b\n" +
+	"\tstop_time\x18\b \x01(\x05R\bstopTime\x12)\n" +
+	"\tweek_days\x18\t \x01(\v2\f.pb.WeekDaysR\bweekDays\x129\n" +
+	"\n" +
+	"created_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x92\x01\n" +
+	"\fCalendarSlot\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x01 \x01(\x05R\tstartTime\x12\x1b\n" +
+	"\tstop_time\x18\x02 \x01(\x05R\bstopTime\x12.\n" +
+	"\x04date\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\x12\x16\n" +
+	"\x06booked\x18\x04 \x01(\bR\x06bookedB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
 
 var (
 	file_calendar_proto_rawDescOnce sync.Once
@@ -208,21 +302,25 @@ func file_calendar_proto_rawDescGZIP() []byte {
 	return file_calendar_proto_rawDescData
 }
 
-var file_calendar_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_calendar_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_calendar_proto_goTypes = []any{
 	(*WeekDays)(nil),              // 0: pb.WeekDays
 	(*Calendar)(nil),              // 1: pb.Calendar
-	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*CalendarSlot)(nil),          // 2: pb.CalendarSlot
+	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
 }
 var file_calendar_proto_depIdxs = []int32{
-	2, // 0: pb.Calendar.live_at:type_name -> google.protobuf.Timestamp
-	2, // 1: pb.Calendar.expire_at:type_name -> google.protobuf.Timestamp
+	3, // 0: pb.Calendar.live_at:type_name -> google.protobuf.Timestamp
+	3, // 1: pb.Calendar.expire_at:type_name -> google.protobuf.Timestamp
 	0, // 2: pb.Calendar.week_days:type_name -> pb.WeekDays
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	3, // 3: pb.Calendar.created_at:type_name -> google.protobuf.Timestamp
+	3, // 4: pb.Calendar.updated_at:type_name -> google.protobuf.Timestamp
+	3, // 5: pb.CalendarSlot.date:type_name -> google.protobuf.Timestamp
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_calendar_proto_init() }
@@ -236,7 +334,7 @@ func file_calendar_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_calendar_proto_rawDesc), len(file_calendar_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

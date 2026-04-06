@@ -30,6 +30,12 @@ message CreateCalendarRequest {
       message: "expire_at must be after live_at",
       expression: "this.expire_at > this.live_at"
     };
+
+    option (buf.validate.message).cel = {
+        id: "duratioin.within_1_year",
+        message: "duration between live_at and expire_at must be within 1 year from now",
+        expression: "this.expire_at - this.live_at <= duration('8760h')"
+    };
 }
 
 message CreateCalendarResponse {

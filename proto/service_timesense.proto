@@ -62,7 +62,14 @@ service TimeSense {
     // Get an calendar by ID
     rpc GetCalendar (pb.GetCalendarRequest) returns (pb.GetCalendarResponse) {
         option (google.api.http) = {
-        get: "/v1/calendars/{id}"
+            get: "/v1/calendars/{id}"
+        };
+    }
+
+    // Get calendar slots
+    rpc GetCalendarSlots (GetCalendarSlotsRequest) returns (GetCalendarSlotsResponse) {
+        option (google.api.http) = {
+          get: "/v1/calendars/{id}/slots"
         };
     }
 

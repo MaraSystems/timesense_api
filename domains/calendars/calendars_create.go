@@ -2,7 +2,6 @@ package calendars
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -12,13 +11,11 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-var ErrCalendarDoesNotExist = errors.New("there are calendars within the set timeframe")
-
 func checkOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithinRangeParams) error {
-	withinRange, err := store.ListCalendarsWithinRange(ctx, arg)
-	if err == nil && len(withinRange) != 0 {
-		titles := make([]string, len(withinRange))
-		for i, c := range withinRange {
+	calendars, err := store.ListCalendarsWithinRange(ctx, arg)
+	if err == nil && len(calendars) != 0 {
+		titles := make([]string, len(calendars))
+		for i, c := range calendars {
 			titles[i] = c.Title
 		}
 

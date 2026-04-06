@@ -32,7 +32,9 @@ AND live_at::date < sqlc.arg(expire_at)
 AND expire_at::date > sqlc.arg(live_at)
 AND start_time < sqlc.arg(start_time)
 AND stop_time > sqlc.arg(stop_time)
-ORDER BY live_at;
+ORDER BY live_at
+LIMIT sqlc.arg(page_size)
+OFFSET sqlc.arg(page_offset);
 
 -- name: UpdateCalendar :one
 UPDATE calendars 

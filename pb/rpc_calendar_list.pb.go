@@ -23,6 +23,74 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CalendarPage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Data          []*Calendar            `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
+	Next          bool                   `protobuf:"varint,4,opt,name=next,proto3" json:"next,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CalendarPage) Reset() {
+	*x = CalendarPage{}
+	mi := &file_rpc_calendar_list_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CalendarPage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CalendarPage) ProtoMessage() {}
+
+func (x *CalendarPage) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_calendar_list_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CalendarPage.ProtoReflect.Descriptor instead.
+func (*CalendarPage) Descriptor() ([]byte, []int) {
+	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CalendarPage) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *CalendarPage) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *CalendarPage) GetData() []*Calendar {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *CalendarPage) GetNext() bool {
+	if x != nil {
+		return x.Next
+	}
+	return false
+}
+
 type ListCalendarsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
@@ -34,7 +102,7 @@ type ListCalendarsRequest struct {
 
 func (x *ListCalendarsRequest) Reset() {
 	*x = ListCalendarsRequest{}
-	mi := &file_rpc_calendar_list_proto_msgTypes[0]
+	mi := &file_rpc_calendar_list_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -46,7 +114,7 @@ func (x *ListCalendarsRequest) String() string {
 func (*ListCalendarsRequest) ProtoMessage() {}
 
 func (x *ListCalendarsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_calendar_list_proto_msgTypes[0]
+	mi := &file_rpc_calendar_list_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59,7 +127,7 @@ func (x *ListCalendarsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCalendarsRequest.ProtoReflect.Descriptor instead.
 func (*ListCalendarsRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{0}
+	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ListCalendarsRequest) GetOwnerId() int64 {
@@ -87,14 +155,14 @@ type ListCalendarsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Data          []*Calendar            `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
+	Data          *CalendarPage          `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListCalendarsResponse) Reset() {
 	*x = ListCalendarsResponse{}
-	mi := &file_rpc_calendar_list_proto_msgTypes[1]
+	mi := &file_rpc_calendar_list_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -106,7 +174,7 @@ func (x *ListCalendarsResponse) String() string {
 func (*ListCalendarsResponse) ProtoMessage() {}
 
 func (x *ListCalendarsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_calendar_list_proto_msgTypes[1]
+	mi := &file_rpc_calendar_list_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -119,7 +187,7 @@ func (x *ListCalendarsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCalendarsResponse.ProtoReflect.Descriptor instead.
 func (*ListCalendarsResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{1}
+	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListCalendarsResponse) GetSuccess() bool {
@@ -136,7 +204,7 @@ func (x *ListCalendarsResponse) GetMessage() string {
 	return ""
 }
 
-func (x *ListCalendarsResponse) GetData() []*Calendar {
+func (x *ListCalendarsResponse) GetData() *CalendarPage {
 	if x != nil {
 		return x.Data
 	}
@@ -146,17 +214,19 @@ func (x *ListCalendarsResponse) GetData() []*Calendar {
 type ListCalendarsInRangeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=live_at,json=liveAt,proto3,oneof" json:"live_at,omitempty"`
-	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expire_at,json=expireAt,proto3,oneof" json:"expire_at,omitempty"`
-	StartTime     *int32                 `protobuf:"varint,4,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
-	StopTime      *int32                 `protobuf:"varint,5,opt,name=stop_time,json=stopTime,proto3,oneof" json:"stop_time,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	StartTime     int32                  `protobuf:"varint,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StopTime      int32                  `protobuf:"varint,5,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
+	Limit         int32                  `protobuf:"varint,6,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,7,opt,name=offset,proto3" json:"offset,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListCalendarsInRangeRequest) Reset() {
 	*x = ListCalendarsInRangeRequest{}
-	mi := &file_rpc_calendar_list_proto_msgTypes[2]
+	mi := &file_rpc_calendar_list_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -168,7 +238,7 @@ func (x *ListCalendarsInRangeRequest) String() string {
 func (*ListCalendarsInRangeRequest) ProtoMessage() {}
 
 func (x *ListCalendarsInRangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_calendar_list_proto_msgTypes[2]
+	mi := &file_rpc_calendar_list_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -181,7 +251,7 @@ func (x *ListCalendarsInRangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCalendarsInRangeRequest.ProtoReflect.Descriptor instead.
 func (*ListCalendarsInRangeRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{2}
+	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListCalendarsInRangeRequest) GetOwnerId() int64 {
@@ -206,15 +276,29 @@ func (x *ListCalendarsInRangeRequest) GetExpireAt() *timestamppb.Timestamp {
 }
 
 func (x *ListCalendarsInRangeRequest) GetStartTime() int32 {
-	if x != nil && x.StartTime != nil {
-		return *x.StartTime
+	if x != nil {
+		return x.StartTime
 	}
 	return 0
 }
 
 func (x *ListCalendarsInRangeRequest) GetStopTime() int32 {
-	if x != nil && x.StopTime != nil {
-		return *x.StopTime
+	if x != nil {
+		return x.StopTime
+	}
+	return 0
+}
+
+func (x *ListCalendarsInRangeRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListCalendarsInRangeRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
 	}
 	return 0
 }
@@ -223,14 +307,14 @@ type ListCalendarsInRangeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Data          []*Calendar            `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
+	Data          *CalendarPage          `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListCalendarsInRangeResponse) Reset() {
 	*x = ListCalendarsInRangeResponse{}
-	mi := &file_rpc_calendar_list_proto_msgTypes[3]
+	mi := &file_rpc_calendar_list_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -242,7 +326,7 @@ func (x *ListCalendarsInRangeResponse) String() string {
 func (*ListCalendarsInRangeResponse) ProtoMessage() {}
 
 func (x *ListCalendarsInRangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_calendar_list_proto_msgTypes[3]
+	mi := &file_rpc_calendar_list_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -255,7 +339,7 @@ func (x *ListCalendarsInRangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCalendarsInRangeResponse.ProtoReflect.Descriptor instead.
 func (*ListCalendarsInRangeResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{3}
+	return file_rpc_calendar_list_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListCalendarsInRangeResponse) GetSuccess() bool {
@@ -272,7 +356,7 @@ func (x *ListCalendarsInRangeResponse) GetMessage() string {
 	return ""
 }
 
-func (x *ListCalendarsInRangeResponse) GetData() []*Calendar {
+func (x *ListCalendarsInRangeResponse) GetData() *CalendarPage {
 	if x != nil {
 		return x.Data
 	}
@@ -283,35 +367,37 @@ var File_rpc_calendar_list_proto protoreflect.FileDescriptor
 
 const file_rpc_calendar_list_proto_rawDesc = "" +
 	"\n" +
-	"\x17rpc_calendar_list.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"z\n" +
+	"\x17rpc_calendar_list.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"r\n" +
+	"\fCalendarPage\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12 \n" +
+	"\x04data\x18\x03 \x03(\v2\f.pb.CalendarR\x04data\x12\x12\n" +
+	"\x04next\x18\x04 \x01(\bR\x04next\"z\n" +
 	"\x14ListCalendarsRequest\x12\"\n" +
 	"\bowner_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12\x1d\n" +
 	"\x05limit\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x05limit\x12\x1f\n" +
-	"\x06offset\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\"m\n" +
+	"\x06offset\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\"q\n" +
 	"\x15ListCalendarsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12 \n" +
-	"\x04data\x18\x03 \x03(\v2\f.pb.CalendarR\x04data\"\xe2\x02\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12$\n" +
+	"\x04data\x18\x03 \x01(\v2\x10.pb.CalendarPageR\x04data\"\x99\x04\n" +
 	"\x1bListCalendarsInRangeRequest\x12\"\n" +
-	"\bowner_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12B\n" +
-	"\alive_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\x00R\x06liveAt\x88\x01\x01\x12F\n" +
-	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\x01R\bexpireAt\x88\x01\x01\x12.\n" +
+	"\bowner_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12;\n" +
+	"\alive_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\x12)\n" +
 	"\n" +
 	"start_time\x18\x04 \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x02R\tstartTime\x88\x01\x01\x12,\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\tstartTime\x12'\n" +
 	"\tstop_time\x18\x05 \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x03R\bstopTime\x88\x01\x01B\n" +
-	"\n" +
-	"\b_live_atB\f\n" +
-	"\n" +
-	"_expire_atB\r\n" +
-	"\v_start_timeB\f\n" +
-	"\n" +
-	"_stop_time\"t\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12\x1d\n" +
+	"\x05limit\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x05limit\x12\x1f\n" +
+	"\x06offset\x18\a \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
+	"\x1astop_time_after_start_time\x12\"stop_time must be after start_time\x1a this.stop_time > this.start_time\x1aY\n" +
+	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"x\n" +
 	"\x1cListCalendarsInRangeResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12 \n" +
-	"\x04data\x18\x03 \x03(\v2\f.pb.CalendarR\x04dataB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
+	"\amessage\x18\x02 \x01(\tR\amessage\x12$\n" +
+	"\x04data\x18\x03 \x01(\v2\x10.pb.CalendarPageR\x04dataB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
 
 var (
 	file_rpc_calendar_list_proto_rawDescOnce sync.Once
@@ -325,25 +411,27 @@ func file_rpc_calendar_list_proto_rawDescGZIP() []byte {
 	return file_rpc_calendar_list_proto_rawDescData
 }
 
-var file_rpc_calendar_list_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_rpc_calendar_list_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_rpc_calendar_list_proto_goTypes = []any{
-	(*ListCalendarsRequest)(nil),         // 0: pb.ListCalendarsRequest
-	(*ListCalendarsResponse)(nil),        // 1: pb.ListCalendarsResponse
-	(*ListCalendarsInRangeRequest)(nil),  // 2: pb.ListCalendarsInRangeRequest
-	(*ListCalendarsInRangeResponse)(nil), // 3: pb.ListCalendarsInRangeResponse
-	(*Calendar)(nil),                     // 4: pb.Calendar
-	(*timestamppb.Timestamp)(nil),        // 5: google.protobuf.Timestamp
+	(*CalendarPage)(nil),                 // 0: pb.CalendarPage
+	(*ListCalendarsRequest)(nil),         // 1: pb.ListCalendarsRequest
+	(*ListCalendarsResponse)(nil),        // 2: pb.ListCalendarsResponse
+	(*ListCalendarsInRangeRequest)(nil),  // 3: pb.ListCalendarsInRangeRequest
+	(*ListCalendarsInRangeResponse)(nil), // 4: pb.ListCalendarsInRangeResponse
+	(*Calendar)(nil),                     // 5: pb.Calendar
+	(*timestamppb.Timestamp)(nil),        // 6: google.protobuf.Timestamp
 }
 var file_rpc_calendar_list_proto_depIdxs = []int32{
-	4, // 0: pb.ListCalendarsResponse.data:type_name -> pb.Calendar
-	5, // 1: pb.ListCalendarsInRangeRequest.live_at:type_name -> google.protobuf.Timestamp
-	5, // 2: pb.ListCalendarsInRangeRequest.expire_at:type_name -> google.protobuf.Timestamp
-	4, // 3: pb.ListCalendarsInRangeResponse.data:type_name -> pb.Calendar
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	5, // 0: pb.CalendarPage.data:type_name -> pb.Calendar
+	0, // 1: pb.ListCalendarsResponse.data:type_name -> pb.CalendarPage
+	6, // 2: pb.ListCalendarsInRangeRequest.live_at:type_name -> google.protobuf.Timestamp
+	6, // 3: pb.ListCalendarsInRangeRequest.expire_at:type_name -> google.protobuf.Timestamp
+	0, // 4: pb.ListCalendarsInRangeResponse.data:type_name -> pb.CalendarPage
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_rpc_calendar_list_proto_init() }
@@ -352,14 +440,13 @@ func file_rpc_calendar_list_proto_init() {
 		return
 	}
 	file_calendar_proto_init()
-	file_rpc_calendar_list_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rpc_calendar_list_proto_rawDesc), len(file_rpc_calendar_list_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

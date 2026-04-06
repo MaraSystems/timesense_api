@@ -11,11 +11,42 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+func DBUpdate(req *pb.UpdateCalendarRequest) db.UpdateCalendarParams {
+	arg := db.UpdateCalendarParams{
+		ID:      req.GetId(),
+		OwnerID: req.OwnerId,
+	}
+
+	if req.Title != nil {
+		arg.Title = *req.Title
+	}
+	if req.SlotDuration != nil {
+		arg.SlotDuration = *req.SlotDuration
+	}
+	if req.LiveAt != nil {
+		arg.LiveAt = req.LiveAt.AsTime()
+	}
+	if req.ExpireAt != nil {
+		arg.ExpireAt = req.ExpireAt.AsTime()
+	}
+	if req.StartTime != nil {
+		arg.StartTime = *req.StartTime
+	}
+	if req.StopTime != nil {
+		arg.StopTime = *req.StopTime
+	}
+	if req.WeekDays != nil {
+		arg.WeekDays = req.WeekDays.Values
+	}
+
+	return arg
+}
+
 func (h *Handler) UpdateCalendarService(ctx context.Context, req *pb.UpdateCalendarRequest) (*pb.UpdateCalendarResponse, error) {
-	calendar, err := h.store.GetCalendar(ctx, req.GetId())
+	calendar, err := h.GetCachedCalendarService(ctx, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrCalendarDoesNotExist
+			return nil, ErrCalenderDoesNotExist
 		}
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
@@ -50,32 +81,24 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *pb.UpdateCalen
 		}
 
 		if err := checkOverlap(ctx, h.store, arg); err != nil {
-			return nil, status.Errorf(
+			return nil, status.Error(
 				codes.AlreadyExists,
 				err.Error(),
 			)
 		}
 	}
 
-	arg := db.UpdateCalendarParams{
-		OwnerID:      req.OwnerId,
-		Title:        *req.Title,
-		SlotDuration: *req.SlotDuration,
-		LiveAt:       req.LiveAt.AsTime(),
-		ExpireAt:     req.ExpireAt.AsTime(),
-		StartTime:    *req.StartTime,
-		StopTime:     *req.StopTime,
-		WeekDays:     req.WeekDays.Values,
-	}
-
-	calendar, err = h.store.UpdateCalendar(ctx, arg)
+	updatedCalendar, err := h.store.UpdateCalendar(ctx, DBUpdate(req))
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %w", err)
 	}
 
+	key := fmt.Sprintf("calendars:%d", req.Id)
+	h.cache.Del(ctx, key)
+
 	return &pb.UpdateCalendarResponse{
 		Success: true,
 		Message: "Calendar updated successfully",
-		Data:    PBResponse(calendar),
+		Data:    PBResponse(updatedCalendar),
 	}, nil
 }

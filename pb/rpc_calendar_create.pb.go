@@ -195,7 +195,7 @@ var File_rpc_calendar_create_proto protoreflect.FileDescriptor
 
 const file_rpc_calendar_create_proto_rawDesc = "" +
 	"\n" +
-	"\x19rpc_calendar_create.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"\xf2\x04\n" +
+	"\x19rpc_calendar_create.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"\x89\x06\n" +
 	"\x15CreateCalendarRequest\x12\"\n" +
 	"\bowner_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12\x1d\n" +
 	"\x05title\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12,\n" +
@@ -208,9 +208,10 @@ const file_rpc_calendar_create_proto_rawDesc = "" +
 	"\tstop_time\x18\a \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12)\n" +
 	"\tweek_days\x18\b \x01(\v2\f.pb.WeekDaysR\bweekDays\x12#\n" +
-	"\rallow_overlap\x18\t \x01(\bR\fallowOverlap:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
+	"\rallow_overlap\x18\t \x01(\bR\fallowOverlap:\xda\x02\xbaH\xd6\x02\x1ab\n" +
 	"\x1astop_time_after_start_time\x12\"stop_time must be after start_time\x1a this.stop_time > this.start_time\x1aY\n" +
-	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"n\n" +
+	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\x1a\x94\x01\n" +
+	"\x17duratioin.within_1_year\x12Eduration between live_at and expire_at must be within 1 year from now\x1a2this.expire_at - this.live_at <= duration('8760h')\"n\n" +
 	"\x16CreateCalendarResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12 \n" +
