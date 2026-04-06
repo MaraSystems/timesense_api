@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package pb;
+
+import "buf/validate/validate.proto";
+import "calendar.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb";
+message GetCalendarRequest {
+    int64 id = 1 [(buf.validate.field).int64.gt = 0];
+}
+
+message GetCalendarResponse {
+    bool success = 1;
+    string message = 2;
+    Calendar data = 3;
+}

@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"testing"
 
-	// "github.com/MaraSystems/timesense/api"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/pb"
@@ -48,17 +47,6 @@ func TestCreateUser(t *testing.T) {
 			checker: func(res *pb.CreateUserResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrUserAlreadyExists, err)
-			},
-		},
-		{
-			name: "invalid email",
-			builder: func(store *mockdb.MockStore) string {
-				email := "invalid-email"
-				return email
-			},
-			checker: func(res *pb.CreateUserResponse, err error) {
-				require.Error(t, err)
-				require.Equal(t, "invalid email address", err.Error())
 			},
 		},
 		{

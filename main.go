@@ -24,7 +24,11 @@ func main() {
 	}
 
 	store := db.NewStore(conn)
-	server := api.NewServer(config, store)
+	server, err := api.NewServer(config, store)
+	if err != nil {
+		log.Fatal("unable to init server: " + err.Error())
+	}
+
 	if err := server.Start(); err != nil {
 		log.Fatal("unable to start server: " + err.Error())
 	}

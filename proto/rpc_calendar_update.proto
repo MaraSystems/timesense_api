@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package pb;
+
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+import "calendar.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb";
+
+
+message UpdateCalendarRequest {
+    int64 id = 1 [(buf.validate.field).int64.gt = 0];
+    int64 owner_id = 2 [(buf.validate.field).int64.gt = 0];
+    optional string title = 3 [(buf.validate.field).string.min_len = 3];
+    optional int32 slot_duration = 4 [(buf.validate.field).int32.gt = 0];
+    optional google.protobuf.Timestamp live_at = 5 [(buf.validate.field).timestamp.gt_now = true];
+    optional google.protobuf.Timestamp expire_at = 6 [(buf.validate.field).timestamp.gt_now = true];
+    optional int32 start_time = 7 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
+    optional int32 stop_time = 8 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
+    optional DaysOff days_off = 9;
+    bool allow_overlap = 10 [(buf.validate.field).required = true];
+
+
+    option (buf.validate.message).cel = {
+      id: "update_stop_time_after_start_time",
+      message: "stop_time must be after start_time",
+      expression: "!has(this.stop_time) || !has(this.start_time) || this.stop_time > this.start_time"
+    };
+
+    option (buf.validate.message).cel = {
+      id: "update_expire_at_after_live_at",
+      message: "expire_at must be after live_at",
+      expression: "!has(this.expire_at) || !has(this.live_at) || this.expire_at > this.live_at"
+    };
+}
+
+message UpdateCalendarResponse {
+    bool success = 1;
+    string message = 2; 
+    Calendar data = 3;
+}

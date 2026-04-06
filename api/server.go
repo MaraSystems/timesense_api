@@ -2,10 +2,13 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net"
 
+	"buf.build/go/protovalidate"
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/domains/calendars"
 	"github.com/MaraSystems/timesense/domains/users"
 	"github.com/MaraSystems/timesense/pb"
 	"github.com/MaraSystems/timesense/utils"
@@ -16,22 +19,31 @@ import (
 
 type Server struct {
 	pb.UnimplementedTimeSenseServer
-	config      *utils.Config
-	store       db.Store
-	userHandler users.Handler
+	config         *utils.Config
+	store          db.Store
+	validator      protovalidate.Validator
+	userHandler    *users.Handler
+	calendarHander *calendars.Handler
 }
 
-func NewServer(config *utils.Config, store db.Store) Server {
-	server := Server{
-		config:      config,
-		store:       store,
-		userHandler: *users.NewHandler(config, store),
+func NewServer(config *utils.Config, store db.Store) (*Server, error) {
+	v, err := protovalidate.New()
+	if err != nil {
+		return nil, fmt.Errorf("failed to init validator: %w", err)
 	}
 
-	return server
+	server := &Server{
+		config:         config,
+		store:          store,
+		validator:      v,
+		userHandler:    users.NewHandler(config, store),
+		calendarHander: calendars.NewHandler(config, store),
+	}
+
+	return server, nil
 }
 
-func TestServer(store db.Store) Server {
+func TestServer(store db.Store) (*Server, error) {
 	config := utils.Config{
 		DBDriver:   "pgx",
 		DBSource:   "postgresql://root:secret@localhost:5432/timesense?sslmode=disable",

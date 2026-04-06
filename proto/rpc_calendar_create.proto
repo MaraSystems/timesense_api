@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package pb;
+
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+import "calendar.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb";
+
+message CreateCalendarRequest {
+    int64 owner_id = 1 [(buf.validate.field).int64.gt = 0];
+    string title = 2 [(buf.validate.field).string.min_len = 3];
+    int32 slot_duration = 3 [(buf.validate.field).int32.gt = 0];
+    google.protobuf.Timestamp live_at = 4 [(buf.validate.field).timestamp.gt_now = true];
+    google.protobuf.Timestamp expire_at = 5 [(buf.validate.field).required = true];
+    int32 start_time = 6 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
+    int32 stop_time = 7 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
+    DaysOff days_off = 8;
+    bool allow_overlap = 9 [(buf.validate.field).required = true];
+
+    option (buf.validate.message).cel = {
+      id: "stop_time_after_start_time",
+      message: "stop_time must be after start_time",
+      expression: "this.stop_time > this.start_time"
+    };
+
+    option (buf.validate.message).cel = {
+      id: "expire_at_after_live_at",
+      message: "expire_at must be after live_at",
+      expression: "this.expire_at > this.live_at"
+    };
+}
+
+message CreateCalendarResponse {
+    bool success = 1;
+    string message = 2; 
+    Calendar data = 3;
+}

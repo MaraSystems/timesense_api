@@ -4,6 +4,7 @@ package db
 
 import (
 	"database/sql"
+	"time"
 )
 
 type Appointment struct {
@@ -22,10 +23,11 @@ type Calendar struct {
 	OwnerID      int64        `json:"owner_id"`
 	Title        string       `json:"title"`
 	SlotDuration int32        `json:"slot_duration"`
-	LifeSpan     int32        `json:"life_span"`
 	StartTime    int32        `json:"start_time"`
 	StopTime     int32        `json:"stop_time"`
 	DaysOff      []int32      `json:"days_off"`
+	LiveAt       time.Time    `json:"live_at"`
+	ExpireAt     time.Time    `json:"expire_at"`
 	UpdatedAt    sql.NullTime `json:"updated_at"`
 	CreatedAt    sql.NullTime `json:"created_at"`
 }

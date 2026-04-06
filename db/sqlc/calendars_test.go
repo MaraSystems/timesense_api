@@ -18,7 +18,8 @@ func createRandomCalendar(t *testing.T) Calendar {
 		Title:        utils.RandomString(10),
 		StartTime:    int32(start),
 		StopTime:     int32(start + (time.Hour * 8)),
-		LifeSpan:     30,
+		LiveAt:       time.Now(),
+		ExpireAt:     time.Now().Add(time.Hour * 24),
 		SlotDuration: 30,
 	}
 

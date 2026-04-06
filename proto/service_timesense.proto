@@ -3,11 +3,21 @@ syntax = "proto3";
 package pb;
 
 import "google/api/annotations.proto";
-import "rpc_user.proto";
-import "rpc_appointment.proto";
 import "google/protobuf/empty.proto";
+import "rpc_user_create.proto";
+import "rpc_user_get.proto";
+import "rpc_appointment_create.proto";
+import "rpc_appointment_update.proto";
+import "rpc_appointment_get.proto";
+import "rpc_appointment_list.proto";
+import "rpc_appointment_delete.proto";
+import "rpc_calendar_delete.proto";
+import "rpc_calendar_list.proto";
+import "rpc_calendar_get.proto";
+import "rpc_calendar_create.proto";
+import "rpc_calendar_update.proto";
 
-option go_package = "github.com/MaraSystems/timesense/pb;pb";
+option go_package = "github.com/MaraSystems/timesense/pb";
 
 // TimeSense is a gRPC service that provides methods for managing users and appointments.
 service TimeSense {
@@ -19,7 +29,7 @@ service TimeSense {
     }
 
     //< Create a new user
-    rpc CreateUser (CreateUserRequest) returns (CreateUserResponse) {
+    rpc CreateUser (pb.CreateUserRequest) returns (pb.CreateUserResponse) {
         option (google.api.http) = {
         post: "/v1/users"
         body: "*"
@@ -27,14 +37,51 @@ service TimeSense {
     }
 
     // Get a user by ID
-    rpc GetUser (GetUserRequest) returns (GetUserResponse) {
+    rpc GetUser (pb.GetUserRequest) returns (pb.GetUserResponse) {
         option (google.api.http) = {
         get: "/v1/users/{id}"
         };
     }
 
+    // Create a new calendar
+    rpc CreateCalendar (pb.CreateCalendarRequest) returns (pb.CreateCalendarResponse) {
+        option (google.api.http) = {
+        post: "/v1/calendars"
+        body: "*"
+        };
+    }
+
+    // Update an existing calendar
+    rpc UpdateCalendar (pb.UpdateCalendarRequest) returns (pb.UpdateCalendarResponse) {
+        option (google.api.http) = {
+        put: "/v1/calendars/{id}"
+        body: "*"
+        };
+    }
+
+    // Get an calendar by ID
+    rpc GetCalendar (pb.GetCalendarRequest) returns (pb.GetCalendarResponse) {
+        option (google.api.http) = {
+        get: "/v1/calendars/{id}"
+        };
+    }
+
+    // List all calendars for a user
+    rpc ListCalendars (pb.ListCalendarsRequest) returns (pb.ListCalendarsResponse) {
+        option (google.api.http) = {
+        get: "/v1/calendars"
+        };
+    }
+
+    // Delete an calendar by ID
+    rpc DeleteCalendar (pb.DeleteCalendarRequest) returns (pb.DeleteCalendarResponse) {
+        option (google.api.http) = {
+        delete: "/v1/calendars/{id}"
+        };
+    }
+
     // Create a new appointment
-    rpc CreateAppointment (CreateAppointmentRequest) returns (CreateAppointmentResponse) {
+    rpc CreateAppointment (pb.CreateAppointmentRequest) returns (pb.CreateAppointmentResponse) {
         option (google.api.http) = {
         post: "/v1/appointments"
         body: "*"
@@ -42,7 +89,7 @@ service TimeSense {
     }
 
     // Update an existing appointment
-    rpc UpdateAppointment (UpdateAppointmentRequest) returns (UpdateAppointmentResponse) {
+    rpc UpdateAppointment (pb.UpdateAppointmentRequest) returns (pb.UpdateAppointmentResponse) {
         option (google.api.http) = {
         put: "/v1/appointments/{id}"
         body: "*"
@@ -50,21 +97,21 @@ service TimeSense {
     }
 
     // Get an appointment by ID
-    rpc GetAppointment (GetAppointmentRequest) returns (GetAppointmentResponse) {
+    rpc GetAppointment (pb.GetAppointmentRequest) returns (pb.GetAppointmentResponse) {
         option (google.api.http) = {
         get: "/v1/appointments/{id}"
         };
     }
 
     // List all appointments for a user
-    rpc ListAppointments (ListAppointmentsRequest) returns (ListAppointmentsResponse) {
+    rpc ListAppointments (pb.ListAppointmentsRequest) returns (pb.ListAppointmentsResponse) {
         option (google.api.http) = {
         get: "/v1/appointments"
         };
     }
 
     // Delete an appointment by ID
-    rpc DeleteAppointment (DeleteAppointmentRequest) returns (DeleteAppointmentResponse) {
+    rpc DeleteAppointment (pb.DeleteAppointmentRequest) returns (pb.DeleteAppointmentResponse) {
         option (google.api.http) = {
         delete: "/v1/appointments/{id}"
         };

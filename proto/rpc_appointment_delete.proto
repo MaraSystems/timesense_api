@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package pb;
+
+import "buf/validate/validate.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb";
+
+message DeleteAppointmentRequest {
+    int64 id = 1;
+    int64 user_id = 2;
+}
+
+message DeleteAppointmentResponse {
+    bool success = 1;
+    string message = 2;
+}

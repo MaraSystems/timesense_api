@@ -3,10 +3,11 @@ CREATE TABLE "calendars" (
   "owner_id" bigint NOT NULL,
   "title" varchar NOT NULL,
   "slot_duration" INT NOT NULL, -- minutes
-  "life_span" INT NOT NULL, -- how far ahead users can book (days)
   "start_time" INT NOT NULL,
   "stop_time" INT NOT NULL,
   "days_off" INT[] DEFAULT '{}', -- days off (0=Sun)
+  "live_at" timestamptz NOT NULL,
+  "expire_at" timestamptz NOT NULL,
   "updated_at" timestamptz DEFAULT (now()),
   "created_at" timestamptz DEFAULT (now())
 );

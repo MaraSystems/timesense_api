@@ -1,5 +1,5 @@
-postgres:
-	docker run --name timesense_pg -p 5432:5432 -e POSTGRES_USER=root -e POSTGRES_PASSWORD=secret -d postgres:17-alpine3.21
+services:
+	docker run --name timesense_pg -p 5432:5432 -e POSTGRES_USER=root -e POSTGRES_PASSWORD=secret -d postgres:17-alpine3.21 & docker run --name timesense_redis -p 6379:6379 -d redis:7.2.4-alpine
 
 createdb:
 	docker exec -it timesense_pg createdb --username=root --owner=root timesense
