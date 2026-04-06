@@ -7,7 +7,7 @@ INSERT INTO calendars (
   stop_time,
   live_at,
   expire_at,
-  days_off
+  week_days
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8
 )
@@ -43,7 +43,7 @@ SET
   expire_at = COALESCE(sqlc.arg(expire_at), expire_at),
   start_time = COALESCE(sqlc.arg(start_time), start_time),
   stop_time = COALESCE(sqlc.arg(stop_time), stop_time),
-  days_off = COALESCE(sqlc.arg(days_off), days_off),
+  week_days = COALESCE(sqlc.arg(week_days), week_days),
   updated_at = now()
 WHERE id = sqlc.arg(id)
 AND owner_id = sqlc.arg(owner_id)

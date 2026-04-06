@@ -23,27 +23,27 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type DaysOff struct {
+type WeekDays struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Values        []int32                `protobuf:"varint,1,rep,packed,name=values,proto3" json:"values,omitempty"` // 0=Sunday, 6=Saturday
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DaysOff) Reset() {
-	*x = DaysOff{}
+func (x *WeekDays) Reset() {
+	*x = WeekDays{}
 	mi := &file_calendar_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DaysOff) String() string {
+func (x *WeekDays) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DaysOff) ProtoMessage() {}
+func (*WeekDays) ProtoMessage() {}
 
-func (x *DaysOff) ProtoReflect() protoreflect.Message {
+func (x *WeekDays) ProtoReflect() protoreflect.Message {
 	mi := &file_calendar_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -55,12 +55,12 @@ func (x *DaysOff) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DaysOff.ProtoReflect.Descriptor instead.
-func (*DaysOff) Descriptor() ([]byte, []int) {
+// Deprecated: Use WeekDays.ProtoReflect.Descriptor instead.
+func (*WeekDays) Descriptor() ([]byte, []int) {
 	return file_calendar_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *DaysOff) GetValues() []int32 {
+func (x *WeekDays) GetValues() []int32 {
 	if x != nil {
 		return x.Values
 	}
@@ -77,7 +77,7 @@ type Calendar struct {
 	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
 	StartTime     int32                  `protobuf:"varint,7,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	StopTime      int32                  `protobuf:"varint,8,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
-	DaysOff       *DaysOff               `protobuf:"bytes,9,opt,name=days_off,json=daysOff,proto3" json:"days_off,omitempty"`
+	WeekDays      *WeekDays              `protobuf:"bytes,9,opt,name=week_days,json=weekDays,proto3" json:"week_days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -168,9 +168,9 @@ func (x *Calendar) GetStopTime() int32 {
 	return 0
 }
 
-func (x *Calendar) GetDaysOff() *DaysOff {
+func (x *Calendar) GetWeekDays() *WeekDays {
 	if x != nil {
-		return x.DaysOff
+		return x.WeekDays
 	}
 	return nil
 }
@@ -179,10 +179,10 @@ var File_calendar_proto protoreflect.FileDescriptor
 
 const file_calendar_proto_rawDesc = "" +
 	"\n" +
-	"\x0ecalendar.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\"3\n" +
-	"\aDaysOff\x12(\n" +
+	"\x0ecalendar.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\"4\n" +
+	"\bWeekDays\x12(\n" +
 	"\x06values\x18\x01 \x03(\x05B\x10\xbaH\r\x92\x01\n" +
-	"\x10\a\"\x06\x1a\x04\x18\x06(\x00R\x06values\"\xce\x02\n" +
+	"\x10\a\"\x06\x1a\x04\x18\x06(\x00R\x06values\"\xd1\x02\n" +
 	"\bCalendar\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x14\n" +
@@ -193,8 +193,8 @@ const file_calendar_proto_rawDesc = "" +
 	"\n" +
 	"start_time\x18\a \x01(\x05R\tstartTime\x12'\n" +
 	"\tstop_time\x18\b \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12&\n" +
-	"\bdays_off\x18\t \x01(\v2\v.pb.DaysOffR\adaysOffB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12)\n" +
+	"\tweek_days\x18\t \x01(\v2\f.pb.WeekDaysR\bweekDaysB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
 
 var (
 	file_calendar_proto_rawDescOnce sync.Once
@@ -210,14 +210,14 @@ func file_calendar_proto_rawDescGZIP() []byte {
 
 var file_calendar_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_calendar_proto_goTypes = []any{
-	(*DaysOff)(nil),               // 0: pb.DaysOff
+	(*WeekDays)(nil),              // 0: pb.WeekDays
 	(*Calendar)(nil),              // 1: pb.Calendar
 	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
 }
 var file_calendar_proto_depIdxs = []int32{
 	2, // 0: pb.Calendar.live_at:type_name -> google.protobuf.Timestamp
 	2, // 1: pb.Calendar.expire_at:type_name -> google.protobuf.Timestamp
-	0, // 2: pb.Calendar.days_off:type_name -> pb.DaysOff
+	0, // 2: pb.Calendar.week_days:type_name -> pb.WeekDays
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name

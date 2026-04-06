@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"log"
+	"time"
 
 	"github.com/MaraSystems/timesense/api"
 	db "github.com/MaraSystems/timesense/db/sqlc"
@@ -14,6 +15,7 @@ import (
 )
 
 func main() {
+	println(time.Now().Unix())
 	// The main function is intentionally left empty as the focus is on the server and configuration setup.
 	config, err := utils.LoadConfig(".")
 	if err != nil {

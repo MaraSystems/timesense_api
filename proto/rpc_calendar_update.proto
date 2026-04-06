@@ -18,7 +18,7 @@ message UpdateCalendarRequest {
     optional google.protobuf.Timestamp expire_at = 6 [(buf.validate.field).timestamp.gt_now = true];
     optional int32 start_time = 7 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
     optional int32 stop_time = 8 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
-    optional DaysOff days_off = 9;
+    optional WeekDays week_days = 9;
     bool allow_overlap = 10 [(buf.validate.field).required = true];
 
 

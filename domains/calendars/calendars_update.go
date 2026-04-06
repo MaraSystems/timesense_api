@@ -65,7 +65,7 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *pb.UpdateCalen
 		ExpireAt:     req.ExpireAt.AsTime(),
 		StartTime:    *req.StartTime,
 		StopTime:     *req.StopTime,
-		DaysOff:      req.DaysOff.Values,
+		WeekDays:     req.WeekDays.Values,
 	}
 
 	calendar, err = h.store.UpdateCalendar(ctx, arg)

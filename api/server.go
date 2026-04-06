@@ -10,6 +10,7 @@ import (
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/domains/calendars"
 	"github.com/MaraSystems/timesense/domains/users"
+	"github.com/MaraSystems/timesense/interceptors"
 	"github.com/MaraSystems/timesense/pb"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
@@ -58,7 +59,12 @@ func TestServer(store db.Store, cache *redis.Client) (*Server, error) {
 
 func (s *Server) Start() error {
 	// The implementation of the Start method will be added in the next steps.
-	server := grpc.NewServer()
+	server := grpc.NewServer(
+		grpc.ChainUnaryInterceptor(
+			interceptors.LoggerInterceptor,
+			interceptors.ValidationInterceptor(s.validator),
+		),
+	)
 	pb.RegisterTimeSenseServer(server, s)
 	reflection.Register(server)
 

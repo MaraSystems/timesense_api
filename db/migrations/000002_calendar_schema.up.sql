@@ -5,7 +5,7 @@ CREATE TABLE "calendars" (
   "slot_duration" INT NOT NULL, -- minutes
   "start_time" INT NOT NULL,
   "stop_time" INT NOT NULL,
-  "days_off" INT[] DEFAULT '{}', -- days off (0=Sun)
+  "week_days" INT[] DEFAULT '{}', -- days of the week (0=Sun)
   "live_at" timestamptz NOT NULL,
   "expire_at" timestamptz NOT NULL,
   "updated_at" timestamptz DEFAULT (now()),

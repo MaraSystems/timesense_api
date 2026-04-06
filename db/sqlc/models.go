@@ -25,7 +25,7 @@ type Calendar struct {
 	SlotDuration int32        `json:"slot_duration"`
 	StartTime    int32        `json:"start_time"`
 	StopTime     int32        `json:"stop_time"`
-	DaysOff      []int32      `json:"days_off"`
+	WeekDays     []int32      `json:"week_days"`
 	LiveAt       time.Time    `json:"live_at"`
 	ExpireAt     time.Time    `json:"expire_at"`
 	UpdatedAt    sql.NullTime `json:"updated_at"`

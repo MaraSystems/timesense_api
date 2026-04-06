@@ -32,7 +32,7 @@ type CreateCalendarRequest struct {
 	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
 	StartTime     int32                  `protobuf:"varint,6,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	StopTime      int32                  `protobuf:"varint,7,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
-	DaysOff       *DaysOff               `protobuf:"bytes,8,opt,name=days_off,json=daysOff,proto3" json:"days_off,omitempty"`
+	WeekDays      *WeekDays              `protobuf:"bytes,8,opt,name=week_days,json=weekDays,proto3" json:"week_days,omitempty"`
 	AllowOverlap  bool                   `protobuf:"varint,9,opt,name=allow_overlap,json=allowOverlap,proto3" json:"allow_overlap,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -117,9 +117,9 @@ func (x *CreateCalendarRequest) GetStopTime() int32 {
 	return 0
 }
 
-func (x *CreateCalendarRequest) GetDaysOff() *DaysOff {
+func (x *CreateCalendarRequest) GetWeekDays() *WeekDays {
 	if x != nil {
-		return x.DaysOff
+		return x.WeekDays
 	}
 	return nil
 }
@@ -195,7 +195,7 @@ var File_rpc_calendar_create_proto protoreflect.FileDescriptor
 
 const file_rpc_calendar_create_proto_rawDesc = "" +
 	"\n" +
-	"\x19rpc_calendar_create.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"\xf7\x04\n" +
+	"\x19rpc_calendar_create.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x0ecalendar.proto\"\xf2\x04\n" +
 	"\x15CreateCalendarRequest\x12\"\n" +
 	"\bowner_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12\x1d\n" +
 	"\x05title\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12,\n" +
@@ -206,9 +206,9 @@ const file_rpc_calendar_create_proto_rawDesc = "" +
 	"start_time\x18\x06 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\tstartTime\x12'\n" +
 	"\tstop_time\x18\a \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12&\n" +
-	"\bdays_off\x18\b \x01(\v2\v.pb.DaysOffR\adaysOff\x12+\n" +
-	"\rallow_overlap\x18\t \x01(\bB\x06\xbaH\x03\xc8\x01\x01R\fallowOverlap:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12)\n" +
+	"\tweek_days\x18\b \x01(\v2\f.pb.WeekDaysR\bweekDays\x12#\n" +
+	"\rallow_overlap\x18\t \x01(\bR\fallowOverlap:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
 	"\x1astop_time_after_start_time\x12\"stop_time must be after start_time\x1a this.stop_time > this.start_time\x1aY\n" +
 	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"n\n" +
 	"\x16CreateCalendarResponse\x12\x18\n" +
@@ -233,13 +233,13 @@ var file_rpc_calendar_create_proto_goTypes = []any{
 	(*CreateCalendarRequest)(nil),  // 0: pb.CreateCalendarRequest
 	(*CreateCalendarResponse)(nil), // 1: pb.CreateCalendarResponse
 	(*timestamppb.Timestamp)(nil),  // 2: google.protobuf.Timestamp
-	(*DaysOff)(nil),                // 3: pb.DaysOff
+	(*WeekDays)(nil),               // 3: pb.WeekDays
 	(*Calendar)(nil),               // 4: pb.Calendar
 }
 var file_rpc_calendar_create_proto_depIdxs = []int32{
 	2, // 0: pb.CreateCalendarRequest.live_at:type_name -> google.protobuf.Timestamp
 	2, // 1: pb.CreateCalendarRequest.expire_at:type_name -> google.protobuf.Timestamp
-	3, // 2: pb.CreateCalendarRequest.days_off:type_name -> pb.DaysOff
+	3, // 2: pb.CreateCalendarRequest.week_days:type_name -> pb.WeekDays
 	4, // 3: pb.CreateCalendarResponse.data:type_name -> pb.Calendar
 	4, // [4:4] is the sub-list for method output_type
 	4, // [4:4] is the sub-list for method input_type

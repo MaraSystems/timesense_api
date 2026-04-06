@@ -49,6 +49,11 @@ func (h *Handler) CreateCalendarService(ctx context.Context, req *pb.CreateCalen
 		}
 	}
 
+	weekdays := req.WeekDays.Values
+	if len(weekdays) == 0 {
+		weekdays = []int32{1, 2, 3, 4, 5, 6, 7}
+	}
+
 	arg := db.CreateCalendarParams{
 		OwnerID:      req.OwnerId,
 		Title:        req.Title,
@@ -57,7 +62,7 @@ func (h *Handler) CreateCalendarService(ctx context.Context, req *pb.CreateCalen
 		ExpireAt:     req.ExpireAt.AsTime(),
 		StartTime:    req.StartTime,
 		StopTime:     req.StopTime,
-		DaysOff:      req.DaysOff.Values,
+		WeekDays:     weekdays,
 	}
 
 	calendar, err := h.store.CreateCalendar(ctx, arg)

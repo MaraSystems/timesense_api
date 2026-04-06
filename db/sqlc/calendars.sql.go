@@ -19,11 +19,11 @@ INSERT INTO calendars (
   stop_time,
   live_at,
   expire_at,
-  days_off
+  week_days
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8
 )
-RETURNING id, owner_id, title, slot_duration, start_time, stop_time, days_off, live_at, expire_at, updated_at, created_at
+RETURNING id, owner_id, title, slot_duration, start_time, stop_time, week_days, live_at, expire_at, updated_at, created_at
 `
 
 type CreateCalendarParams struct {
@@ -34,7 +34,7 @@ type CreateCalendarParams struct {
 	StopTime     int32     `json:"stop_time"`
 	LiveAt       time.Time `json:"live_at"`
 	ExpireAt     time.Time `json:"expire_at"`
-	DaysOff      []int32   `json:"days_off"`
+	WeekDays     []int32   `json:"week_days"`
 }
 
 func (q *Queries) CreateCalendar(ctx context.Context, arg CreateCalendarParams) (Calendar, error) {
@@ -46,7 +46,7 @@ func (q *Queries) CreateCalendar(ctx context.Context, arg CreateCalendarParams) 
 		arg.StopTime,
 		arg.LiveAt,
 		arg.ExpireAt,
-		pq.Array(arg.DaysOff),
+		pq.Array(arg.WeekDays),
 	)
 	var i Calendar
 	err := row.Scan(
@@ -56,7 +56,7 @@ func (q *Queries) CreateCalendar(ctx context.Context, arg CreateCalendarParams) 
 		&i.SlotDuration,
 		&i.StartTime,
 		&i.StopTime,
-		pq.Array(&i.DaysOff),
+		pq.Array(&i.WeekDays),
 		&i.LiveAt,
 		&i.ExpireAt,
 		&i.UpdatedAt,
@@ -76,7 +76,7 @@ func (q *Queries) DeleteCalendar(ctx context.Context, id int64) error {
 }
 
 const getCalendar = `-- name: GetCalendar :one
-SELECT id, owner_id, title, slot_duration, start_time, stop_time, days_off, live_at, expire_at, updated_at, created_at FROM calendars
+SELECT id, owner_id, title, slot_duration, start_time, stop_time, week_days, live_at, expire_at, updated_at, created_at FROM calendars
 WHERE id = $1 
 LIMIT 1
 `
@@ -91,7 +91,7 @@ func (q *Queries) GetCalendar(ctx context.Context, id int64) (Calendar, error) {
 		&i.SlotDuration,
 		&i.StartTime,
 		&i.StopTime,
-		pq.Array(&i.DaysOff),
+		pq.Array(&i.WeekDays),
 		&i.LiveAt,
 		&i.ExpireAt,
 		&i.UpdatedAt,
@@ -101,7 +101,7 @@ func (q *Queries) GetCalendar(ctx context.Context, id int64) (Calendar, error) {
 }
 
 const listCalendars = `-- name: ListCalendars :many
-SELECT id, owner_id, title, slot_duration, start_time, stop_time, days_off, live_at, expire_at, updated_at, created_at FROM calendars
+SELECT id, owner_id, title, slot_duration, start_time, stop_time, week_days, live_at, expire_at, updated_at, created_at FROM calendars
 WHERE owner_id = $1
 ORDER BY id
 LIMIT $2
@@ -130,7 +130,7 @@ func (q *Queries) ListCalendars(ctx context.Context, arg ListCalendarsParams) ([
 			&i.SlotDuration,
 			&i.StartTime,
 			&i.StopTime,
-			pq.Array(&i.DaysOff),
+			pq.Array(&i.WeekDays),
 			&i.LiveAt,
 			&i.ExpireAt,
 			&i.UpdatedAt,
@@ -150,7 +150,7 @@ func (q *Queries) ListCalendars(ctx context.Context, arg ListCalendarsParams) ([
 }
 
 const listCalendarsWithinRange = `-- name: ListCalendarsWithinRange :many
-SELECT id, owner_id, title, slot_duration, start_time, stop_time, days_off, live_at, expire_at, updated_at, created_at FROM calendars
+SELECT id, owner_id, title, slot_duration, start_time, stop_time, week_days, live_at, expire_at, updated_at, created_at FROM calendars
 WHERE owner_id = $1
 AND live_at::date < $2
 AND expire_at::date > $3
@@ -189,7 +189,7 @@ func (q *Queries) ListCalendarsWithinRange(ctx context.Context, arg ListCalendar
 			&i.SlotDuration,
 			&i.StartTime,
 			&i.StopTime,
-			pq.Array(&i.DaysOff),
+			pq.Array(&i.WeekDays),
 			&i.LiveAt,
 			&i.ExpireAt,
 			&i.UpdatedAt,
@@ -217,11 +217,11 @@ SET
   expire_at = COALESCE($4, expire_at),
   start_time = COALESCE($5, start_time),
   stop_time = COALESCE($6, stop_time),
-  days_off = COALESCE($7, days_off),
+  week_days = COALESCE($7, week_days),
   updated_at = now()
 WHERE id = $8
 AND owner_id = $9
-RETURNING id, owner_id, title, slot_duration, start_time, stop_time, days_off, live_at, expire_at, updated_at, created_at
+RETURNING id, owner_id, title, slot_duration, start_time, stop_time, week_days, live_at, expire_at, updated_at, created_at
 `
 
 type UpdateCalendarParams struct {
@@ -231,7 +231,7 @@ type UpdateCalendarParams struct {
 	ExpireAt     time.Time `json:"expire_at"`
 	StartTime    int32     `json:"start_time"`
 	StopTime     int32     `json:"stop_time"`
-	DaysOff      []int32   `json:"days_off"`
+	WeekDays     []int32   `json:"week_days"`
 	ID           int64     `json:"id"`
 	OwnerID      int64     `json:"owner_id"`
 }
@@ -244,7 +244,7 @@ func (q *Queries) UpdateCalendar(ctx context.Context, arg UpdateCalendarParams) 
 		arg.ExpireAt,
 		arg.StartTime,
 		arg.StopTime,
-		pq.Array(arg.DaysOff),
+		pq.Array(arg.WeekDays),
 		arg.ID,
 		arg.OwnerID,
 	)
@@ -256,7 +256,7 @@ func (q *Queries) UpdateCalendar(ctx context.Context, arg UpdateCalendarParams) 
 		&i.SlotDuration,
 		&i.StartTime,
 		&i.StopTime,
-		pq.Array(&i.DaysOff),
+		pq.Array(&i.WeekDays),
 		&i.LiveAt,
 		&i.ExpireAt,
 		&i.UpdatedAt,

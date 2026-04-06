@@ -20,19 +20,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TimeSense_Ping_FullMethodName              = "/pb.TimeSense/Ping"
-	TimeSense_CreateUser_FullMethodName        = "/pb.TimeSense/CreateUser"
-	TimeSense_GetUser_FullMethodName           = "/pb.TimeSense/GetUser"
-	TimeSense_CreateCalendar_FullMethodName    = "/pb.TimeSense/CreateCalendar"
-	TimeSense_UpdateCalendar_FullMethodName    = "/pb.TimeSense/UpdateCalendar"
-	TimeSense_GetCalendar_FullMethodName       = "/pb.TimeSense/GetCalendar"
-	TimeSense_ListCalendars_FullMethodName     = "/pb.TimeSense/ListCalendars"
-	TimeSense_DeleteCalendar_FullMethodName    = "/pb.TimeSense/DeleteCalendar"
-	TimeSense_CreateAppointment_FullMethodName = "/pb.TimeSense/CreateAppointment"
-	TimeSense_UpdateAppointment_FullMethodName = "/pb.TimeSense/UpdateAppointment"
-	TimeSense_GetAppointment_FullMethodName    = "/pb.TimeSense/GetAppointment"
-	TimeSense_ListAppointments_FullMethodName  = "/pb.TimeSense/ListAppointments"
-	TimeSense_DeleteAppointment_FullMethodName = "/pb.TimeSense/DeleteAppointment"
+	TimeSense_Ping_FullMethodName                 = "/pb.TimeSense/Ping"
+	TimeSense_CreateUser_FullMethodName           = "/pb.TimeSense/CreateUser"
+	TimeSense_GetUser_FullMethodName              = "/pb.TimeSense/GetUser"
+	TimeSense_CreateCalendar_FullMethodName       = "/pb.TimeSense/CreateCalendar"
+	TimeSense_UpdateCalendar_FullMethodName       = "/pb.TimeSense/UpdateCalendar"
+	TimeSense_GetCalendar_FullMethodName          = "/pb.TimeSense/GetCalendar"
+	TimeSense_ListCalendars_FullMethodName        = "/pb.TimeSense/ListCalendars"
+	TimeSense_ListCalendarsInRange_FullMethodName = "/pb.TimeSense/ListCalendarsInRange"
+	TimeSense_DeleteCalendar_FullMethodName       = "/pb.TimeSense/DeleteCalendar"
+	TimeSense_CreateAppointment_FullMethodName    = "/pb.TimeSense/CreateAppointment"
+	TimeSense_UpdateAppointment_FullMethodName    = "/pb.TimeSense/UpdateAppointment"
+	TimeSense_GetAppointment_FullMethodName       = "/pb.TimeSense/GetAppointment"
+	TimeSense_ListAppointments_FullMethodName     = "/pb.TimeSense/ListAppointments"
+	TimeSense_DeleteAppointment_FullMethodName    = "/pb.TimeSense/DeleteAppointment"
 )
 
 // TimeSenseClient is the client API for TimeSense service.
@@ -53,8 +54,10 @@ type TimeSenseClient interface {
 	UpdateCalendar(ctx context.Context, in *UpdateCalendarRequest, opts ...grpc.CallOption) (*UpdateCalendarResponse, error)
 	// Get an calendar by ID
 	GetCalendar(ctx context.Context, in *GetCalendarRequest, opts ...grpc.CallOption) (*GetCalendarResponse, error)
-	// List all calendars for a user
+	// List calendars for a user
 	ListCalendars(ctx context.Context, in *ListCalendarsRequest, opts ...grpc.CallOption) (*ListCalendarsResponse, error)
+	// List all calendars for a user within the timeframe
+	ListCalendarsInRange(ctx context.Context, in *ListCalendarsInRangeRequest, opts ...grpc.CallOption) (*ListCalendarsInRangeResponse, error)
 	// Delete an calendar by ID
 	DeleteCalendar(ctx context.Context, in *DeleteCalendarRequest, opts ...grpc.CallOption) (*DeleteCalendarResponse, error)
 	// Create a new appointment
@@ -147,6 +150,16 @@ func (c *timeSenseClient) ListCalendars(ctx context.Context, in *ListCalendarsRe
 	return out, nil
 }
 
+func (c *timeSenseClient) ListCalendarsInRange(ctx context.Context, in *ListCalendarsInRangeRequest, opts ...grpc.CallOption) (*ListCalendarsInRangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCalendarsInRangeResponse)
+	err := c.cc.Invoke(ctx, TimeSense_ListCalendarsInRange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *timeSenseClient) DeleteCalendar(ctx context.Context, in *DeleteCalendarRequest, opts ...grpc.CallOption) (*DeleteCalendarResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteCalendarResponse)
@@ -225,8 +238,10 @@ type TimeSenseServer interface {
 	UpdateCalendar(context.Context, *UpdateCalendarRequest) (*UpdateCalendarResponse, error)
 	// Get an calendar by ID
 	GetCalendar(context.Context, *GetCalendarRequest) (*GetCalendarResponse, error)
-	// List all calendars for a user
+	// List calendars for a user
 	ListCalendars(context.Context, *ListCalendarsRequest) (*ListCalendarsResponse, error)
+	// List all calendars for a user within the timeframe
+	ListCalendarsInRange(context.Context, *ListCalendarsInRangeRequest) (*ListCalendarsInRangeResponse, error)
 	// Delete an calendar by ID
 	DeleteCalendar(context.Context, *DeleteCalendarRequest) (*DeleteCalendarResponse, error)
 	// Create a new appointment
@@ -269,6 +284,9 @@ func (UnimplementedTimeSenseServer) GetCalendar(context.Context, *GetCalendarReq
 }
 func (UnimplementedTimeSenseServer) ListCalendars(context.Context, *ListCalendarsRequest) (*ListCalendarsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCalendars not implemented")
+}
+func (UnimplementedTimeSenseServer) ListCalendarsInRange(context.Context, *ListCalendarsInRangeRequest) (*ListCalendarsInRangeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListCalendarsInRange not implemented")
 }
 func (UnimplementedTimeSenseServer) DeleteCalendar(context.Context, *DeleteCalendarRequest) (*DeleteCalendarResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteCalendar not implemented")
@@ -435,6 +453,24 @@ func _TimeSense_ListCalendars_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TimeSense_ListCalendarsInRange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCalendarsInRangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TimeSenseServer).ListCalendarsInRange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TimeSense_ListCalendarsInRange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TimeSenseServer).ListCalendarsInRange(ctx, req.(*ListCalendarsInRangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _TimeSense_DeleteCalendar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteCalendarRequest)
 	if err := dec(in); err != nil {
@@ -577,6 +613,10 @@ var TimeSense_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListCalendars",
 			Handler:    _TimeSense_ListCalendars_Handler,
+		},
+		{
+			MethodName: "ListCalendarsInRange",
+			Handler:    _TimeSense_ListCalendarsInRange_Handler,
 		},
 		{
 			MethodName: "DeleteCalendar",

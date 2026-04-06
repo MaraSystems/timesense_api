@@ -66,10 +66,17 @@ service TimeSense {
         };
     }
 
-    // List all calendars for a user
+    // List calendars for a user
     rpc ListCalendars (pb.ListCalendarsRequest) returns (pb.ListCalendarsResponse) {
         option (google.api.http) = {
         get: "/v1/calendars"
+        };
+    }
+
+    // List all calendars for a user within the timeframe
+    rpc ListCalendarsInRange (ListCalendarsInRangeRequest) returns (ListCalendarsInRangeResponse) {
+        option (google.api.http) = {
+        get: "/v1/calendars/range"
         };
     }
 

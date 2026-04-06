@@ -21,7 +21,7 @@ func PBResponse(calendar db.Calendar) *pb.Calendar {
 		ExpireAt:     &timestamppb.Timestamp{Seconds: calendar.ExpireAt.Unix()},
 		StartTime:    calendar.StartTime,
 		StopTime:     calendar.StopTime,
-		DaysOff:      &pb.DaysOff{Values: calendar.DaysOff},
+		WeekDays:     &pb.WeekDays{Values: calendar.WeekDays},
 	}
 }
 

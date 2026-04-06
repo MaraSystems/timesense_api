@@ -26,7 +26,7 @@ var File_service_timesense_proto protoreflect.FileDescriptor
 
 const file_service_timesense_proto_rawDesc = "" +
 	"\n" +
-	"\x17service_timesense.proto\x12\x02pb\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x15rpc_user_create.proto\x1a\x12rpc_user_get.proto\x1a\x1crpc_appointment_create.proto\x1a\x1crpc_appointment_update.proto\x1a\x19rpc_appointment_get.proto\x1a\x1arpc_appointment_list.proto\x1a\x1crpc_appointment_delete.proto\x1a\x19rpc_calendar_delete.proto\x1a\x17rpc_calendar_list.proto\x1a\x16rpc_calendar_get.proto\x1a\x19rpc_calendar_create.proto\x1a\x19rpc_calendar_update.proto2\x82\n" +
+	"\x17service_timesense.proto\x12\x02pb\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x15rpc_user_create.proto\x1a\x12rpc_user_get.proto\x1a\x1crpc_appointment_create.proto\x1a\x1crpc_appointment_update.proto\x1a\x19rpc_appointment_get.proto\x1a\x1arpc_appointment_list.proto\x1a\x1crpc_appointment_delete.proto\x1a\x19rpc_calendar_delete.proto\x1a\x17rpc_calendar_list.proto\x1a\x16rpc_calendar_get.proto\x1a\x19rpc_calendar_create.proto\x1a\x19rpc_calendar_update.proto2\xfa\n" +
 	"\n" +
 	"\tTimeSense\x12H\n" +
 	"\x04Ping\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x10\x82\xd3\xe4\x93\x02\n" +
@@ -37,7 +37,8 @@ const file_service_timesense_proto_rawDesc = "" +
 	"\x0eCreateCalendar\x12\x19.pb.CreateCalendarRequest\x1a\x1a.pb.CreateCalendarResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/calendars\x12f\n" +
 	"\x0eUpdateCalendar\x12\x19.pb.UpdateCalendarRequest\x1a\x1a.pb.UpdateCalendarResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/calendars/{id}\x12Z\n" +
 	"\vGetCalendar\x12\x16.pb.GetCalendarRequest\x1a\x17.pb.GetCalendarResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/calendars/{id}\x12[\n" +
-	"\rListCalendars\x12\x18.pb.ListCalendarsRequest\x1a\x19.pb.ListCalendarsResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/calendars\x12c\n" +
+	"\rListCalendars\x12\x18.pb.ListCalendarsRequest\x1a\x19.pb.ListCalendarsResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/calendars\x12v\n" +
+	"\x14ListCalendarsInRange\x12\x1f.pb.ListCalendarsInRangeRequest\x1a .pb.ListCalendarsInRangeResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/calendars/range\x12c\n" +
 	"\x0eDeleteCalendar\x12\x19.pb.DeleteCalendarRequest\x1a\x1a.pb.DeleteCalendarResponse\"\x1a\x82\xd3\xe4\x93\x02\x14*\x12/v1/calendars/{id}\x12m\n" +
 	"\x11CreateAppointment\x12\x1c.pb.CreateAppointmentRequest\x1a\x1d.pb.CreateAppointmentResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/appointments\x12r\n" +
 	"\x11UpdateAppointment\x12\x1c.pb.UpdateAppointmentRequest\x1a\x1d.pb.UpdateAppointmentResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/v1/appointments/{id}\x12f\n" +
@@ -46,31 +47,33 @@ const file_service_timesense_proto_rawDesc = "" +
 	"\x11DeleteAppointment\x12\x1c.pb.DeleteAppointmentRequest\x1a\x1d.pb.DeleteAppointmentResponse\"\x1d\x82\xd3\xe4\x93\x02\x17*\x15/v1/appointments/{id}B%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
 
 var file_service_timesense_proto_goTypes = []any{
-	(*emptypb.Empty)(nil),             // 0: google.protobuf.Empty
-	(*CreateUserRequest)(nil),         // 1: pb.CreateUserRequest
-	(*GetUserRequest)(nil),            // 2: pb.GetUserRequest
-	(*CreateCalendarRequest)(nil),     // 3: pb.CreateCalendarRequest
-	(*UpdateCalendarRequest)(nil),     // 4: pb.UpdateCalendarRequest
-	(*GetCalendarRequest)(nil),        // 5: pb.GetCalendarRequest
-	(*ListCalendarsRequest)(nil),      // 6: pb.ListCalendarsRequest
-	(*DeleteCalendarRequest)(nil),     // 7: pb.DeleteCalendarRequest
-	(*CreateAppointmentRequest)(nil),  // 8: pb.CreateAppointmentRequest
-	(*UpdateAppointmentRequest)(nil),  // 9: pb.UpdateAppointmentRequest
-	(*GetAppointmentRequest)(nil),     // 10: pb.GetAppointmentRequest
-	(*ListAppointmentsRequest)(nil),   // 11: pb.ListAppointmentsRequest
-	(*DeleteAppointmentRequest)(nil),  // 12: pb.DeleteAppointmentRequest
-	(*CreateUserResponse)(nil),        // 13: pb.CreateUserResponse
-	(*GetUserResponse)(nil),           // 14: pb.GetUserResponse
-	(*CreateCalendarResponse)(nil),    // 15: pb.CreateCalendarResponse
-	(*UpdateCalendarResponse)(nil),    // 16: pb.UpdateCalendarResponse
-	(*GetCalendarResponse)(nil),       // 17: pb.GetCalendarResponse
-	(*ListCalendarsResponse)(nil),     // 18: pb.ListCalendarsResponse
-	(*DeleteCalendarResponse)(nil),    // 19: pb.DeleteCalendarResponse
-	(*CreateAppointmentResponse)(nil), // 20: pb.CreateAppointmentResponse
-	(*UpdateAppointmentResponse)(nil), // 21: pb.UpdateAppointmentResponse
-	(*GetAppointmentResponse)(nil),    // 22: pb.GetAppointmentResponse
-	(*ListAppointmentsResponse)(nil),  // 23: pb.ListAppointmentsResponse
-	(*DeleteAppointmentResponse)(nil), // 24: pb.DeleteAppointmentResponse
+	(*emptypb.Empty)(nil),                // 0: google.protobuf.Empty
+	(*CreateUserRequest)(nil),            // 1: pb.CreateUserRequest
+	(*GetUserRequest)(nil),               // 2: pb.GetUserRequest
+	(*CreateCalendarRequest)(nil),        // 3: pb.CreateCalendarRequest
+	(*UpdateCalendarRequest)(nil),        // 4: pb.UpdateCalendarRequest
+	(*GetCalendarRequest)(nil),           // 5: pb.GetCalendarRequest
+	(*ListCalendarsRequest)(nil),         // 6: pb.ListCalendarsRequest
+	(*ListCalendarsInRangeRequest)(nil),  // 7: pb.ListCalendarsInRangeRequest
+	(*DeleteCalendarRequest)(nil),        // 8: pb.DeleteCalendarRequest
+	(*CreateAppointmentRequest)(nil),     // 9: pb.CreateAppointmentRequest
+	(*UpdateAppointmentRequest)(nil),     // 10: pb.UpdateAppointmentRequest
+	(*GetAppointmentRequest)(nil),        // 11: pb.GetAppointmentRequest
+	(*ListAppointmentsRequest)(nil),      // 12: pb.ListAppointmentsRequest
+	(*DeleteAppointmentRequest)(nil),     // 13: pb.DeleteAppointmentRequest
+	(*CreateUserResponse)(nil),           // 14: pb.CreateUserResponse
+	(*GetUserResponse)(nil),              // 15: pb.GetUserResponse
+	(*CreateCalendarResponse)(nil),       // 16: pb.CreateCalendarResponse
+	(*UpdateCalendarResponse)(nil),       // 17: pb.UpdateCalendarResponse
+	(*GetCalendarResponse)(nil),          // 18: pb.GetCalendarResponse
+	(*ListCalendarsResponse)(nil),        // 19: pb.ListCalendarsResponse
+	(*ListCalendarsInRangeResponse)(nil), // 20: pb.ListCalendarsInRangeResponse
+	(*DeleteCalendarResponse)(nil),       // 21: pb.DeleteCalendarResponse
+	(*CreateAppointmentResponse)(nil),    // 22: pb.CreateAppointmentResponse
+	(*UpdateAppointmentResponse)(nil),    // 23: pb.UpdateAppointmentResponse
+	(*GetAppointmentResponse)(nil),       // 24: pb.GetAppointmentResponse
+	(*ListAppointmentsResponse)(nil),     // 25: pb.ListAppointmentsResponse
+	(*DeleteAppointmentResponse)(nil),    // 26: pb.DeleteAppointmentResponse
 }
 var file_service_timesense_proto_depIdxs = []int32{
 	0,  // 0: pb.TimeSense.Ping:input_type -> google.protobuf.Empty
@@ -80,27 +83,29 @@ var file_service_timesense_proto_depIdxs = []int32{
 	4,  // 4: pb.TimeSense.UpdateCalendar:input_type -> pb.UpdateCalendarRequest
 	5,  // 5: pb.TimeSense.GetCalendar:input_type -> pb.GetCalendarRequest
 	6,  // 6: pb.TimeSense.ListCalendars:input_type -> pb.ListCalendarsRequest
-	7,  // 7: pb.TimeSense.DeleteCalendar:input_type -> pb.DeleteCalendarRequest
-	8,  // 8: pb.TimeSense.CreateAppointment:input_type -> pb.CreateAppointmentRequest
-	9,  // 9: pb.TimeSense.UpdateAppointment:input_type -> pb.UpdateAppointmentRequest
-	10, // 10: pb.TimeSense.GetAppointment:input_type -> pb.GetAppointmentRequest
-	11, // 11: pb.TimeSense.ListAppointments:input_type -> pb.ListAppointmentsRequest
-	12, // 12: pb.TimeSense.DeleteAppointment:input_type -> pb.DeleteAppointmentRequest
-	0,  // 13: pb.TimeSense.Ping:output_type -> google.protobuf.Empty
-	13, // 14: pb.TimeSense.CreateUser:output_type -> pb.CreateUserResponse
-	14, // 15: pb.TimeSense.GetUser:output_type -> pb.GetUserResponse
-	15, // 16: pb.TimeSense.CreateCalendar:output_type -> pb.CreateCalendarResponse
-	16, // 17: pb.TimeSense.UpdateCalendar:output_type -> pb.UpdateCalendarResponse
-	17, // 18: pb.TimeSense.GetCalendar:output_type -> pb.GetCalendarResponse
-	18, // 19: pb.TimeSense.ListCalendars:output_type -> pb.ListCalendarsResponse
-	19, // 20: pb.TimeSense.DeleteCalendar:output_type -> pb.DeleteCalendarResponse
-	20, // 21: pb.TimeSense.CreateAppointment:output_type -> pb.CreateAppointmentResponse
-	21, // 22: pb.TimeSense.UpdateAppointment:output_type -> pb.UpdateAppointmentResponse
-	22, // 23: pb.TimeSense.GetAppointment:output_type -> pb.GetAppointmentResponse
-	23, // 24: pb.TimeSense.ListAppointments:output_type -> pb.ListAppointmentsResponse
-	24, // 25: pb.TimeSense.DeleteAppointment:output_type -> pb.DeleteAppointmentResponse
-	13, // [13:26] is the sub-list for method output_type
-	0,  // [0:13] is the sub-list for method input_type
+	7,  // 7: pb.TimeSense.ListCalendarsInRange:input_type -> pb.ListCalendarsInRangeRequest
+	8,  // 8: pb.TimeSense.DeleteCalendar:input_type -> pb.DeleteCalendarRequest
+	9,  // 9: pb.TimeSense.CreateAppointment:input_type -> pb.CreateAppointmentRequest
+	10, // 10: pb.TimeSense.UpdateAppointment:input_type -> pb.UpdateAppointmentRequest
+	11, // 11: pb.TimeSense.GetAppointment:input_type -> pb.GetAppointmentRequest
+	12, // 12: pb.TimeSense.ListAppointments:input_type -> pb.ListAppointmentsRequest
+	13, // 13: pb.TimeSense.DeleteAppointment:input_type -> pb.DeleteAppointmentRequest
+	0,  // 14: pb.TimeSense.Ping:output_type -> google.protobuf.Empty
+	14, // 15: pb.TimeSense.CreateUser:output_type -> pb.CreateUserResponse
+	15, // 16: pb.TimeSense.GetUser:output_type -> pb.GetUserResponse
+	16, // 17: pb.TimeSense.CreateCalendar:output_type -> pb.CreateCalendarResponse
+	17, // 18: pb.TimeSense.UpdateCalendar:output_type -> pb.UpdateCalendarResponse
+	18, // 19: pb.TimeSense.GetCalendar:output_type -> pb.GetCalendarResponse
+	19, // 20: pb.TimeSense.ListCalendars:output_type -> pb.ListCalendarsResponse
+	20, // 21: pb.TimeSense.ListCalendarsInRange:output_type -> pb.ListCalendarsInRangeResponse
+	21, // 22: pb.TimeSense.DeleteCalendar:output_type -> pb.DeleteCalendarResponse
+	22, // 23: pb.TimeSense.CreateAppointment:output_type -> pb.CreateAppointmentResponse
+	23, // 24: pb.TimeSense.UpdateAppointment:output_type -> pb.UpdateAppointmentResponse
+	24, // 25: pb.TimeSense.GetAppointment:output_type -> pb.GetAppointmentResponse
+	25, // 26: pb.TimeSense.ListAppointments:output_type -> pb.ListAppointmentsResponse
+	26, // 27: pb.TimeSense.DeleteAppointment:output_type -> pb.DeleteAppointmentResponse
+	14, // [14:28] is the sub-list for method output_type
+	0,  // [0:14] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

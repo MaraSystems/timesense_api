@@ -7,7 +7,7 @@ import "buf/validate/validate.proto";
 
 option go_package = "github.com/MaraSystems/timesense/pb";
 
-message DaysOff {
+message WeekDays {
     repeated int32 values = 1 [(buf.validate.field).repeated = {
         max_items: 7,
         items: {int32: {gte: 0, lte: 6}}
@@ -23,5 +23,5 @@ message Calendar {
     google.protobuf.Timestamp expire_at = 6;
     int32 start_time = 7;
     int32 stop_time = 8 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
-    DaysOff days_off = 9;
+    WeekDays week_days = 9;
 }
