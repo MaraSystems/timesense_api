@@ -14,7 +14,7 @@ var testQueries *Queries
 
 func TestMain(m *testing.M) {
 	// Setup code before running tests (e.g., connect to the database)
-	config, err := utils.LoadConfig()
+	config, err := utils.LoadConfig("../..")
 	if err != nil {
 		log.Fatal("unable to load config: ", err)
 	}

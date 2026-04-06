@@ -3,9 +3,11 @@ package users
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/pb"
+	"github.com/MaraSystems/timesense/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -19,8 +21,22 @@ func PBResponse(user db.User) *pb.User {
 	}
 }
 
-func (s *Handler) GetUserService(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserResponse, error) {
-	user, err := s.store.GetUserById(ctx, req.GetId())
+func (h *Handler) GetCachedUserService(ctx context.Context, id int64) (*db.User, error) {
+	data := &db.User{}
+	key := fmt.Sprintf("users:%d", id)
+	loader := func() (any, error) {
+		return h.store.GetUserById(ctx, id)
+	}
+
+	if err := utils.LazyLoad(ctx, h.cache, key, data, loader); err != nil {
+		return nil, err
+	}
+
+	return data, nil
+}
+
+func (h *Handler) GetUserService(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserResponse, error) {
+	user, err := h.GetCachedUserService(ctx, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrUserDoesNotExist

@@ -2,6 +2,7 @@ package users
 
 import (
 	"database/sql"
+	"strings"
 	"testing"
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
@@ -10,6 +11,7 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
+	"github.com/redis/go-redis/v9"
 )
 
 func TestGetUser(t *testing.T) {
@@ -59,7 +61,7 @@ func TestGetUser(t *testing.T) {
 			},
 			checker: func(res *pb.GetUserResponse, err error) {
 				require.Error(t, err)
-				require.Equal(t, "internal server error: sql: connection is already closed", err.Error())
+				require.True(t, strings.Contains(err.Error(), "sql: connection is already closed"))
 			},
 		},
 	}
@@ -74,7 +76,14 @@ func TestGetUser(t *testing.T) {
 			store := mockdb.NewMockStore(ctrl)
 			id := tc.builder(store)
 
-			server := NewHandler(&utils.Config{}, store)
+			config := utils.TestConfig()
+			cache := redis.NewClient(&redis.Options{
+				Addr:     config.CacheSource,
+				Password: "",
+				DB:       0,
+			})
+
+			server := NewHandler(config, store, cache)
 			req := &pb.GetUserRequest{
 				Id: id,
 			}

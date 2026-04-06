@@ -85,8 +85,9 @@ func TestUpdateCalendar(t *testing.T) {
 	randomCalendar := createRandomCalendar(t)
 
 	arg := UpdateCalendarParams{
-		ID:    randomCalendar.ID,
-		Title: randomCalendar.Title,
+		ID:      randomCalendar.ID,
+		OwnerID: randomCalendar.OwnerID,
+		Title:   randomCalendar.Title,
 	}
 
 	calendar, err := testQueries.UpdateCalendar(t.Context(), arg)

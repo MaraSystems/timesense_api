@@ -12,6 +12,7 @@ import (
 	"github.com/MaraSystems/timesense/domains/users"
 	"github.com/MaraSystems/timesense/pb"
 	"github.com/MaraSystems/timesense/utils"
+	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -21,12 +22,13 @@ type Server struct {
 	pb.UnimplementedTimeSenseServer
 	config         *utils.Config
 	store          db.Store
+	cache          *redis.Client
 	validator      protovalidate.Validator
 	userHandler    *users.Handler
 	calendarHander *calendars.Handler
 }
 
-func NewServer(config *utils.Config, store db.Store) (*Server, error) {
+func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Server, error) {
 	v, err := protovalidate.New()
 	if err != nil {
 		return nil, fmt.Errorf("failed to init validator: %w", err)
@@ -35,22 +37,23 @@ func NewServer(config *utils.Config, store db.Store) (*Server, error) {
 	server := &Server{
 		config:         config,
 		store:          store,
+		cache:          cache,
 		validator:      v,
-		userHandler:    users.NewHandler(config, store),
-		calendarHander: calendars.NewHandler(config, store),
+		userHandler:    users.NewHandler(config, store, cache),
+		calendarHander: calendars.NewHandler(config, store, cache),
 	}
 
 	return server, nil
 }
 
-func TestServer(store db.Store) (*Server, error) {
+func TestServer(store db.Store, cache *redis.Client) (*Server, error) {
 	config := utils.Config{
-		DBDriver:   "pgx",
-		DBSource:   "postgresql://root:secret@localhost:5432/timesense?sslmode=disable",
-		ServerPort: "8080",
+		DBDriver:      "pgx",
+		DBSource:      "postgresql://root:secret@localhost:5432/timesense?sslmode=disable",
+		ServerAddress: "localhost:8080",
 	}
 
-	return NewServer(&config, store)
+	return NewServer(&config, store, cache)
 }
 
 func (s *Server) Start() error {
@@ -59,7 +62,7 @@ func (s *Server) Start() error {
 	pb.RegisterTimeSenseServer(server, s)
 	reflection.Register(server)
 
-	listener, err := net.Listen("tcp", ":"+s.config.ServerPort)
+	listener, err := net.Listen("tcp", s.config.ServerAddress)
 	if err != nil {
 		log.Fatal("unable to create listener: " + err.Error())
 		return err

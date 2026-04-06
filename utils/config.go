@@ -1,18 +1,40 @@
 package utils
 
+import "github.com/spf13/viper"
+
 type Config struct {
-	ServerPort string `mapstructure:"SERVER_PORT"`
-	DBSource   string `mapstructure:"DB_SOURCE"`
-	DBDriver   string `mapstructure:"DB_DRIVER"`
+	DBDriver        string `mapstructure:"DB_DRIVER"`
+	DBSource        string `mapstructure:"DB_SOURCE"`
+	CacheSource     string `mapstructure:"CACHE_SOURCE"`
+	ServerAddress   string `mapstructure:"SERVER_ADDRESS"`
+	AccessSecretKey string `mapstructure:"ACCESS_SECRET_KEY"`
+	AccessDuration  string `mapstructure:"ACCESS_DURATION"`
+	ClientOrigin    string `mapstructure:"CLIENT_ORIGIN"`
 }
 
-func LoadConfig() (*Config, error) {
-	// For simplicity, we will hardcode the configuration values here.
-	// In a real application, you might want to load these from a file or environment variables.
+func LoadConfig(path string) (config *Config, err error) {
+	viper.AddConfigPath(path)
+	viper.SetConfigName("app")
+	viper.SetConfigType("env")
 
+	viper.AutomaticEnv()
+
+	if err = viper.ReadInConfig(); err != nil {
+		return
+	}
+
+	err = viper.Unmarshal(&config)
+	return
+}
+
+func TestConfig() *Config {
 	return &Config{
-		ServerPort: "8080",
-		DBSource:   "postgres://root:secret@localhost:5432/timesense",
-		DBDriver:   "pgx",
-	}, nil
+		DBDriver:        "postgres",
+		DBSource:        "postgresql://root:secret@localhost:5432/timesense?sslmode=disable",
+		CacheSource:     "localhost:6379",
+		ServerAddress:   "0.0.0.0:8080",
+		AccessSecretKey: "12345678901234567890123456789012",
+		AccessDuration:  "15m",
+		ClientOrigin:    "http://localhost:3000",
+	}
 }
