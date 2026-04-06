@@ -189,10 +189,8 @@ func (x *GetCalendarSlotsRequest) GetExpireAt() *timestamppb.Timestamp {
 
 type CalendarSlotPage struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
-	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
-	Data          []*CalendarSlot        `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
-	Next          bool                   `protobuf:"varint,4,opt,name=next,proto3" json:"next,omitempty"`
+	Data          []*CalendarSlot        `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
+	Next          bool                   `protobuf:"varint,2,opt,name=next,proto3" json:"next,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -225,20 +223,6 @@ func (x *CalendarSlotPage) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CalendarSlotPage.ProtoReflect.Descriptor instead.
 func (*CalendarSlotPage) Descriptor() ([]byte, []int) {
 	return file_rpc_calendar_get_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *CalendarSlotPage) GetLimit() int32 {
-	if x != nil {
-		return x.Limit
-	}
-	return 0
-}
-
-func (x *CalendarSlotPage) GetOffset() int32 {
-	if x != nil {
-		return x.Offset
-	}
-	return 0
 }
 
 func (x *CalendarSlotPage) GetData() []*CalendarSlot {
@@ -329,12 +313,10 @@ const file_rpc_calendar_get_proto_rawDesc = "" +
 	"\x17GetCalendarSlotsRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12;\n" +
 	"\alive_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
-	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\"z\n" +
-	"\x10CalendarSlotPage\x12\x14\n" +
-	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12$\n" +
-	"\x04data\x18\x03 \x03(\v2\x10.pb.CalendarSlotR\x04data\x12\x12\n" +
-	"\x04next\x18\x04 \x01(\bR\x04next\"x\n" +
+	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\"L\n" +
+	"\x10CalendarSlotPage\x12$\n" +
+	"\x04data\x18\x01 \x03(\v2\x10.pb.CalendarSlotR\x04data\x12\x12\n" +
+	"\x04next\x18\x02 \x01(\bR\x04next\"x\n" +
 	"\x18GetCalendarSlotsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12(\n" +

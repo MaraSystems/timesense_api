@@ -17,7 +17,6 @@ func LazyLoad(
 ) error {
 	val, err := cache.Get(ctx, key).Result()
 	if err == nil {
-		println(val)
 		// cache hit, deserialize into dest
 		return json.Unmarshal([]byte(val), dest)
 	}

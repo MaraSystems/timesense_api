@@ -26,13 +26,16 @@ sqlc:
 	sqlc generate
 
 dev:
-	CompileDaemon -polling -build="go build -o main ." -command="./main"
+	CompileDaemon -polling -build="go build -o exe ." -command="./main"
 
 mock:
 	mockgen -destination db/mock/store.go -package mockdb github.com/MaraSystems/timesense/db/sqlc Store
 
 test:
 	go test -v -cover ./...
+
+test_wait:
+	CompileDaemon -polling -build="go build -o exe ." -command="make test"
 
 proto:
 	rm -f pb/*.go
