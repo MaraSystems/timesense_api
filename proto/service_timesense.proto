@@ -36,10 +36,10 @@ service TimeSense {
         };
     }
 
-    // Get a user by ID
+    // Get a user by email
     rpc GetUser (pb.GetUserRequest) returns (pb.GetUserResponse) {
         option (google.api.http) = {
-        get: "/v1/users/{id}"
+        get: "/v1/users/{email}"
         };
     }
 

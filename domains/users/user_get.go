@@ -21,11 +21,11 @@ func PBResponse(user db.User) *pb.User {
 	}
 }
 
-func (h *Handler) GetCachedUserService(ctx context.Context, id int64) (*db.User, error) {
+func (h *Handler) GetCachedUserService(ctx context.Context, email string) (*db.User, error) {
 	data := &db.User{}
-	key := fmt.Sprintf("users:%d", id)
+	key := fmt.Sprintf("users:%d", email)
 	loader := func() (any, error) {
-		return h.store.GetUserById(ctx, id)
+		return h.store.GetUserByEmail(ctx, email)
 	}
 
 	if err := utils.LazyLoad(ctx, h.cache, key, data, loader); err != nil {
@@ -36,7 +36,7 @@ func (h *Handler) GetCachedUserService(ctx context.Context, id int64) (*db.User,
 }
 
 func (h *Handler) GetUserService(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserResponse, error) {
-	user, err := h.GetCachedUserService(ctx, req.GetId())
+	user, err := h.GetCachedUserService(ctx, req.Email)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrUserDoesNotExist

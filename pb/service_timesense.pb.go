@@ -26,13 +26,13 @@ var File_service_timesense_proto protoreflect.FileDescriptor
 
 const file_service_timesense_proto_rawDesc = "" +
 	"\n" +
-	"\x17service_timesense.proto\x12\x02pb\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x15rpc_user_create.proto\x1a\x12rpc_user_get.proto\x1a\x1crpc_appointment_create.proto\x1a\x1crpc_appointment_update.proto\x1a\x19rpc_appointment_get.proto\x1a\x1arpc_appointment_list.proto\x1a\x1crpc_appointment_delete.proto\x1a\x19rpc_calendar_delete.proto\x1a\x17rpc_calendar_list.proto\x1a\x16rpc_calendar_get.proto\x1a\x19rpc_calendar_create.proto\x1a\x19rpc_calendar_update.proto2\xeb\v\n" +
+	"\x17service_timesense.proto\x12\x02pb\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x15rpc_user_create.proto\x1a\x12rpc_user_get.proto\x1a\x1crpc_appointment_create.proto\x1a\x1crpc_appointment_update.proto\x1a\x19rpc_appointment_get.proto\x1a\x1arpc_appointment_list.proto\x1a\x1crpc_appointment_delete.proto\x1a\x19rpc_calendar_delete.proto\x1a\x17rpc_calendar_list.proto\x1a\x16rpc_calendar_get.proto\x1a\x19rpc_calendar_create.proto\x1a\x19rpc_calendar_update.proto2\xee\v\n" +
 	"\tTimeSense\x12H\n" +
 	"\x04Ping\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x10\x82\xd3\xe4\x93\x02\n" +
 	"\x12\b/v1/ping\x12Q\n" +
 	"\n" +
-	"CreateUser\x12\x15.pb.CreateUserRequest\x1a\x16.pb.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12J\n" +
-	"\aGetUser\x12\x12.pb.GetUserRequest\x1a\x13.pb.GetUserResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/users/{id}\x12a\n" +
+	"CreateUser\x12\x15.pb.CreateUserRequest\x1a\x16.pb.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12M\n" +
+	"\aGetUser\x12\x12.pb.GetUserRequest\x1a\x13.pb.GetUserResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/users/{email}\x12a\n" +
 	"\x0eCreateCalendar\x12\x19.pb.CreateCalendarRequest\x1a\x1a.pb.CreateCalendarResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/calendars\x12f\n" +
 	"\x0eUpdateCalendar\x12\x19.pb.UpdateCalendarRequest\x1a\x1a.pb.UpdateCalendarResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/calendars/{id}\x12Z\n" +
 	"\vGetCalendar\x12\x16.pb.GetCalendarRequest\x1a\x17.pb.GetCalendarResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/calendars/{id}\x12o\n" +

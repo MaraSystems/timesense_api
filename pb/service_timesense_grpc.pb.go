@@ -47,7 +47,7 @@ type TimeSenseClient interface {
 	Ping(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// < Create a new user
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*CreateUserResponse, error)
-	// Get a user by ID
+	// Get a user by email
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error)
 	// Create a new calendar
 	CreateCalendar(ctx context.Context, in *CreateCalendarRequest, opts ...grpc.CallOption) (*CreateCalendarResponse, error)
@@ -243,7 +243,7 @@ type TimeSenseServer interface {
 	Ping(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	// < Create a new user
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error)
-	// Get a user by ID
+	// Get a user by email
 	GetUser(context.Context, *GetUserRequest) (*GetUserResponse, error)
 	// Create a new calendar
 	CreateCalendar(context.Context, *CreateCalendarRequest) (*CreateCalendarResponse, error)
