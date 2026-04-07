@@ -2,6 +2,7 @@ package users
 
 import (
 	"database/sql"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -83,12 +84,14 @@ func TestGetUser(t *testing.T) {
 				DB:       0,
 			})
 
-			server := NewHandler(config, store, cache)
+			cache.Del(t.Context(), fmt.Sprintf("users:%d", id))
+
+			handler := NewHandler(config, store, cache)
 			req := &pb.GetUserRequest{
 				Id: id,
 			}
 
-			res, err := server.GetUserService(t.Context(), req)
+			res, err := handler.GetUserService(t.Context(), req)
 			tc.checker(res, err)
 		})
 	}

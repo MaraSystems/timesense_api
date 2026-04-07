@@ -28,6 +28,7 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *pb.CreateAp
 		StartTime:  req.StartTime,
 		StopTime:   req.StopTime,
 		Days:       req.Days.GetValues(),
+		Months:     req.Months.GetValues(),
 		Recurrence: toDBRecurrence(req.Recurrence),
 		LiveAt:     req.LiveAt.AsTime(),
 		ExpireAt:   req.ExpireAt.AsTime(),

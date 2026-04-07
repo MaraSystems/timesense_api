@@ -227,6 +227,21 @@ func (mr *MockStoreMockRecorder) ListCalendarsWithinRange(arg0, arg1 interface{}
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCalendarsWithinRange", reflect.TypeOf((*MockStore)(nil).ListCalendarsWithinRange), arg0, arg1)
 }
 
+// ListCalenderAppointments mocks base method.
+func (m *MockStore) ListCalenderAppointments(arg0 context.Context, arg1 int64) ([]db.Appointment, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListCalenderAppointments", arg0, arg1)
+	ret0, _ := ret[0].([]db.Appointment)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListCalenderAppointments indicates an expected call of ListCalenderAppointments.
+func (mr *MockStoreMockRecorder) ListCalenderAppointments(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCalenderAppointments", reflect.TypeOf((*MockStore)(nil).ListCalenderAppointments), arg0, arg1)
+}
+
 // UpdateAppointment mocks base method.
 func (m *MockStore) UpdateAppointment(arg0 context.Context, arg1 db.UpdateAppointmentParams) (db.Appointment, error) {
 	m.ctrl.T.Helper()

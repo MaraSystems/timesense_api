@@ -37,6 +37,7 @@ func PBResponse(appointment db.Appointment) *pb.Appointment {
 		StartTime:  appointment.StartTime,
 		StopTime:   appointment.StopTime,
 		Days:       &pb.Days{Values: appointment.Days},
+		Months:     &pb.Months{Values: appointment.Months},
 		Recurrence: toPBRecurrence(appointment.Recurrence),
 		CreatedAt:  timestamppb.New(appointment.CreatedAt.Time),
 		UpdatedAt:  timestamppb.New(appointment.UpdatedAt.Time),

@@ -9,6 +9,7 @@ CREATE TABLE "appointments" (
   "stop_time" INT NOT NULL,
   "days" INT[] NOT NULL,
   "recurrence" recurrence_type NOT NULL DEFAULT 'none',
+  "months" INT[] DEFAULT '{}',
   "live_at" timestamptz NOT NULL,
   "expire_at" timestamptz NOT NULL,
   "updated_at" timestamptz DEFAULT (now()),

@@ -646,6 +646,8 @@ func TestGetCalendarSlotsAPI(t *testing.T) {
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
+				store.EXPECT().ListCalenderAppointments(gomock.Any(), cal.ID).
+					Return([]db.Appointment{}, nil)
 
 				return &pb.GetCalendarSlotsRequest{
 					Id:       cal.ID,

@@ -19,12 +19,13 @@ INSERT INTO appointments (
   stop_time,
   days,
   recurrence,
+  months,
   live_at,
   expire_at
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7, $8, $9
+  $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
 )
-RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, live_at, expire_at, updated_at, created_at
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at
 `
 
 type CreateAppointmentParams struct {
@@ -35,6 +36,7 @@ type CreateAppointmentParams struct {
 	StopTime   int32          `json:"stop_time"`
 	Days       []int32        `json:"days"`
 	Recurrence RecurrenceType `json:"recurrence"`
+	Months     []int32        `json:"months"`
 	LiveAt     time.Time      `json:"live_at"`
 	ExpireAt   time.Time      `json:"expire_at"`
 }
@@ -48,6 +50,7 @@ func (q *Queries) CreateAppointment(ctx context.Context, arg CreateAppointmentPa
 		arg.StopTime,
 		pq.Array(arg.Days),
 		arg.Recurrence,
+		pq.Array(arg.Months),
 		arg.LiveAt,
 		arg.ExpireAt,
 	)
@@ -61,6 +64,7 @@ func (q *Queries) CreateAppointment(ctx context.Context, arg CreateAppointmentPa
 		&i.StopTime,
 		pq.Array(&i.Days),
 		&i.Recurrence,
+		pq.Array(&i.Months),
 		&i.LiveAt,
 		&i.ExpireAt,
 		&i.UpdatedAt,
@@ -80,7 +84,7 @@ func (q *Queries) DeleteAppointment(ctx context.Context, id int64) error {
 }
 
 const getAppointment = `-- name: GetAppointment :one
-SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, live_at, expire_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
 WHERE id = $1 
 LIMIT 1
 `
@@ -97,6 +101,7 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 		&i.StopTime,
 		pq.Array(&i.Days),
 		&i.Recurrence,
+		pq.Array(&i.Months),
 		&i.LiveAt,
 		&i.ExpireAt,
 		&i.UpdatedAt,
@@ -106,7 +111,7 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 }
 
 const listAppointments = `-- name: ListAppointments :many
-SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, live_at, expire_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
 WHERE calendar_id = $1
 ORDER BY id
 LIMIT $2
@@ -137,6 +142,50 @@ func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsPara
 			&i.StopTime,
 			pq.Array(&i.Days),
 			&i.Recurrence,
+			pq.Array(&i.Months),
+			&i.LiveAt,
+			&i.ExpireAt,
+			&i.UpdatedAt,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCalenderAppointments = `-- name: ListCalenderAppointments :many
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
+WHERE calendar_id = $1
+ORDER BY id
+`
+
+func (q *Queries) ListCalenderAppointments(ctx context.Context, calendarID int64) ([]Appointment, error) {
+	rows, err := q.db.QueryContext(ctx, listCalenderAppointments, calendarID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Appointment
+	for rows.Next() {
+		var i Appointment
+		if err := rows.Scan(
+			&i.ID,
+			&i.CalendarID,
+			&i.BookerID,
+			&i.Title,
+			&i.StartTime,
+			&i.StopTime,
+			pq.Array(&i.Days),
+			&i.Recurrence,
+			pq.Array(&i.Months),
 			&i.LiveAt,
 			&i.ExpireAt,
 			&i.UpdatedAt,
@@ -163,11 +212,12 @@ SET
   stop_time = COALESCE($3, stop_time),
   days = COALESCE($4, days),
   recurrence = COALESCE($5, recurrence),
-  live_at = COALESCE($6, live_at),
-  expire_at = COALESCE($7, expire_at),
+  months = COALESCE($6, months),
+  live_at = COALESCE($7, live_at),
+  expire_at = COALESCE($8, expire_at),
   updated_at = now()
-WHERE id = $8
-RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, live_at, expire_at, updated_at, created_at
+WHERE id = $9
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at
 `
 
 type UpdateAppointmentParams struct {
@@ -176,6 +226,7 @@ type UpdateAppointmentParams struct {
 	StopTime   int32          `json:"stop_time"`
 	Days       []int32        `json:"days"`
 	Recurrence RecurrenceType `json:"recurrence"`
+	Months     []int32        `json:"months"`
 	LiveAt     time.Time      `json:"live_at"`
 	ExpireAt   time.Time      `json:"expire_at"`
 	ID         int64          `json:"id"`
@@ -188,6 +239,7 @@ func (q *Queries) UpdateAppointment(ctx context.Context, arg UpdateAppointmentPa
 		arg.StopTime,
 		pq.Array(arg.Days),
 		arg.Recurrence,
+		pq.Array(arg.Months),
 		arg.LiveAt,
 		arg.ExpireAt,
 		arg.ID,
@@ -202,6 +254,7 @@ func (q *Queries) UpdateAppointment(ctx context.Context, arg UpdateAppointmentPa
 		&i.StopTime,
 		pq.Array(&i.Days),
 		&i.Recurrence,
+		pq.Array(&i.Months),
 		&i.LiveAt,
 		&i.ExpireAt,
 		&i.UpdatedAt,

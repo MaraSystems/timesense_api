@@ -16,8 +16,9 @@ message UpdateAppointmentRequest {
     optional int32 stop_time = 5 [(buf.validate.field).int32 = {gte: 0, lte: 1440}];
     optional Days days = 6;
     optional Recurrence recurrence = 7;
-    optional google.protobuf.Timestamp live_at = 8 [(buf.validate.field).timestamp.gt_now = true];
-    optional google.protobuf.Timestamp expire_at = 9 [(buf.validate.field).timestamp.gt_now = true];
+    optional Months months = 8;
+    optional google.protobuf.Timestamp live_at = 9 [(buf.validate.field).timestamp.gt_now = true];
+    optional google.protobuf.Timestamp expire_at = 10 [(buf.validate.field).timestamp.gt_now = true];
 }
 
 message UpdateAppointmentResponse {

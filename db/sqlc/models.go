@@ -37,6 +37,7 @@ type Appointment struct {
 	StopTime   int32          `json:"stop_time"`
 	Days       []int32        `json:"days"`
 	Recurrence RecurrenceType `json:"recurrence"`
+	Months     []int32        `json:"months"`
 	LiveAt     time.Time      `json:"live_at"`
 	ExpireAt   time.Time      `json:"expire_at"`
 	UpdatedAt  sql.NullTime   `json:"updated_at"`
