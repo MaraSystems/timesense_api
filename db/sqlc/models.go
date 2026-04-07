@@ -4,18 +4,43 @@ package db
 
 import (
 	"database/sql"
+	"fmt"
 	"time"
 )
 
+type RecurrenceType string
+
+const (
+	RecurrenceTypeNone    RecurrenceType = "none"
+	RecurrenceTypeWeekly  RecurrenceType = "weekly"
+	RecurrenceTypeMonthly RecurrenceType = "monthly"
+)
+
+func (e *RecurrenceType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = RecurrenceType(s)
+	case string:
+		*e = RecurrenceType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for RecurrenceType: %T", src)
+	}
+	return nil
+}
+
 type Appointment struct {
-	ID         int64        `json:"id"`
-	CalendarID int64        `json:"calendar_id"`
-	BookerID   int64        `json:"booker_id"`
-	Title      string       `json:"title"`
-	StartTime  int32        `json:"start_time"`
-	StopTime   int32        `json:"stop_time"`
-	UpdatedAt  sql.NullTime `json:"updated_at"`
-	CreatedAt  sql.NullTime `json:"created_at"`
+	ID         int64          `json:"id"`
+	CalendarID int64          `json:"calendar_id"`
+	BookerID   int64          `json:"booker_id"`
+	Title      string         `json:"title"`
+	StartTime  int32          `json:"start_time"`
+	StopTime   int32          `json:"stop_time"`
+	Days       []int32        `json:"days"`
+	Recurrence RecurrenceType `json:"recurrence"`
+	LiveAt     time.Time      `json:"live_at"`
+	ExpireAt   time.Time      `json:"expire_at"`
+	UpdatedAt  sql.NullTime   `json:"updated_at"`
+	CreatedAt  sql.NullTime   `json:"created_at"`
 }
 
 type Calendar struct {

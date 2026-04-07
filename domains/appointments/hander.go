@@ -1,4 +1,4 @@
-package users
+package appointments
 
 import (
 	db "github.com/MaraSystems/timesense/db/sqlc"

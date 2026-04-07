@@ -137,21 +137,6 @@ func (mr *MockStoreMockRecorder) GetAppointment(arg0, arg1 interface{}) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAppointment", reflect.TypeOf((*MockStore)(nil).GetAppointment), arg0, arg1)
 }
 
-// GetAppointmentForUpdate mocks base method.
-func (m *MockStore) GetAppointmentForUpdate(arg0 context.Context, arg1 int64) (db.Appointment, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAppointmentForUpdate", arg0, arg1)
-	ret0, _ := ret[0].(db.Appointment)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetAppointmentForUpdate indicates an expected call of GetAppointmentForUpdate.
-func (mr *MockStoreMockRecorder) GetAppointmentForUpdate(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAppointmentForUpdate", reflect.TypeOf((*MockStore)(nil).GetAppointmentForUpdate), arg0, arg1)
-}
-
 // GetCalendar mocks base method.
 func (m *MockStore) GetCalendar(arg0 context.Context, arg1 int64) (db.Calendar, error) {
 	m.ctrl.T.Helper()

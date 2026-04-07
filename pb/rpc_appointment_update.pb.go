@@ -26,11 +26,14 @@ const (
 type UpdateAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	OwnerId       int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	BookerId      int64                  `protobuf:"varint,3,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
-	Title         string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
-	StartAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
-	StopAt        *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=stop_at,json=stopAt,proto3" json:"stop_at,omitempty"`
+	BookerId      int64                  `protobuf:"varint,2,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
+	Title         *string                `protobuf:"bytes,3,opt,name=title,proto3,oneof" json:"title,omitempty"`
+	StartTime     *int32                 `protobuf:"varint,4,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
+	StopTime      *int32                 `protobuf:"varint,5,opt,name=stop_time,json=stopTime,proto3,oneof" json:"stop_time,omitempty"`
+	Days          *Days                  `protobuf:"bytes,6,opt,name=days,proto3,oneof" json:"days,omitempty"`
+	Recurrence    *Recurrence            `protobuf:"varint,7,opt,name=recurrence,proto3,enum=pb.Recurrence,oneof" json:"recurrence,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=live_at,json=liveAt,proto3,oneof" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expire_at,json=expireAt,proto3,oneof" json:"expire_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -72,13 +75,6 @@ func (x *UpdateAppointmentRequest) GetId() int64 {
 	return 0
 }
 
-func (x *UpdateAppointmentRequest) GetOwnerId() int64 {
-	if x != nil {
-		return x.OwnerId
-	}
-	return 0
-}
-
 func (x *UpdateAppointmentRequest) GetBookerId() int64 {
 	if x != nil {
 		return x.BookerId
@@ -87,22 +83,50 @@ func (x *UpdateAppointmentRequest) GetBookerId() int64 {
 }
 
 func (x *UpdateAppointmentRequest) GetTitle() string {
-	if x != nil {
-		return x.Title
+	if x != nil && x.Title != nil {
+		return *x.Title
 	}
 	return ""
 }
 
-func (x *UpdateAppointmentRequest) GetStartAt() *timestamppb.Timestamp {
+func (x *UpdateAppointmentRequest) GetStartTime() int32 {
+	if x != nil && x.StartTime != nil {
+		return *x.StartTime
+	}
+	return 0
+}
+
+func (x *UpdateAppointmentRequest) GetStopTime() int32 {
+	if x != nil && x.StopTime != nil {
+		return *x.StopTime
+	}
+	return 0
+}
+
+func (x *UpdateAppointmentRequest) GetDays() *Days {
 	if x != nil {
-		return x.StartAt
+		return x.Days
 	}
 	return nil
 }
 
-func (x *UpdateAppointmentRequest) GetStopAt() *timestamppb.Timestamp {
+func (x *UpdateAppointmentRequest) GetRecurrence() Recurrence {
+	if x != nil && x.Recurrence != nil {
+		return *x.Recurrence
+	}
+	return Recurrence_NONE
+}
+
+func (x *UpdateAppointmentRequest) GetLiveAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.StopAt
+		return x.LiveAt
+	}
+	return nil
+}
+
+func (x *UpdateAppointmentRequest) GetExpireAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireAt
 	}
 	return nil
 }
@@ -171,14 +195,32 @@ var File_rpc_appointment_update_proto protoreflect.FileDescriptor
 
 const file_rpc_appointment_update_proto_rawDesc = "" +
 	"\n" +
-	"\x1crpc_appointment_update.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11appointment.proto\x1a\x1bbuf/validate/validate.proto\"\xe4\x01\n" +
-	"\x18UpdateAppointmentRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
-	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1b\n" +
-	"\tbooker_id\x18\x03 \x01(\x03R\bbookerId\x12\x14\n" +
-	"\x05title\x18\x04 \x01(\tR\x05title\x125\n" +
-	"\bstart_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"t\n" +
+	"\x1crpc_appointment_update.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x11appointment.proto\"\x98\x04\n" +
+	"\x18UpdateAppointmentRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12$\n" +
+	"\tbooker_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bbookerId\x12\"\n" +
+	"\x05title\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x03H\x00R\x05title\x88\x01\x01\x12.\n" +
+	"\n" +
+	"start_time\x18\x04 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x01R\tstartTime\x88\x01\x01\x12,\n" +
+	"\tstop_time\x18\x05 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x02R\bstopTime\x88\x01\x01\x12!\n" +
+	"\x04days\x18\x06 \x01(\v2\b.pb.DaysH\x03R\x04days\x88\x01\x01\x123\n" +
+	"\n" +
+	"recurrence\x18\a \x01(\x0e2\x0e.pb.RecurrenceH\x04R\n" +
+	"recurrence\x88\x01\x01\x12B\n" +
+	"\alive_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\x05R\x06liveAt\x88\x01\x01\x12F\n" +
+	"\texpire_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\x06R\bexpireAt\x88\x01\x01B\b\n" +
+	"\x06_titleB\r\n" +
+	"\v_start_timeB\f\n" +
+	"\n" +
+	"_stop_timeB\a\n" +
+	"\x05_daysB\r\n" +
+	"\v_recurrenceB\n" +
+	"\n" +
+	"\b_live_atB\f\n" +
+	"\n" +
+	"_expire_at\"t\n" +
 	"\x19UpdateAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
@@ -200,18 +242,22 @@ var file_rpc_appointment_update_proto_msgTypes = make([]protoimpl.MessageInfo, 2
 var file_rpc_appointment_update_proto_goTypes = []any{
 	(*UpdateAppointmentRequest)(nil),  // 0: pb.UpdateAppointmentRequest
 	(*UpdateAppointmentResponse)(nil), // 1: pb.UpdateAppointmentResponse
-	(*timestamppb.Timestamp)(nil),     // 2: google.protobuf.Timestamp
-	(*Appointment)(nil),               // 3: pb.Appointment
+	(*Days)(nil),                      // 2: pb.Days
+	(Recurrence)(0),                   // 3: pb.Recurrence
+	(*timestamppb.Timestamp)(nil),     // 4: google.protobuf.Timestamp
+	(*Appointment)(nil),               // 5: pb.Appointment
 }
 var file_rpc_appointment_update_proto_depIdxs = []int32{
-	2, // 0: pb.UpdateAppointmentRequest.start_at:type_name -> google.protobuf.Timestamp
-	2, // 1: pb.UpdateAppointmentRequest.stop_at:type_name -> google.protobuf.Timestamp
-	3, // 2: pb.UpdateAppointmentResponse.data:type_name -> pb.Appointment
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: pb.UpdateAppointmentRequest.days:type_name -> pb.Days
+	3, // 1: pb.UpdateAppointmentRequest.recurrence:type_name -> pb.Recurrence
+	4, // 2: pb.UpdateAppointmentRequest.live_at:type_name -> google.protobuf.Timestamp
+	4, // 3: pb.UpdateAppointmentRequest.expire_at:type_name -> google.protobuf.Timestamp
+	5, // 4: pb.UpdateAppointmentResponse.data:type_name -> pb.Appointment
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_rpc_appointment_update_proto_init() }
@@ -220,6 +266,7 @@ func file_rpc_appointment_update_proto_init() {
 		return
 	}
 	file_appointment_proto_init()
+	file_rpc_appointment_update_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

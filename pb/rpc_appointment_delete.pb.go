@@ -25,7 +25,7 @@ const (
 type DeleteAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	BookerId      int64                  `protobuf:"varint,2,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -67,9 +67,9 @@ func (x *DeleteAppointmentRequest) GetId() int64 {
 	return 0
 }
 
-func (x *DeleteAppointmentRequest) GetUserId() int64 {
+func (x *DeleteAppointmentRequest) GetBookerId() int64 {
 	if x != nil {
-		return x.UserId
+		return x.BookerId
 	}
 	return 0
 }
@@ -130,10 +130,10 @@ var File_rpc_appointment_delete_proto protoreflect.FileDescriptor
 
 const file_rpc_appointment_delete_proto_rawDesc = "" +
 	"\n" +
-	"\x1crpc_appointment_delete.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\"C\n" +
-	"\x18DeleteAppointmentRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\x03R\x06userId\"O\n" +
+	"\x1crpc_appointment_delete.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\"Y\n" +
+	"\x18DeleteAppointmentRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12$\n" +
+	"\tbooker_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bbookerId\"O\n" +
 	"\x19DeleteAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessageB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"

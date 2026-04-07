@@ -130,9 +130,9 @@ var File_rpc_appointment_get_proto protoreflect.FileDescriptor
 
 const file_rpc_appointment_get_proto_rawDesc = "" +
 	"\n" +
-	"\x19rpc_appointment_get.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\x1a\x11appointment.proto\"'\n" +
-	"\x15GetAppointmentRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"q\n" +
+	"\x19rpc_appointment_get.proto\x12\x02pb\x1a\x1bbuf/validate/validate.proto\x1a\x11appointment.proto\"0\n" +
+	"\x15GetAppointmentRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"q\n" +
 	"\x16GetAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +

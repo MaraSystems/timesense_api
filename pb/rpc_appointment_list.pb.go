@@ -25,11 +25,11 @@ const (
 
 type ListAppointmentsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CalendarId    int64                  `protobuf:"varint,1,opt,name=calendar_id,json=calendarId,proto3" json:"calendar_id,omitempty"`
 	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
 	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
-	StartAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
-	StopAt        *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=stop_at,json=stopAt,proto3" json:"stop_at,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -64,9 +64,9 @@ func (*ListAppointmentsRequest) Descriptor() ([]byte, []int) {
 	return file_rpc_appointment_list_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ListAppointmentsRequest) GetUserId() int64 {
+func (x *ListAppointmentsRequest) GetCalendarId() int64 {
 	if x != nil {
-		return x.UserId
+		return x.CalendarId
 	}
 	return 0
 }
@@ -85,16 +85,16 @@ func (x *ListAppointmentsRequest) GetOffset() int32 {
 	return 0
 }
 
-func (x *ListAppointmentsRequest) GetStartAt() *timestamppb.Timestamp {
+func (x *ListAppointmentsRequest) GetLiveAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.StartAt
+		return x.LiveAt
 	}
 	return nil
 }
 
-func (x *ListAppointmentsRequest) GetStopAt() *timestamppb.Timestamp {
+func (x *ListAppointmentsRequest) GetExpireAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.StopAt
+		return x.ExpireAt
 	}
 	return nil
 }
@@ -163,13 +163,15 @@ var File_rpc_appointment_list_proto protoreflect.FileDescriptor
 
 const file_rpc_appointment_list_proto_rawDesc = "" +
 	"\n" +
-	"\x1arpc_appointment_list.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11appointment.proto\x1a\x1bbuf/validate/validate.proto\"\xcc\x01\n" +
-	"\x17ListAppointmentsRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x03 \x01(\x05R\x06offset\x125\n" +
-	"\bstart_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"s\n" +
+	"\x1arpc_appointment_list.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x11appointment.proto\"\xe3\x02\n" +
+	"\x17ListAppointmentsRequest\x12(\n" +
+	"\vcalendar_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
+	"calendarId\x12\x1f\n" +
+	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x05limit\x12\x1f\n" +
+	"\x06offset\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\x12;\n" +
+	"\alive_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt:^\xbaH[\x1aY\n" +
+	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"s\n" +
 	"\x18ListAppointmentsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
@@ -195,8 +197,8 @@ var file_rpc_appointment_list_proto_goTypes = []any{
 	(*Appointment)(nil),              // 3: pb.Appointment
 }
 var file_rpc_appointment_list_proto_depIdxs = []int32{
-	2, // 0: pb.ListAppointmentsRequest.start_at:type_name -> google.protobuf.Timestamp
-	2, // 1: pb.ListAppointmentsRequest.stop_at:type_name -> google.protobuf.Timestamp
+	2, // 0: pb.ListAppointmentsRequest.live_at:type_name -> google.protobuf.Timestamp
+	2, // 1: pb.ListAppointmentsRequest.expire_at:type_name -> google.protobuf.Timestamp
 	3, // 2: pb.ListAppointmentsResponse.data:type_name -> pb.Appointment
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type

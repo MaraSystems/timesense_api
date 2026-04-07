@@ -8,6 +8,7 @@ import (
 
 	"buf.build/go/protovalidate"
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/domains/appointments"
 	"github.com/MaraSystems/timesense/domains/calendars"
 	"github.com/MaraSystems/timesense/domains/users"
 	"github.com/MaraSystems/timesense/interceptors"
@@ -21,12 +22,13 @@ import (
 
 type Server struct {
 	pb.UnimplementedTimeSenseServer
-	config         *utils.Config
-	store          db.Store
-	cache          *redis.Client
-	validator      protovalidate.Validator
-	userHandler    *users.Handler
-	calendarHander *calendars.Handler
+	config             *utils.Config
+	store              db.Store
+	cache              *redis.Client
+	validator          protovalidate.Validator
+	userHandler        *users.Handler
+	calendarHandler    *calendars.Handler
+	appointmentHandler *appointments.Handler
 }
 
 func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Server, error) {
@@ -36,12 +38,13 @@ func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Serv
 	}
 
 	server := &Server{
-		config:         config,
-		store:          store,
-		cache:          cache,
-		validator:      v,
-		userHandler:    users.NewHandler(config, store, cache),
-		calendarHander: calendars.NewHandler(config, store, cache),
+		config:             config,
+		store:              store,
+		cache:              cache,
+		validator:          v,
+		userHandler:        users.NewHandler(config, store, cache),
+		calendarHandler:    calendars.NewHandler(config, store, cache),
+		appointmentHandler: appointments.NewHandler(config, store, cache),
 	}
 
 	return server, nil

@@ -7,6 +7,7 @@
 package pb
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -22,21 +23,120 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type Recurrence int32
+
+const (
+	Recurrence_NONE    Recurrence = 0
+	Recurrence_WEEKLY  Recurrence = 1
+	Recurrence_MONTHLY Recurrence = 2
+)
+
+// Enum value maps for Recurrence.
+var (
+	Recurrence_name = map[int32]string{
+		0: "NONE",
+		1: "WEEKLY",
+		2: "MONTHLY",
+	}
+	Recurrence_value = map[string]int32{
+		"NONE":    0,
+		"WEEKLY":  1,
+		"MONTHLY": 2,
+	}
+)
+
+func (x Recurrence) Enum() *Recurrence {
+	p := new(Recurrence)
+	*p = x
+	return p
+}
+
+func (x Recurrence) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Recurrence) Descriptor() protoreflect.EnumDescriptor {
+	return file_appointment_proto_enumTypes[0].Descriptor()
+}
+
+func (Recurrence) Type() protoreflect.EnumType {
+	return &file_appointment_proto_enumTypes[0]
+}
+
+func (x Recurrence) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Recurrence.Descriptor instead.
+func (Recurrence) EnumDescriptor() ([]byte, []int) {
+	return file_appointment_proto_rawDescGZIP(), []int{0}
+}
+
+type Days struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Values        []int32                `protobuf:"varint,1,rep,packed,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Days) Reset() {
+	*x = Days{}
+	mi := &file_appointment_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Days) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Days) ProtoMessage() {}
+
+func (x *Days) ProtoReflect() protoreflect.Message {
+	mi := &file_appointment_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Days.ProtoReflect.Descriptor instead.
+func (*Days) Descriptor() ([]byte, []int) {
+	return file_appointment_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Days) GetValues() []int32 {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
 type Appointment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	OwnerId       int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	CalendarId    int64                  `protobuf:"varint,2,opt,name=calendar_id,json=calendarId,proto3" json:"calendar_id,omitempty"`
 	BookerId      int64                  `protobuf:"varint,3,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
 	Title         string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
-	StartAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
-	StopAt        *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=stop_at,json=stopAt,proto3" json:"stop_at,omitempty"`
+	StartTime     int32                  `protobuf:"varint,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StopTime      int32                  `protobuf:"varint,6,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
+	Days          *Days                  `protobuf:"bytes,7,opt,name=days,proto3" json:"days,omitempty"`
+	Recurrence    Recurrence             `protobuf:"varint,8,opt,name=recurrence,proto3,enum=pb.Recurrence" json:"recurrence,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Appointment) Reset() {
 	*x = Appointment{}
-	mi := &file_appointment_proto_msgTypes[0]
+	mi := &file_appointment_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -48,7 +148,7 @@ func (x *Appointment) String() string {
 func (*Appointment) ProtoMessage() {}
 
 func (x *Appointment) ProtoReflect() protoreflect.Message {
-	mi := &file_appointment_proto_msgTypes[0]
+	mi := &file_appointment_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61,7 +161,7 @@ func (x *Appointment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Appointment.ProtoReflect.Descriptor instead.
 func (*Appointment) Descriptor() ([]byte, []int) {
-	return file_appointment_proto_rawDescGZIP(), []int{0}
+	return file_appointment_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *Appointment) GetId() int64 {
@@ -71,9 +171,9 @@ func (x *Appointment) GetId() int64 {
 	return 0
 }
 
-func (x *Appointment) GetOwnerId() int64 {
+func (x *Appointment) GetCalendarId() int64 {
 	if x != nil {
-		return x.OwnerId
+		return x.CalendarId
 	}
 	return 0
 }
@@ -92,16 +192,58 @@ func (x *Appointment) GetTitle() string {
 	return ""
 }
 
-func (x *Appointment) GetStartAt() *timestamppb.Timestamp {
+func (x *Appointment) GetStartTime() int32 {
 	if x != nil {
-		return x.StartAt
+		return x.StartTime
+	}
+	return 0
+}
+
+func (x *Appointment) GetStopTime() int32 {
+	if x != nil {
+		return x.StopTime
+	}
+	return 0
+}
+
+func (x *Appointment) GetDays() *Days {
+	if x != nil {
+		return x.Days
 	}
 	return nil
 }
 
-func (x *Appointment) GetStopAt() *timestamppb.Timestamp {
+func (x *Appointment) GetRecurrence() Recurrence {
 	if x != nil {
-		return x.StopAt
+		return x.Recurrence
+	}
+	return Recurrence_NONE
+}
+
+func (x *Appointment) GetLiveAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LiveAt
+	}
+	return nil
+}
+
+func (x *Appointment) GetExpireAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireAt
+	}
+	return nil
+}
+
+func (x *Appointment) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Appointment) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
 	}
 	return nil
 }
@@ -110,14 +252,36 @@ var File_appointment_proto protoreflect.FileDescriptor
 
 const file_appointment_proto_rawDesc = "" +
 	"\n" +
-	"\x11appointment.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd7\x01\n" +
+	"\x11appointment.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\"0\n" +
+	"\x04Days\x12(\n" +
+	"\x06values\x18\x01 \x03(\x05B\x10\xbaH\r\x92\x01\n" +
+	"\x10\x1f\"\x06\x1a\x04\x18\x1f(\x01R\x06values\"\xdf\x03\n" +
 	"\vAppointment\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
-	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1b\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1f\n" +
+	"\vcalendar_id\x18\x02 \x01(\x03R\n" +
+	"calendarId\x12\x1b\n" +
 	"\tbooker_id\x18\x03 \x01(\x03R\bbookerId\x12\x14\n" +
-	"\x05title\x18\x04 \x01(\tR\x05title\x125\n" +
-	"\bstart_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAtB%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
+	"\x05title\x18\x04 \x01(\tR\x05title\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x05 \x01(\x05R\tstartTime\x12\x1b\n" +
+	"\tstop_time\x18\x06 \x01(\x05R\bstopTime\x12\x1c\n" +
+	"\x04days\x18\a \x01(\v2\b.pb.DaysR\x04days\x12.\n" +
+	"\n" +
+	"recurrence\x18\b \x01(\x0e2\x0e.pb.RecurrenceR\n" +
+	"recurrence\x123\n" +
+	"\alive_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x06liveAt\x127\n" +
+	"\texpire_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\bexpireAt\x129\n" +
+	"\n" +
+	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt*/\n" +
+	"\n" +
+	"Recurrence\x12\b\n" +
+	"\x04NONE\x10\x00\x12\n" +
+	"\n" +
+	"\x06WEEKLY\x10\x01\x12\v\n" +
+	"\aMONTHLY\x10\x02B%Z#github.com/MaraSystems/timesense/pbb\x06proto3"
 
 var (
 	file_appointment_proto_rawDescOnce sync.Once
@@ -131,19 +295,26 @@ func file_appointment_proto_rawDescGZIP() []byte {
 	return file_appointment_proto_rawDescData
 }
 
-var file_appointment_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_appointment_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_appointment_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_appointment_proto_goTypes = []any{
-	(*Appointment)(nil),           // 0: pb.Appointment
-	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
+	(Recurrence)(0),               // 0: pb.Recurrence
+	(*Days)(nil),                  // 1: pb.Days
+	(*Appointment)(nil),           // 2: pb.Appointment
+	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
 }
 var file_appointment_proto_depIdxs = []int32{
-	1, // 0: pb.Appointment.start_at:type_name -> google.protobuf.Timestamp
-	1, // 1: pb.Appointment.stop_at:type_name -> google.protobuf.Timestamp
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	1, // 0: pb.Appointment.days:type_name -> pb.Days
+	0, // 1: pb.Appointment.recurrence:type_name -> pb.Recurrence
+	3, // 2: pb.Appointment.live_at:type_name -> google.protobuf.Timestamp
+	3, // 3: pb.Appointment.expire_at:type_name -> google.protobuf.Timestamp
+	3, // 4: pb.Appointment.created_at:type_name -> google.protobuf.Timestamp
+	3, // 5: pb.Appointment.updated_at:type_name -> google.protobuf.Timestamp
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_appointment_proto_init() }
@@ -156,13 +327,14 @@ func file_appointment_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_appointment_proto_rawDesc), len(file_appointment_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   1,
+			NumEnums:      1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_appointment_proto_goTypes,
 		DependencyIndexes: file_appointment_proto_depIdxs,
+		EnumInfos:         file_appointment_proto_enumTypes,
 		MessageInfos:      file_appointment_proto_msgTypes,
 	}.Build()
 	File_appointment_proto = out.File

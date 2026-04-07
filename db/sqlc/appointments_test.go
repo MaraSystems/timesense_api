@@ -12,14 +12,17 @@ import (
 func createRandomAppointment(t *testing.T) Appointment {
 	calendar := createRandomCalendar(t)
 	booker := createRandomUser(t)
-	start := time.Hour * 12
 
 	arg := CreateAppointmentParams{
 		CalendarID: calendar.ID,
 		BookerID:   booker.ID,
 		Title:      utils.RandomString(10),
-		StartTime:  int32(start),
-		StopTime:   int32(start + (time.Minute * 30)),
+		StartTime:  540, // 9:00 AM in minutes
+		StopTime:   600, // 10:00 AM in minutes
+		Days:       []int32{1, 2, 3, 4, 5},
+		Recurrence: RecurrenceTypeWeekly,
+		LiveAt:     time.Now(),
+		ExpireAt:   time.Now().Add(24 * time.Hour),
 	}
 
 	appointment, err := testQueries.CreateAppointment(t.Context(), arg)
@@ -28,6 +31,11 @@ func createRandomAppointment(t *testing.T) Appointment {
 
 	require.Equal(t, calendar.ID, appointment.CalendarID)
 	require.Equal(t, booker.ID, appointment.BookerID)
+	require.Equal(t, arg.Title, appointment.Title)
+	require.Equal(t, arg.StartTime, appointment.StartTime)
+	require.Equal(t, arg.StopTime, appointment.StopTime)
+	require.Equal(t, arg.Days, appointment.Days)
+	require.Equal(t, arg.Recurrence, appointment.Recurrence)
 	require.NotZero(t, appointment.ID)
 	require.NotZero(t, appointment.CreatedAt)
 
@@ -46,6 +54,8 @@ func TestGetAppointment(t *testing.T) {
 	require.NotEmpty(t, appointment)
 
 	require.Equal(t, randomAppointment.ID, appointment.ID)
+	require.Equal(t, randomAppointment.CalendarID, appointment.CalendarID)
+	require.Equal(t, randomAppointment.BookerID, appointment.BookerID)
 	require.NotZero(t, appointment.CreatedAt)
 }
 
@@ -83,10 +93,18 @@ func TestListAppointments(t *testing.T) {
 
 func TestUpdateAppointment(t *testing.T) {
 	randomAppointment := createRandomAppointment(t)
+	newTitle := utils.RandomString(15)
+	newDays := []int32{1, 3, 5}
 
 	arg := UpdateAppointmentParams{
-		ID:    randomAppointment.ID,
-		Title: randomAppointment.Title,
+		ID:         randomAppointment.ID,
+		Title:      newTitle,
+		StartTime:  randomAppointment.StartTime,
+		StopTime:   randomAppointment.StopTime,
+		Days:       newDays,
+		Recurrence: RecurrenceTypeMonthly,
+		LiveAt:     randomAppointment.LiveAt,
+		ExpireAt:   randomAppointment.ExpireAt,
 	}
 
 	appointment, err := testQueries.UpdateAppointment(t.Context(), arg)
@@ -94,7 +112,9 @@ func TestUpdateAppointment(t *testing.T) {
 	require.NotEmpty(t, appointment)
 
 	require.Equal(t, randomAppointment.ID, appointment.ID)
-	require.Equal(t, arg.Title, appointment.Title)
+	require.Equal(t, newTitle, appointment.Title)
+	require.Equal(t, newDays, appointment.Days)
+	require.Equal(t, RecurrenceTypeMonthly, appointment.Recurrence)
 	require.NotZero(t, appointment.UpdatedAt)
 	require.WithinDuration(t, appointment.UpdatedAt.Time, time.Now(), time.Second)
 }

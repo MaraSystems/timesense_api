@@ -13,7 +13,6 @@ type Querier interface {
 	DeleteAppointment(ctx context.Context, id int64) error
 	DeleteCalendar(ctx context.Context, id int64) error
 	GetAppointment(ctx context.Context, id int64) (Appointment, error)
-	GetAppointmentForUpdate(ctx context.Context, id int64) (Appointment, error)
 	GetCalendar(ctx context.Context, id int64) (Calendar, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserById(ctx context.Context, id int64) (User, error)

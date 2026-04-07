@@ -7,6 +7,7 @@
 package pb
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -24,11 +25,15 @@ const (
 
 type CreateAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	CalendarId    int64                  `protobuf:"varint,1,opt,name=calendar_id,json=calendarId,proto3" json:"calendar_id,omitempty"`
 	BookerId      int64                  `protobuf:"varint,2,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
 	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	StartAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
-	StopAt        *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=stop_at,json=stopAt,proto3" json:"stop_at,omitempty"`
+	StartTime     int32                  `protobuf:"varint,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StopTime      int32                  `protobuf:"varint,5,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
+	Days          *Days                  `protobuf:"bytes,6,opt,name=days,proto3" json:"days,omitempty"`
+	Recurrence    Recurrence             `protobuf:"varint,7,opt,name=recurrence,proto3,enum=pb.Recurrence" json:"recurrence,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -63,9 +68,9 @@ func (*CreateAppointmentRequest) Descriptor() ([]byte, []int) {
 	return file_rpc_appointment_create_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *CreateAppointmentRequest) GetOwnerId() int64 {
+func (x *CreateAppointmentRequest) GetCalendarId() int64 {
 	if x != nil {
-		return x.OwnerId
+		return x.CalendarId
 	}
 	return 0
 }
@@ -84,16 +89,44 @@ func (x *CreateAppointmentRequest) GetTitle() string {
 	return ""
 }
 
-func (x *CreateAppointmentRequest) GetStartAt() *timestamppb.Timestamp {
+func (x *CreateAppointmentRequest) GetStartTime() int32 {
 	if x != nil {
-		return x.StartAt
+		return x.StartTime
+	}
+	return 0
+}
+
+func (x *CreateAppointmentRequest) GetStopTime() int32 {
+	if x != nil {
+		return x.StopTime
+	}
+	return 0
+}
+
+func (x *CreateAppointmentRequest) GetDays() *Days {
+	if x != nil {
+		return x.Days
 	}
 	return nil
 }
 
-func (x *CreateAppointmentRequest) GetStopAt() *timestamppb.Timestamp {
+func (x *CreateAppointmentRequest) GetRecurrence() Recurrence {
 	if x != nil {
-		return x.StopAt
+		return x.Recurrence
+	}
+	return Recurrence_NONE
+}
+
+func (x *CreateAppointmentRequest) GetLiveAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LiveAt
+	}
+	return nil
+}
+
+func (x *CreateAppointmentRequest) GetExpireAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireAt
 	}
 	return nil
 }
@@ -162,13 +195,25 @@ var File_rpc_appointment_create_proto protoreflect.FileDescriptor
 
 const file_rpc_appointment_create_proto_rawDesc = "" +
 	"\n" +
-	"\x1crpc_appointment_create.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11appointment.proto\"\xd4\x01\n" +
-	"\x18CreateAppointmentRequest\x12\x19\n" +
-	"\bowner_id\x18\x01 \x01(\x03R\aownerId\x12\x1b\n" +
-	"\tbooker_id\x18\x02 \x01(\x03R\bbookerId\x12\x14\n" +
-	"\x05title\x18\x03 \x01(\tR\x05title\x125\n" +
-	"\bstart_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x123\n" +
-	"\astop_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06stopAt\"t\n" +
+	"\x1crpc_appointment_create.proto\x12\x02pb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bbuf/validate/validate.proto\x1a\x11appointment.proto\"\xf1\x04\n" +
+	"\x18CreateAppointmentRequest\x12(\n" +
+	"\vcalendar_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
+	"calendarId\x12$\n" +
+	"\tbooker_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bbookerId\x12\x1d\n" +
+	"\x05title\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12)\n" +
+	"\n" +
+	"start_time\x18\x04 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\tstartTime\x12'\n" +
+	"\tstop_time\x18\x05 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12\x1c\n" +
+	"\x04days\x18\x06 \x01(\v2\b.pb.DaysR\x04days\x12.\n" +
+	"\n" +
+	"recurrence\x18\a \x01(\x0e2\x0e.pb.RecurrenceR\n" +
+	"recurrence\x12=\n" +
+	"\alive_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
+	"\x1astop_time_after_start_time\x12\"stop_time must be after start_time\x1a this.stop_time > this.start_time\x1aY\n" +
+	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"t\n" +
 	"\x19CreateAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
@@ -190,18 +235,22 @@ var file_rpc_appointment_create_proto_msgTypes = make([]protoimpl.MessageInfo, 2
 var file_rpc_appointment_create_proto_goTypes = []any{
 	(*CreateAppointmentRequest)(nil),  // 0: pb.CreateAppointmentRequest
 	(*CreateAppointmentResponse)(nil), // 1: pb.CreateAppointmentResponse
-	(*timestamppb.Timestamp)(nil),     // 2: google.protobuf.Timestamp
-	(*Appointment)(nil),               // 3: pb.Appointment
+	(*Days)(nil),                      // 2: pb.Days
+	(Recurrence)(0),                   // 3: pb.Recurrence
+	(*timestamppb.Timestamp)(nil),     // 4: google.protobuf.Timestamp
+	(*Appointment)(nil),               // 5: pb.Appointment
 }
 var file_rpc_appointment_create_proto_depIdxs = []int32{
-	2, // 0: pb.CreateAppointmentRequest.start_at:type_name -> google.protobuf.Timestamp
-	2, // 1: pb.CreateAppointmentRequest.stop_at:type_name -> google.protobuf.Timestamp
-	3, // 2: pb.CreateAppointmentResponse.data:type_name -> pb.Appointment
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: pb.CreateAppointmentRequest.days:type_name -> pb.Days
+	3, // 1: pb.CreateAppointmentRequest.recurrence:type_name -> pb.Recurrence
+	4, // 2: pb.CreateAppointmentRequest.live_at:type_name -> google.protobuf.Timestamp
+	4, // 3: pb.CreateAppointmentRequest.expire_at:type_name -> google.protobuf.Timestamp
+	5, // 4: pb.CreateAppointmentResponse.data:type_name -> pb.Appointment
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_rpc_appointment_create_proto_init() }

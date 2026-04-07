@@ -1,3 +1,5 @@
+CREATE TYPE recurrence_type AS ENUM ('none', 'weekly', 'monthly');
+
 CREATE TABLE "appointments" (
   "id" bigserial PRIMARY KEY,
   "calendar_id" bigint NOT NULL,
@@ -5,6 +7,10 @@ CREATE TABLE "appointments" (
   "title" varchar NOT NULL,
   "start_time" INT NOT NULL,
   "stop_time" INT NOT NULL,
+  "days" INT[] NOT NULL,
+  "recurrence" recurrence_type NOT NULL DEFAULT 'none',
+  "live_at" timestamptz NOT NULL,
+  "expire_at" timestamptz NOT NULL,
   "updated_at" timestamptz DEFAULT (now()),
   "created_at" timestamptz DEFAULT (now())
 );
