@@ -161,14 +161,14 @@ func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsPara
 	return items, nil
 }
 
-const listCalenderAppointments = `-- name: ListCalenderAppointments :many
+const listCalendarAppointments = `-- name: ListCalendarAppointments :many
 SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
 WHERE calendar_id = $1
 ORDER BY id
 `
 
-func (q *Queries) ListCalenderAppointments(ctx context.Context, calendarID int64) ([]Appointment, error) {
-	rows, err := q.db.QueryContext(ctx, listCalenderAppointments, calendarID)
+func (q *Queries) ListCalendarAppointments(ctx context.Context, calendarID int64) ([]Appointment, error) {
+	rows, err := q.db.QueryContext(ctx, listCalendarAppointments, calendarID)
 	if err != nil {
 		return nil, err
 	}

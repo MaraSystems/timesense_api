@@ -32,8 +32,8 @@ func TestGetCalendarSlots(t *testing.T) {
 					OwnerID:      utils.RandomInt(1, 100),
 					Title:        "Test Calendar",
 					SlotDuration: 60,
-					StartTime:    540, // 9:00 AM
-					StopTime:     720, // 12:00 PM (3 hours = 3 slots)
+					StartTime:    540,                          // 9:00 AM
+					StopTime:     720,                          // 12:00 PM (3 hours = 3 slots)
 					WeekDays:     []int32{0, 1, 2, 3, 4, 5, 6}, // All days (cron format: 0=Sun, 6=Sat)
 					LiveAt:       now.Add(24 * time.Hour),
 					ExpireAt:     now.Add(72 * time.Hour), // 2 days
@@ -41,7 +41,7 @@ func TestGetCalendarSlots(t *testing.T) {
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().ListCalenderAppointments(gomock.Any(), cal.ID).
+				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
 				return &pb.GetCalendarSlotsRequest{
@@ -67,8 +67,8 @@ func TestGetCalendarSlots(t *testing.T) {
 					OwnerID:      utils.RandomInt(1, 100),
 					Title:        "Test Calendar",
 					SlotDuration: 30,
-					StartTime:    540, // 9:00 AM
-					StopTime:     600, // 10:00 AM (2 slots per day)
+					StartTime:    540,                          // 9:00 AM
+					StopTime:     600,                          // 10:00 AM (2 slots per day)
 					WeekDays:     []int32{0, 1, 2, 3, 4, 5, 6}, // All days
 					LiveAt:       now.Add(24 * time.Hour),
 					ExpireAt:     now.Add(7 * 24 * time.Hour), // 1 week
@@ -76,7 +76,7 @@ func TestGetCalendarSlots(t *testing.T) {
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().ListCalenderAppointments(gomock.Any(), cal.ID).
+				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
 				return &pb.GetCalendarSlotsRequest{
@@ -111,7 +111,7 @@ func TestGetCalendarSlots(t *testing.T) {
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().ListCalenderAppointments(gomock.Any(), cal.ID).
+				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
 				// Request only 2 days
@@ -143,7 +143,7 @@ func TestGetCalendarSlots(t *testing.T) {
 			},
 			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
 				require.Error(t, err)
-				require.Equal(t, ErrCalenderDoesNotExist, err)
+				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
@@ -183,7 +183,7 @@ func TestGetCalendarSlots(t *testing.T) {
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().ListCalenderAppointments(gomock.Any(), cal.ID).
+				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
 				// Request with expireAt before liveAt (invalid range)

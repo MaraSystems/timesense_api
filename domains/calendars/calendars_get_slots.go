@@ -14,16 +14,20 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func GetCalenderAppointmentSpecs(ctx context.Context, store db.Store, cache *redis.Client, id int64) (specs []string, err error) {
-	key := fmt.Sprintf("calender:%d:appointments", id)
+func GetCalendarAppointmentSpecs(ctx context.Context, store db.Store, cache *redis.Client, id int64, ignore int64) (specs []string, err error) {
+	key := fmt.Sprintf("calendar:%d:appointments", id)
 	loader := func() (any, error) {
-		bookings, err := store.ListCalenderAppointments(ctx, id)
+		bookings, err := store.ListCalendarAppointments(ctx, id)
 		if err != nil {
 			return nil, err
 		}
 
 		bookingSpecs := []string{}
 		for _, book := range bookings {
+			if book.ID == ignore {
+				continue
+			}
+
 			bookingSpecs = append(bookingSpecs, utils.DaysToSpec(book.Days, book.Months, string(book.Recurrence)))
 		}
 
@@ -35,12 +39,17 @@ func GetCalenderAppointmentSpecs(ctx context.Context, store db.Store, cache *red
 }
 
 func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *pb.GetCalendarSlotsRequest) (*pb.GetCalendarSlotsResponse, error) {
-	calendar, err := h.GetCachedCalendarService(ctx, req.GetId())
+	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrCalenderDoesNotExist
+			return nil, ErrCalendarDoesNotExist
 		}
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+	}
+
+	bookedSpecs, err := GetCalendarAppointmentSpecs(ctx, h.store, h.cache, req.Id, 0)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to fetch calendar appointments: %s", err)
 	}
 
 	months := []int32{}
@@ -48,12 +57,10 @@ func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *pb.GetCalend
 	liveAt := time.Unix(max(req.LiveAt.AsTime().Unix(), calendar.LiveAt.Unix()), 0)
 	expireAt := time.Unix(min(req.ExpireAt.AsTime().Unix(), calendar.ExpireAt.Unix()), 0)
 
-	bookedSpecs, err := GetCalenderAppointmentSpecs(ctx, h.store, h.cache, req.Id)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to fetch calender appointments: %s", err)
-	}
-
 	occurrences, next, err := utils.GetOccurrences(spec, liveAt, expireAt, calendar.StartTime, calendar.StopTime, calendar.SlotDuration, bookedSpecs)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to fetch calendar occurrences: %s", err)
+	}
 
 	return &pb.GetCalendarSlotsResponse{
 		Success: true,

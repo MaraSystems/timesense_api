@@ -27,7 +27,7 @@ ORDER BY id
 LIMIT $2
 OFFSET $3;
 
--- name: ListCalenderAppointments :many
+-- name: ListCalendarAppointments :many
 SELECT * FROM appointments
 WHERE calendar_id = $1
 ORDER BY id;

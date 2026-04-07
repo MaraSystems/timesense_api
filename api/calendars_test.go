@@ -205,7 +205,7 @@ func TestGetCalendarAPI(t *testing.T) {
 			checker: func(res *pb.GetCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
-				require.Equal(t, "Calender retrieved successfully", res.Message)
+				require.Equal(t, "Calendar retrieved successfully", res.Message)
 				require.NotNil(t, res.Data)
 			},
 		},
@@ -279,7 +279,7 @@ func TestDeleteCalendarAPI(t *testing.T) {
 			checker: func(res *pb.DeleteCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
-				require.Equal(t, "Calender deleted successfully", res.Message)
+				require.Equal(t, "Calendar deleted successfully", res.Message)
 			},
 		},
 		{
@@ -328,7 +328,7 @@ func TestDeleteCalendarAPI(t *testing.T) {
 			server, err := TestServer(store, cache)
 			require.NoError(t, err)
 
-			res, err := server.DeleteCalender(context.Background(), req)
+			res, err := server.DeleteCalendar(context.Background(), req)
 			tc.checker(res, err)
 		})
 	}
@@ -646,7 +646,7 @@ func TestGetCalendarSlotsAPI(t *testing.T) {
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().ListCalenderAppointments(gomock.Any(), cal.ID).
+				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
 				return &pb.GetCalendarSlotsRequest{

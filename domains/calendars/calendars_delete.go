@@ -9,17 +9,17 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func (h *Handler) DeleteCalenderService(ctx context.Context, req *pb.DeleteCalendarRequest) (*pb.DeleteCalendarResponse, error) {
+func (h *Handler) DeleteCalendarService(ctx context.Context, req *pb.DeleteCalendarRequest) (*pb.DeleteCalendarResponse, error) {
 	err := h.store.DeleteCalendar(ctx, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrCalenderDoesNotExist
+			return nil, ErrCalendarDoesNotExist
 		}
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
 	return &pb.DeleteCalendarResponse{
 		Success: true,
-		Message: "Calender deleted successfully",
+		Message: "Calendar deleted successfully",
 	}, nil
 }

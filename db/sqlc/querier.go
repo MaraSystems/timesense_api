@@ -19,7 +19,7 @@ type Querier interface {
 	ListAppointments(ctx context.Context, arg ListAppointmentsParams) ([]Appointment, error)
 	ListCalendars(ctx context.Context, arg ListCalendarsParams) ([]Calendar, error)
 	ListCalendarsWithinRange(ctx context.Context, arg ListCalendarsWithinRangeParams) ([]Calendar, error)
-	ListCalenderAppointments(ctx context.Context, calendarID int64) ([]Appointment, error)
+	ListCalendarAppointments(ctx context.Context, calendarID int64) ([]Appointment, error)
 	UpdateAppointment(ctx context.Context, arg UpdateAppointmentParams) (Appointment, error)
 	UpdateCalendar(ctx context.Context, arg UpdateCalendarParams) (Calendar, error)
 }

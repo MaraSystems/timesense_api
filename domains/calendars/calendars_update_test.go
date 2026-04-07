@@ -167,7 +167,7 @@ func TestUpdateCalendar(t *testing.T) {
 			},
 			checker: func(res *pb.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
-				require.Equal(t, ErrCalenderDoesNotExist, err)
+				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{

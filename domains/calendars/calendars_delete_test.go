@@ -30,7 +30,7 @@ func TestDeleteCalendar(t *testing.T) {
 			checker: func(res *pb.DeleteCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
-				require.Equal(t, "Calender deleted successfully", res.Message)
+				require.Equal(t, "Calendar deleted successfully", res.Message)
 			},
 		},
 		{
@@ -43,7 +43,7 @@ func TestDeleteCalendar(t *testing.T) {
 			},
 			checker: func(res *pb.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
-				require.Equal(t, ErrCalenderDoesNotExist, err)
+				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
@@ -79,7 +79,7 @@ func TestDeleteCalendar(t *testing.T) {
 			})
 
 			handler := NewHandler(config, store, cache)
-			res, err := handler.DeleteCalenderService(t.Context(), req)
+			res, err := handler.DeleteCalendarService(t.Context(), req)
 			tc.checker(res, err)
 		})
 	}

@@ -30,6 +30,6 @@ func (s *Server) UpdateCalendar(ctx context.Context, req *pb.UpdateCalendarReque
 	return s.calendarHandler.UpdateCalendarService(ctx, req)
 }
 
-func (s *Server) DeleteCalender(ctx context.Context, req *pb.DeleteCalendarRequest) (*pb.DeleteCalendarResponse, error) {
-	return s.calendarHandler.DeleteCalenderService(ctx, req)
+func (s *Server) DeleteCalendar(ctx context.Context, req *pb.DeleteCalendarRequest) (*pb.DeleteCalendarResponse, error) {
+	return s.calendarHandler.DeleteCalendarService(ctx, req)
 }

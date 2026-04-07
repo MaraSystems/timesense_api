@@ -15,7 +15,7 @@ import (
 
 var ErrAppointmentDoesNotExist = status.Errorf(codes.Internal, "appointment does not exist")
 
-func toPBRecurrence(r db.RecurrenceType) pb.Recurrence {
+func ToPBRecurrence(r db.RecurrenceType) pb.Recurrence {
 	switch r {
 	case db.RecurrenceTypeWeekly:
 		return pb.Recurrence_WEEKLY
@@ -38,7 +38,7 @@ func PBResponse(appointment db.Appointment) *pb.Appointment {
 		StopTime:   appointment.StopTime,
 		Days:       &pb.Days{Values: appointment.Days},
 		Months:     &pb.Months{Values: appointment.Months},
-		Recurrence: toPBRecurrence(appointment.Recurrence),
+		Recurrence: ToPBRecurrence(appointment.Recurrence),
 		CreatedAt:  timestamppb.New(appointment.CreatedAt.Time),
 		UpdatedAt:  timestamppb.New(appointment.UpdatedAt.Time),
 	}

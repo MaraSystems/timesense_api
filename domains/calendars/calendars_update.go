@@ -43,12 +43,17 @@ func DBUpdate(req *pb.UpdateCalendarRequest) db.UpdateCalendarParams {
 }
 
 func (h *Handler) UpdateCalendarService(ctx context.Context, req *pb.UpdateCalendarRequest) (*pb.UpdateCalendarResponse, error) {
-	calendar, err := h.GetCachedCalendarService(ctx, req.GetId())
+	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrCalenderDoesNotExist
+			return nil, ErrCalendarDoesNotExist
 		}
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+	}
+
+	// Validate booker authorization
+	if calendar.OwnerID != req.OwnerId {
+		return nil, status.Errorf(codes.PermissionDenied, "not authorized to update this calendar")
 	}
 
 	if !req.AllowOverlap {

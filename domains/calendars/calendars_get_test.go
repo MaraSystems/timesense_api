@@ -31,7 +31,7 @@ func TestGetCalendar(t *testing.T) {
 			checker: func(res *pb.GetCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
-				require.Equal(t, "Calender retrieved successfully", res.Message)
+				require.Equal(t, "Calendar retrieved successfully", res.Message)
 				require.NotNil(t, res.Data)
 			},
 		},
@@ -45,7 +45,7 @@ func TestGetCalendar(t *testing.T) {
 			},
 			checker: func(res *pb.GetCalendarResponse, err error) {
 				require.Error(t, err)
-				require.Equal(t, ErrCalenderDoesNotExist, err)
+				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
