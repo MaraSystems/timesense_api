@@ -8,7 +8,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -40,12 +40,12 @@ func randomCalendarAPI() db.Calendar {
 func TestCreateCalendarAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.CreateCalendarRequest
-		checker func(res *pb.CreateCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest
+		checker func(res *timesensev1.CreateCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendarAPI()
 				now := time.Now()
 
@@ -55,7 +55,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
 					Return(cal, nil)
 
-				return &pb.CreateCalendarRequest{
+				return &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -63,11 +63,11 @@ func TestCreateCalendarAPI(t *testing.T) {
 					ExpireAt:     timestamppb.New(now.Add(30 * 24 * time.Hour)),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar created successfully", res.Message)
@@ -76,14 +76,14 @@ func TestCreateCalendarAPI(t *testing.T) {
 		},
 		{
 			name: "success_with_allow_overlap",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendarAPI()
 				now := time.Now()
 
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
 					Return(cal, nil)
 
-				return &pb.CreateCalendarRequest{
+				return &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -91,11 +91,11 @@ func TestCreateCalendarAPI(t *testing.T) {
 					ExpireAt:     timestamppb.New(now.Add(30 * 24 * time.Hour)),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -103,7 +103,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 		},
 		{
 			name: "calendar_overlap",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendarAPI()
 				now := time.Now()
 				existingCal := randomCalendarAPI()
@@ -111,7 +111,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{existingCal}, nil)
 
-				return &pb.CreateCalendarRequest{
+				return &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -119,11 +119,11 @@ func TestCreateCalendarAPI(t *testing.T) {
 					ExpireAt:     timestamppb.New(now.Add(30 * 24 * time.Hour)),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -132,7 +132,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendarAPI()
 				now := time.Now()
 
@@ -142,7 +142,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
-				return &pb.CreateCalendarRequest{
+				return &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -150,11 +150,11 @@ func TestCreateCalendarAPI(t *testing.T) {
 					ExpireAt:     timestamppb.New(now.Add(30 * 24 * time.Hour)),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
@@ -191,18 +191,18 @@ func TestCreateCalendarAPI(t *testing.T) {
 func TestGetCalendarAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.GetCalendarRequest
-		checker func(res *pb.GetCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest
+		checker func(res *timesensev1.GetCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest {
 				cal := randomCalendarAPI()
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				return &pb.GetCalendarRequest{Id: cal.ID}
+				return &timesensev1.GetCalendarRequest{Id: cal.ID}
 			},
-			checker: func(res *pb.GetCalendarResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar retrieved successfully", res.Message)
@@ -211,25 +211,25 @@ func TestGetCalendarAPI(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
-				return &pb.GetCalendarRequest{Id: id}
+				return &timesensev1.GetCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.GetCalendarResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrConnDone)
-				return &pb.GetCalendarRequest{Id: id}
+				return &timesensev1.GetCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.GetCalendarResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
@@ -266,17 +266,17 @@ func TestGetCalendarAPI(t *testing.T) {
 func TestDeleteCalendarAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.DeleteCalendarRequest
-		checker func(res *pb.DeleteCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest
+		checker func(res *timesensev1.DeleteCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.DeleteCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).Return(nil)
-				return &pb.DeleteCalendarRequest{Id: id}
+				return &timesensev1.DeleteCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.DeleteCalendarResponse, err error) {
+			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar deleted successfully", res.Message)
@@ -284,25 +284,25 @@ func TestDeleteCalendarAPI(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.DeleteCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
 					Return(sql.ErrNoRows)
-				return &pb.DeleteCalendarRequest{Id: id}
+				return &timesensev1.DeleteCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.DeleteCalendarResponse, err error) {
+			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.DeleteCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
 					Return(sql.ErrConnDone)
-				return &pb.DeleteCalendarRequest{Id: id}
+				return &timesensev1.DeleteCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.DeleteCalendarResponse, err error) {
+			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
@@ -339,12 +339,12 @@ func TestDeleteCalendarAPI(t *testing.T) {
 func TestUpdateCalendarAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.UpdateCalendarRequest
-		checker func(res *pb.UpdateCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.UpdateCalendarRequest
+		checker func(res *timesensev1.UpdateCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.UpdateCalendarRequest {
 				cal := randomCalendarAPI()
 				updatedCal := cal
 				updatedCal.Title = "Updated Title"
@@ -356,14 +356,14 @@ func TestUpdateCalendarAPI(t *testing.T) {
 					Return(updatedCal, nil)
 
 				title := "Updated Title"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           cal.ID,
 					OwnerId:      cal.OwnerID,
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar updated successfully", res.Message)
@@ -372,26 +372,26 @@ func TestUpdateCalendarAPI(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.UpdateCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      utils.RandomInt(1, 100),
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.UpdateCalendarRequest {
 				cal := randomCalendarAPI()
 
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -401,14 +401,14 @@ func TestUpdateCalendarAPI(t *testing.T) {
 					Return(db.Calendar{}, sql.ErrConnDone)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           cal.ID,
 					OwnerId:      cal.OwnerID,
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
 			},
 		},
@@ -445,12 +445,12 @@ func TestUpdateCalendarAPI(t *testing.T) {
 func TestListCalendarsAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.ListCalendarsRequest
-		checker func(res *pb.ListCalendarsResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest
+		checker func(res *timesensev1.ListCalendarsResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
 				calendars := []db.Calendar{randomCalendarAPI(), randomCalendarAPI()}
 				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
@@ -459,13 +459,13 @@ func TestListCalendarsAPI(t *testing.T) {
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return(calendars, nil)
 
-				return &pb.ListCalendarsRequest{
+				return &timesensev1.ListCalendarsRequest{
 					OwnerId: ownerID,
 					Limit:   limit,
 					Offset:  offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -474,7 +474,7 @@ func TestListCalendarsAPI(t *testing.T) {
 		},
 		{
 			name: "empty_list",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
 				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
@@ -482,13 +482,13 @@ func TestListCalendarsAPI(t *testing.T) {
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 
-				return &pb.ListCalendarsRequest{
+				return &timesensev1.ListCalendarsRequest{
 					OwnerId: ownerID,
 					Limit:   limit,
 					Offset:  offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -497,7 +497,7 @@ func TestListCalendarsAPI(t *testing.T) {
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
 				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
@@ -505,13 +505,13 @@ func TestListCalendarsAPI(t *testing.T) {
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
-				return &pb.ListCalendarsRequest{
+				return &timesensev1.ListCalendarsRequest{
 					OwnerId: ownerID,
 					Limit:   limit,
 					Offset:  offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
 				require.Error(t, err)
 			},
 		},
@@ -548,12 +548,12 @@ func TestListCalendarsAPI(t *testing.T) {
 func TestListCalendarsInRangeAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest
-		checker func(res *pb.ListCalendarsInRangeResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest
+		checker func(res *timesensev1.ListCalendarsInRangeResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest {
 				calendars := []db.Calendar{randomCalendarAPI()}
 				ownerID := utils.RandomInt(1, 100)
 				now := time.Now()
@@ -561,7 +561,7 @@ func TestListCalendarsInRangeAPI(t *testing.T) {
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return(calendars, nil)
 
-				return &pb.ListCalendarsInRangeRequest{
+				return &timesensev1.ListCalendarsInRangeRequest{
 					OwnerId:   ownerID,
 					LiveAt:    timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt:  timestamppb.New(now.Add(30 * 24 * time.Hour)),
@@ -571,7 +571,7 @@ func TestListCalendarsInRangeAPI(t *testing.T) {
 					Offset:    0,
 				}
 			},
-			checker: func(res *pb.ListCalendarsInRangeResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsInRangeResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -580,14 +580,14 @@ func TestListCalendarsInRangeAPI(t *testing.T) {
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest {
 				ownerID := utils.RandomInt(1, 100)
 				now := time.Now()
 
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
-				return &pb.ListCalendarsInRangeRequest{
+				return &timesensev1.ListCalendarsInRangeRequest{
 					OwnerId:   ownerID,
 					LiveAt:    timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt:  timestamppb.New(now.Add(30 * 24 * time.Hour)),
@@ -597,7 +597,7 @@ func TestListCalendarsInRangeAPI(t *testing.T) {
 					Offset:    0,
 				}
 			},
-			checker: func(res *pb.ListCalendarsInRangeResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsInRangeResponse, err error) {
 				require.Error(t, err)
 			},
 		},
@@ -634,12 +634,12 @@ func TestListCalendarsInRangeAPI(t *testing.T) {
 func TestGetCalendarSlotsAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.GetCalendarSlotsRequest
-		checker func(res *pb.GetCalendarSlotsResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.GetCalendarSlotsRequest
+		checker func(res *timesensev1.GetCalendarSlotsResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarSlotsRequest {
 				cal := randomCalendarAPI()
 				cal.WeekDays = []int32{0, 1, 2, 3, 4, 5, 6} // Valid cron weekdays
 				now := time.Now()
@@ -649,13 +649,13 @@ func TestGetCalendarSlotsAPI(t *testing.T) {
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       cal.ID,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(72 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -663,39 +663,39 @@ func TestGetCalendarSlotsAPI(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarSlotsRequest {
 				id := utils.RandomInt(1, 1000)
 				now := time.Now()
 
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       id,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(72 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.Error(t, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarSlotsRequest {
 				id := utils.RandomInt(1, 1000)
 				now := time.Now()
 
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       id,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(72 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.Error(t, err)
 			},
 		},

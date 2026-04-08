@@ -8,7 +8,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -30,7 +30,7 @@ func randomCalendar() db.Calendar {
 		SlotDuration: 30,
 		LiveAt:       liveAt,
 		ExpireAt:     expireAt,
-		StartTime:    540, // 9:00 AM in minutes
+		StartTime:    540,  // 9:00 AM in minutes
 		StopTime:     1020, // 5:00 PM in minutes
 		WeekDays:     []int32{1, 2, 3, 4, 5},
 		CreatedAt:    sql.NullTime{Time: now, Valid: true},
@@ -41,14 +41,14 @@ func randomCalendar() db.Calendar {
 func TestCreateCalendar(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.CreateCalendarRequest
-		checker func(res *pb.CreateCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest
+		checker func(res *timesensev1.CreateCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendar()
-				req := &pb.CreateCalendarRequest{
+				req := &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -56,7 +56,7 @@ func TestCreateCalendar(t *testing.T) {
 					ExpireAt:     timestamppb.New(cal.ExpireAt),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 
@@ -68,7 +68,7 @@ func TestCreateCalendar(t *testing.T) {
 
 				return req
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar created successfully", res.Message)
@@ -77,9 +77,9 @@ func TestCreateCalendar(t *testing.T) {
 		},
 		{
 			name: "success_with_allow_overlap",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendar()
-				req := &pb.CreateCalendarRequest{
+				req := &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -87,7 +87,7 @@ func TestCreateCalendar(t *testing.T) {
 					ExpireAt:     timestamppb.New(cal.ExpireAt),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: true, // Skip overlap check
 				}
 
@@ -97,7 +97,7 @@ func TestCreateCalendar(t *testing.T) {
 
 				return req
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -105,9 +105,9 @@ func TestCreateCalendar(t *testing.T) {
 		},
 		{
 			name: "success_with_empty_weekdays",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendar()
-				req := &pb.CreateCalendarRequest{
+				req := &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -115,7 +115,7 @@ func TestCreateCalendar(t *testing.T) {
 					ExpireAt:     timestamppb.New(cal.ExpireAt),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: []int32{}}, // Empty slice - will default to all weekdays
+					WeekDays:     &timesensev1.WeekDays{Values: []int32{}}, // Empty slice - will default to all weekdays
 					AllowOverlap: false,
 				}
 
@@ -127,7 +127,7 @@ func TestCreateCalendar(t *testing.T) {
 
 				return req
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -135,12 +135,12 @@ func TestCreateCalendar(t *testing.T) {
 		},
 		{
 			name: "calendar_overlap_error",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendar()
 				existingCal := randomCalendar()
 				existingCal.Title = "Existing Calendar"
 
-				req := &pb.CreateCalendarRequest{
+				req := &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -148,7 +148,7 @@ func TestCreateCalendar(t *testing.T) {
 					ExpireAt:     timestamppb.New(cal.ExpireAt),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 
@@ -157,7 +157,7 @@ func TestCreateCalendar(t *testing.T) {
 
 				return req
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -167,9 +167,9 @@ func TestCreateCalendar(t *testing.T) {
 		},
 		{
 			name: "error_on_overlap_check_proceeds_to_create",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendar()
-				req := &pb.CreateCalendarRequest{
+				req := &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -177,7 +177,7 @@ func TestCreateCalendar(t *testing.T) {
 					ExpireAt:     timestamppb.New(cal.ExpireAt),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 
@@ -190,7 +190,7 @@ func TestCreateCalendar(t *testing.T) {
 
 				return req
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				// checkOverlap ignores errors, so calendar is still created
 				require.NoError(t, err)
 				require.True(t, res.Success)
@@ -198,9 +198,9 @@ func TestCreateCalendar(t *testing.T) {
 		},
 		{
 			name: "internal_error_on_create",
-			builder: func(store *mockdb.MockStore) *pb.CreateCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.CreateCalendarRequest {
 				cal := randomCalendar()
-				req := &pb.CreateCalendarRequest{
+				req := &timesensev1.CreateCalendarRequest{
 					OwnerId:      cal.OwnerID,
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
@@ -208,7 +208,7 @@ func TestCreateCalendar(t *testing.T) {
 					ExpireAt:     timestamppb.New(cal.ExpireAt),
 					StartTime:    cal.StartTime,
 					StopTime:     cal.StopTime,
-					WeekDays:     &pb.WeekDays{Values: cal.WeekDays},
+					WeekDays:     &timesensev1.WeekDays{Values: cal.WeekDays},
 					AllowOverlap: false,
 				}
 
@@ -220,7 +220,7 @@ func TestCreateCalendar(t *testing.T) {
 
 				return req
 			},
-			checker: func(res *pb.CreateCalendarResponse, err error) {
+			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

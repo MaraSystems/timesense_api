@@ -8,7 +8,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -27,12 +27,12 @@ func randomAppointmentList(count int) []db.Appointment {
 func TestListAppointments(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.ListAppointmentsRequest
-		checker func(res *pb.ListAppointmentsResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.ListAppointmentsRequest
+		checker func(res *timesensev1.ListAppointmentsResponse, err error)
 	}{
 		{
 			name: "success_with_appointments",
-			builder: func(store *mockdb.MockStore) *pb.ListAppointmentsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListAppointmentsRequest {
 				appointments := randomAppointmentList(3)
 				calendarID := utils.RandomInt(1, 100)
 				limit := int32(10)
@@ -46,7 +46,7 @@ func TestListAppointments(t *testing.T) {
 					Offset:     offset * limit,
 				}).Return(appointments, nil)
 
-				return &pb.ListAppointmentsRequest{
+				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: calendarID,
 					Limit:      limit,
 					Offset:     offset,
@@ -54,7 +54,7 @@ func TestListAppointments(t *testing.T) {
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.ListAppointmentsResponse, err error) {
+			checker: func(res *timesensev1.ListAppointmentsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -63,7 +63,7 @@ func TestListAppointments(t *testing.T) {
 		},
 		{
 			name: "success_empty_list",
-			builder: func(store *mockdb.MockStore) *pb.ListAppointmentsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListAppointmentsRequest {
 				calendarID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
@@ -76,7 +76,7 @@ func TestListAppointments(t *testing.T) {
 					Offset:     offset * limit,
 				}).Return([]db.Appointment{}, nil)
 
-				return &pb.ListAppointmentsRequest{
+				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: calendarID,
 					Limit:      limit,
 					Offset:     offset,
@@ -84,7 +84,7 @@ func TestListAppointments(t *testing.T) {
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.ListAppointmentsResponse, err error) {
+			checker: func(res *timesensev1.ListAppointmentsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -93,7 +93,7 @@ func TestListAppointments(t *testing.T) {
 		},
 		{
 			name: "success_with_pagination",
-			builder: func(store *mockdb.MockStore) *pb.ListAppointmentsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListAppointmentsRequest {
 				appointments := randomAppointmentList(12)
 				calendarID := utils.RandomInt(1, 100)
 				limit := int32(10)
@@ -107,7 +107,7 @@ func TestListAppointments(t *testing.T) {
 					Offset:     offset * limit,
 				}).Return(appointments, nil)
 
-				return &pb.ListAppointmentsRequest{
+				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: calendarID,
 					Limit:      limit,
 					Offset:     offset,
@@ -115,7 +115,7 @@ func TestListAppointments(t *testing.T) {
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.ListAppointmentsResponse, err error) {
+			checker: func(res *timesensev1.ListAppointmentsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -124,7 +124,7 @@ func TestListAppointments(t *testing.T) {
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.ListAppointmentsRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListAppointmentsRequest {
 				calendarID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
@@ -134,7 +134,7 @@ func TestListAppointments(t *testing.T) {
 				store.EXPECT().ListAppointments(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
-				return &pb.ListAppointmentsRequest{
+				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: calendarID,
 					Limit:      limit,
 					Offset:     offset,
@@ -142,7 +142,7 @@ func TestListAppointments(t *testing.T) {
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.ListAppointmentsResponse, err error) {
+			checker: func(res *timesensev1.ListAppointmentsResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

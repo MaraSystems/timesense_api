@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "timesense/v1/appointment.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message CreateAppointmentRequest {
+  int64 calendar_id = 1 [(buf.validate.field).int64.gt = 0];
+  int64 booker_id = 2 [(buf.validate.field).int64.gt = 0];
+  string title = 3 [(buf.validate.field).string.min_len = 3];
+  int32 start_time = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1440
+  }];
+  int32 stop_time = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1440
+  }];
+  Days days = 6;
+  Recurrence recurrence = 7;
+  Months months = 8;
+  google.protobuf.Timestamp live_at = 9 [(buf.validate.field).timestamp.gt_now = true];
+  google.protobuf.Timestamp expire_at = 10 [(buf.validate.field).required = true];
+
+  option (buf.validate.message).cel = {
+    id: "stop_time_after_start_time"
+    message: "stop_time must be after start_time"
+    expression: "this.stop_time > this.start_time"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "expire_at_after_live_at"
+    message: "expire_at must be after live_at"
+    expression: "this.expire_at > this.live_at"
+  };
+}
+
+message CreateAppointmentResponse {
+  bool success = 1;
+  string message = 2;
+  Appointment data = 3;
+}

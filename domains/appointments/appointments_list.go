@@ -4,12 +4,12 @@ import (
 	"context"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func (h *Handler) ListAppointmentsService(ctx context.Context, req *pb.ListAppointmentsRequest) (*pb.ListAppointmentsResponse, error) {
+func (h *Handler) ListAppointmentsService(ctx context.Context, req *timesensev1.ListAppointmentsRequest) (*timesensev1.ListAppointmentsResponse, error) {
 	arg := db.ListAppointmentsParams{
 		CalendarID: req.CalendarId,
 		Limit:      req.Limit + 1,
@@ -21,7 +21,7 @@ func (h *Handler) ListAppointmentsService(ctx context.Context, req *pb.ListAppoi
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
-	appointmentResponse := []*pb.Appointment{}
+	appointmentResponse := []*timesensev1.Appointment{}
 	for i, a := range appointments {
 		if i >= int(req.Limit) {
 			break
@@ -29,7 +29,7 @@ func (h *Handler) ListAppointmentsService(ctx context.Context, req *pb.ListAppoi
 		appointmentResponse = append(appointmentResponse, PBResponse(a))
 	}
 
-	return &pb.ListAppointmentsResponse{
+	return &timesensev1.ListAppointmentsResponse{
 		Success: true,
 		Data:    appointmentResponse,
 	}, nil

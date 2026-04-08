@@ -7,7 +7,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -17,18 +17,18 @@ import (
 func TestGetCalendar(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.GetCalendarRequest
-		checker func(res *pb.GetCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest
+		checker func(res *timesensev1.GetCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest {
 				cal := randomCalendar()
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				return &pb.GetCalendarRequest{Id: cal.ID}
+				return &timesensev1.GetCalendarRequest{Id: cal.ID}
 			},
-			checker: func(res *pb.GetCalendarResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar retrieved successfully", res.Message)
@@ -37,26 +37,26 @@ func TestGetCalendar(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
-				return &pb.GetCalendarRequest{Id: id}
+				return &timesensev1.GetCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.GetCalendarResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.GetCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrConnDone)
-				return &pb.GetCalendarRequest{Id: id}
+				return &timesensev1.GetCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.GetCalendarResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

@@ -6,12 +6,12 @@ import (
 	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func DBUpdate(req *pb.UpdateCalendarRequest) db.UpdateCalendarParams {
+func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 	arg := db.UpdateCalendarParams{
 		ID:      req.GetId(),
 		OwnerID: req.OwnerId,
@@ -42,7 +42,7 @@ func DBUpdate(req *pb.UpdateCalendarRequest) db.UpdateCalendarParams {
 	return arg
 }
 
-func (h *Handler) UpdateCalendarService(ctx context.Context, req *pb.UpdateCalendarRequest) (*pb.UpdateCalendarResponse, error) {
+func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.UpdateCalendarRequest) (*timesensev1.UpdateCalendarResponse, error) {
 	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -101,7 +101,7 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *pb.UpdateCalen
 	key := fmt.Sprintf("calendars:%d", req.Id)
 	h.cache.Del(ctx, key)
 
-	return &pb.UpdateCalendarResponse{
+	return &timesensev1.UpdateCalendarResponse{
 		Success: true,
 		Message: "Calendar updated successfully",
 		Data:    PBResponse(updatedCalendar),

@@ -8,18 +8,18 @@ import (
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/domains/calendars"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func ToDBRecurrence(r pb.Recurrence) db.RecurrenceType {
+func ToDBRecurrence(r timesensev1.Recurrence) db.RecurrenceType {
 	switch r {
-	case pb.Recurrence_WEEKLY:
+	case timesensev1.Recurrence_RECURRENCE_WEEKLY:
 		return db.RecurrenceTypeWeekly
-	case pb.Recurrence_MONTHLY:
+	case timesensev1.Recurrence_RECURRENCE_MONTHLY:
 		return db.RecurrenceTypeMonthly
 	default:
 		return db.RecurrenceTypeNone
@@ -85,8 +85,8 @@ func ValidateOverlaps(ctx context.Context, store db.Store, cache *redis.Client, 
 	return nil
 }
 
-func (h *Handler) CreateAppointmentService(ctx context.Context, req *pb.CreateAppointmentRequest) (*pb.CreateAppointmentResponse, error) {
-	if req.Recurrence == pb.Recurrence_WEEKLY {
+func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1.CreateAppointmentRequest) (*timesensev1.CreateAppointmentResponse, error) {
+	if req.Recurrence == timesensev1.Recurrence_RECURRENCE_WEEKLY {
 		if err := ValidateWeekDays(req.Days.Values); err != nil {
 			return nil, status.Error(codes.InvalidArgument, err.Error())
 		}
@@ -136,7 +136,7 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *pb.CreateAp
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
-	return &pb.CreateAppointmentResponse{
+	return &timesensev1.CreateAppointmentResponse{
 		Success: true,
 		Message: "Appointment created successfully",
 		Data:    PBResponse(appointment),

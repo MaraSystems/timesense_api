@@ -7,7 +7,7 @@ import (
 	"time"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
@@ -38,7 +38,7 @@ func GetCalendarAppointmentSpecs(ctx context.Context, store db.Store, cache *red
 	return
 }
 
-func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *pb.GetCalendarSlotsRequest) (*pb.GetCalendarSlotsResponse, error) {
+func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *timesensev1.GetCalendarSlotsRequest) (*timesensev1.GetCalendarSlotsResponse, error) {
 	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -62,9 +62,9 @@ func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *pb.GetCalend
 		return nil, status.Errorf(codes.Internal, "failed to fetch calendar occurrences: %s", err)
 	}
 
-	return &pb.GetCalendarSlotsResponse{
+	return &timesensev1.GetCalendarSlotsResponse{
 		Success: true,
-		Data: &pb.CalendarSlotPage{
+		Data: &timesensev1.CalendarSlotPage{
 			Data: occurrences,
 			Next: next.Before(calendar.ExpireAt),
 		},

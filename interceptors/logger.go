@@ -5,28 +5,27 @@ import (
 	"log"
 	"time"
 
-	"google.golang.org/grpc"
+	"connectrpc.com/connect"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func LoggerInterceptor(
-	ctx context.Context,
-	req any,
-	info *grpc.UnaryServerInfo,
-	handler grpc.UnaryHandler,
-) (any, error) {
-	start := time.Now()
-	res, err := handler(ctx, req)
+func NewLoggerInterceptor() connect.UnaryInterceptorFunc {
+	return func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+			start := time.Now()
+			res, err := next(ctx, req)
 
-	duration := time.Since(start)
-	code := codes.OK
-	if err != nil {
-		code = status.Code(err)
-		log.Printf("gRPC request - method: %s. duration: %d. code: %d. status: %s.", info.FullMethod, duration, code, err.Error())
-		return res, err
+			duration := time.Since(start)
+			code := codes.OK
+			if err != nil {
+				code = status.Code(err)
+				log.Printf("gRPC request - method: %s. duration: %d. code: %d. status: %s.", req.HTTPMethod(), duration, code, err.Error())
+				return res, err
+			}
+
+			log.Printf("gRPC request - method: %s. duration: %d. code: %d. status: %s.", req.HTTPMethod(), duration, code, code.String())
+			return res, err
+		}
 	}
-
-	log.Printf("gRPC request - method: %s. duration: %d. code: %d. status: %s.", info.FullMethod, duration, code, code.String())
-	return res, err
 }

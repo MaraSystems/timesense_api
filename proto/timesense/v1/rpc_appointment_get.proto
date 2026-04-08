@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "timesense/v1/appointment.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message GetAppointmentRequest {
+  int64 id = 1 [(buf.validate.field).int64.gt = 0];
+}
+
+message GetAppointmentResponse {
+  bool success = 1;
+  string message = 2;
+  Appointment data = 3;
+}

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -16,19 +16,19 @@ import (
 func TestDeleteAppointment(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.DeleteAppointmentRequest
-		checker func(res *pb.DeleteAppointmentResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.DeleteAppointmentRequest
+		checker func(res *timesensev1.DeleteAppointmentResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.DeleteAppointmentRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteAppointmentRequest {
 				id := utils.RandomInt(1, 1000)
 				bookerID := utils.RandomInt(1, 100)
 				store.EXPECT().DeleteAppointment(gomock.Any(), id).
 					Return(nil)
-				return &pb.DeleteAppointmentRequest{Id: id, BookerId: bookerID}
+				return &timesensev1.DeleteAppointmentRequest{Id: id, BookerId: bookerID}
 			},
-			checker: func(res *pb.DeleteAppointmentResponse, err error) {
+			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Appointment deleted successfully", res.Message)
@@ -36,28 +36,28 @@ func TestDeleteAppointment(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.DeleteAppointmentRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteAppointmentRequest {
 				id := utils.RandomInt(1, 1000)
 				bookerID := utils.RandomInt(1, 100)
 				store.EXPECT().DeleteAppointment(gomock.Any(), id).
 					Return(sql.ErrNoRows)
-				return &pb.DeleteAppointmentRequest{Id: id, BookerId: bookerID}
+				return &timesensev1.DeleteAppointmentRequest{Id: id, BookerId: bookerID}
 			},
-			checker: func(res *pb.DeleteAppointmentResponse, err error) {
+			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrAppointmentDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.DeleteAppointmentRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteAppointmentRequest {
 				id := utils.RandomInt(1, 1000)
 				bookerID := utils.RandomInt(1, 100)
 				store.EXPECT().DeleteAppointment(gomock.Any(), id).
 					Return(sql.ErrConnDone)
-				return &pb.DeleteAppointmentRequest{Id: id, BookerId: bookerID}
+				return &timesensev1.DeleteAppointmentRequest{Id: id, BookerId: bookerID}
 			},
-			checker: func(res *pb.DeleteAppointmentResponse, err error) {
+			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

@@ -8,7 +8,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -25,32 +25,32 @@ func randomAppointment() db.Appointment {
 		CalendarID: utils.RandomInt(1, 100),
 		BookerID:   utils.RandomInt(1, 100),
 		Title:      "Test Appointment",
-		StartTime:  540,  // 9:00 AM in minutes
-		StopTime:   600,  // 10:00 AM in minutes
+		StartTime:  540, // 9:00 AM in minutes
+		StopTime:   600, // 10:00 AM in minutes
 		Days:       []int32{1, 2, 3, 4, 5},
 		Recurrence: db.RecurrenceTypeWeekly,
 		LiveAt:     liveAt,
 		ExpireAt:   expireAt,
-		CreatedAt: sql.NullTime{Time: now, Valid: true},
-		UpdatedAt: sql.NullTime{Time: now, Valid: true},
+		CreatedAt:  sql.NullTime{Time: now, Valid: true},
+		UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 	}
 }
 
 func TestGetAppointment(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.GetAppointmentRequest
-		checker func(res *pb.GetAppointmentResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.GetAppointmentRequest
+		checker func(res *timesensev1.GetAppointmentResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.GetAppointmentRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetAppointmentRequest {
 				apt := randomAppointment()
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
-				return &pb.GetAppointmentRequest{Id: apt.ID}
+				return &timesensev1.GetAppointmentRequest{Id: apt.ID}
 			},
-			checker: func(res *pb.GetAppointmentResponse, err error) {
+			checker: func(res *timesensev1.GetAppointmentResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Appointment retrieved successfully", res.Message)
@@ -59,26 +59,26 @@ func TestGetAppointment(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.GetAppointmentRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetAppointmentRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetAppointment(gomock.Any(), id).
 					Return(db.Appointment{}, sql.ErrNoRows)
-				return &pb.GetAppointmentRequest{Id: id}
+				return &timesensev1.GetAppointmentRequest{Id: id}
 			},
-			checker: func(res *pb.GetAppointmentResponse, err error) {
+			checker: func(res *timesensev1.GetAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrAppointmentDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.GetAppointmentRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.GetAppointmentRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().GetAppointment(gomock.Any(), id).
 					Return(db.Appointment{}, sql.ErrConnDone)
-				return &pb.GetAppointmentRequest{Id: id}
+				return &timesensev1.GetAppointmentRequest{Id: id}
 			},
-			checker: func(res *pb.GetAppointmentResponse, err error) {
+			checker: func(res *timesensev1.GetAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

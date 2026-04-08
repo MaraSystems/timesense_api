@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -15,19 +15,19 @@ import (
 
 var ErrAppointmentDoesNotExist = status.Errorf(codes.Internal, "appointment does not exist")
 
-func ToPBRecurrence(r db.RecurrenceType) pb.Recurrence {
+func ToPBRecurrence(r db.RecurrenceType) timesensev1.Recurrence {
 	switch r {
 	case db.RecurrenceTypeWeekly:
-		return pb.Recurrence_WEEKLY
+		return timesensev1.Recurrence_RECURRENCE_WEEKLY
 	case db.RecurrenceTypeMonthly:
-		return pb.Recurrence_MONTHLY
+		return timesensev1.Recurrence_RECURRENCE_MONTHLY
 	default:
-		return pb.Recurrence_NONE
+		return timesensev1.Recurrence_RECURRENCE_UNSPECIFIED
 	}
 }
 
-func PBResponse(appointment db.Appointment) *pb.Appointment {
-	return &pb.Appointment{
+func PBResponse(appointment db.Appointment) *timesensev1.Appointment {
+	return &timesensev1.Appointment{
 		Id:         appointment.ID,
 		CalendarId: appointment.CalendarID,
 		BookerId:   appointment.BookerID,
@@ -36,8 +36,8 @@ func PBResponse(appointment db.Appointment) *pb.Appointment {
 		ExpireAt:   timestamppb.New(appointment.ExpireAt),
 		StartTime:  appointment.StartTime,
 		StopTime:   appointment.StopTime,
-		Days:       &pb.Days{Values: appointment.Days},
-		Months:     &pb.Months{Values: appointment.Months},
+		Days:       &timesensev1.Days{Values: appointment.Days},
+		Months:     &timesensev1.Months{Values: appointment.Months},
 		Recurrence: ToPBRecurrence(appointment.Recurrence),
 		CreatedAt:  timestamppb.New(appointment.CreatedAt.Time),
 		UpdatedAt:  timestamppb.New(appointment.UpdatedAt.Time),
@@ -58,7 +58,7 @@ func (h *Handler) GetCachedAppointmentService(ctx context.Context, id int64) (*d
 	return data, nil
 }
 
-func (h *Handler) GetAppointmentService(ctx context.Context, req *pb.GetAppointmentRequest) (*pb.GetAppointmentResponse, error) {
+func (h *Handler) GetAppointmentService(ctx context.Context, req *timesensev1.GetAppointmentRequest) (*timesensev1.GetAppointmentResponse, error) {
 	appointment, err := h.GetCachedAppointmentService(ctx, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -67,7 +67,7 @@ func (h *Handler) GetAppointmentService(ctx context.Context, req *pb.GetAppointm
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
-	return &pb.GetAppointmentResponse{
+	return &timesensev1.GetAppointmentResponse{
 		Success: true,
 		Message: "Appointment retrieved successfully",
 		Data:    PBResponse(*appointment),

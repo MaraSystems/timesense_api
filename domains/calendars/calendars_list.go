@@ -4,12 +4,12 @@ import (
 	"context"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func (h *Handler) ListCalendarService(ctx context.Context, req *pb.ListCalendarsRequest) (*pb.ListCalendarsResponse, error) {
+func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.ListCalendarsRequest) (*timesensev1.ListCalendarsResponse, error) {
 	arg := db.ListCalendarsParams{
 		OwnerID: req.OwnerId,
 		Limit:   req.Limit + 1,
@@ -21,7 +21,7 @@ func (h *Handler) ListCalendarService(ctx context.Context, req *pb.ListCalendars
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
-	calendarResponse := []*pb.Calendar{}
+	calendarResponse := []*timesensev1.Calendar{}
 	next := false
 	for i, c := range calendars {
 		if i > int(req.Limit) {
@@ -31,9 +31,9 @@ func (h *Handler) ListCalendarService(ctx context.Context, req *pb.ListCalendars
 		calendarResponse = append(calendarResponse, PBResponse(c))
 	}
 
-	res := &pb.ListCalendarsResponse{
+	res := &timesensev1.ListCalendarsResponse{
 		Success: true,
-		Data: &pb.CalendarPage{
+		Data: &timesensev1.CalendarPage{
 			Limit:  req.Limit,
 			Offset: req.Offset,
 			Data:   calendarResponse,

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message PingRequest {}
+
+message PingResponse {
+  bool success = 1;
+  string message = 2;
+}

@@ -10,7 +10,7 @@ import (
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/domains/calendars"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -20,12 +20,12 @@ import (
 func TestUpdateAppointment(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest
-		checker func(res *pb.UpdateAppointmentResponse, err error)
+		builder func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest
+		checker func(res *timesensev1.UpdateAppointmentResponse, err error)
 	}{
 		{
 			name: "success_update_title",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -85,13 +85,13 @@ func TestUpdateAppointment(t *testing.T) {
 						UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 					}, nil)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointment.ID,
 					BookerId: appointment.BookerID,
 					Title:    &newTitle,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Appointment updated successfully", res.Message)
@@ -100,7 +100,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "success_update_time",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -161,14 +161,14 @@ func TestUpdateAppointment(t *testing.T) {
 						UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 					}, nil)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:        appointment.ID,
 					BookerId:  appointment.BookerID,
 					StartTime: &newStartTime,
 					StopTime:  &newStopTime,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -176,7 +176,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "appointment_not_found",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				appointmentId := int64(999)
@@ -184,20 +184,20 @@ func TestUpdateAppointment(t *testing.T) {
 				store.EXPECT().GetAppointment(gomock.Any(), appointmentId).
 					Return(db.Appointment{}, sql.ErrNoRows)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointmentId,
 					BookerId: 1,
 					Title:    strPtr("Updated Title"),
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrAppointmentDoesNotExist, err)
 			},
 		},
 		{
 			name: "unauthorized_booker",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -222,20 +222,20 @@ func TestUpdateAppointment(t *testing.T) {
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointment.ID,
 					BookerId: 2, // Different booker
 					Title:    strPtr("Updated Title"),
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "not authorized"))
 			},
 		},
 		{
 			name: "invalid_weekly_days_more_than_7",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -276,16 +276,16 @@ func TestUpdateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
-				recurrence := pb.Recurrence_WEEKLY
+				recurrence := timesensev1.Recurrence_RECURRENCE_WEEKLY
 
-				return &pb.UpdateAppointmentRequest{
-					Id:        appointment.ID,
-					BookerId:  appointment.BookerID,
-					Days:      &pb.Days{Values: []int32{0, 1, 2, 3, 4, 5, 6, 0}}, // 8 days
+				return &timesensev1.UpdateAppointmentRequest{
+					Id:         appointment.ID,
+					BookerId:   appointment.BookerID,
+					Days:       &timesensev1.Days{Values: []int32{0, 1, 2, 3, 4, 5, 6, 0}}, // 8 days
 					Recurrence: &recurrence,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "invalid weekly appointment days"))
 				require.True(t, strings.Contains(err.Error(), "expects at most 7days"))
@@ -293,7 +293,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "invalid_weekly_days_value_greater_than_6",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -334,16 +334,16 @@ func TestUpdateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
-				recurrence := pb.Recurrence_WEEKLY
+				recurrence := timesensev1.Recurrence_RECURRENCE_WEEKLY
 
-				return &pb.UpdateAppointmentRequest{
-					Id:        appointment.ID,
-					BookerId:  appointment.BookerID,
-					Days:      &pb.Days{Values: []int32{7}}, // Day 7 is invalid
+				return &timesensev1.UpdateAppointmentRequest{
+					Id:         appointment.ID,
+					BookerId:   appointment.BookerID,
+					Days:       &timesensev1.Days{Values: []int32{7}}, // Day 7 is invalid
 					Recurrence: &recurrence,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "invalid weekly appointment days"))
 				require.True(t, strings.Contains(err.Error(), "must range from 0 to 6"))
@@ -351,7 +351,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "calendar_not_found",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -378,20 +378,20 @@ func TestUpdateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), appointment.CalendarID).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointment.ID,
 					BookerId: appointment.BookerID,
 					Title:    strPtr("Updated Title"),
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, calendars.ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
 			name: "appointment_time_outside_calendar_range",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -435,21 +435,21 @@ func TestUpdateAppointment(t *testing.T) {
 				newStartTime := int32(480) // 8:00 AM - before calendar start time
 				newStopTime := int32(540)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:        appointment.ID,
 					BookerId:  appointment.BookerID,
 					StartTime: &newStartTime,
 					StopTime:  &newStopTime,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "appointment is not within calendar time range"))
 			},
 		},
 		{
 			name: "internal_error_get_appointment",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				appointmentId := int64(8)
@@ -457,20 +457,20 @@ func TestUpdateAppointment(t *testing.T) {
 				store.EXPECT().GetAppointment(gomock.Any(), appointmentId).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointmentId,
 					BookerId: 1,
 					Title:    strPtr("Updated Title"),
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "internal_error_update_appointment",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -517,20 +517,20 @@ func TestUpdateAppointment(t *testing.T) {
 
 				newTitle := "Updated Title"
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointment.ID,
 					BookerId: appointment.BookerID,
 					Title:    &newTitle,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "internal_error_list_appointments",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -575,13 +575,13 @@ func TestUpdateAppointment(t *testing.T) {
 
 				newTitle := "Updated Title"
 
-				return &pb.UpdateAppointmentRequest{
+				return &timesensev1.UpdateAppointmentRequest{
 					Id:       appointment.ID,
 					BookerId: appointment.BookerID,
 					Title:    &newTitle,
 				}
 			},
-			checker: func(res *pb.UpdateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "failed to fetch calendar appointments"))
 			},

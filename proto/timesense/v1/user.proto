@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message User {
+  int64 id = 1;
+  string email = 2;
+  google.protobuf.Timestamp created_at = 3;
+}

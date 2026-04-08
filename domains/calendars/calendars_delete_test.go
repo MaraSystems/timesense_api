@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -16,18 +16,18 @@ import (
 func TestDeleteCalendar(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.DeleteCalendarRequest
-		checker func(res *pb.DeleteCalendarResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest
+		checker func(res *timesensev1.DeleteCalendarResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore) *pb.DeleteCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
 					Return(nil)
-				return &pb.DeleteCalendarRequest{Id: id}
+				return &timesensev1.DeleteCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.DeleteCalendarResponse, err error) {
+			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar deleted successfully", res.Message)
@@ -35,26 +35,26 @@ func TestDeleteCalendar(t *testing.T) {
 		},
 		{
 			name: "not_found",
-			builder: func(store *mockdb.MockStore) *pb.DeleteCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
 					Return(sql.ErrNoRows)
-				return &pb.DeleteCalendarRequest{Id: id}
+				return &timesensev1.DeleteCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.DeleteCalendarResponse, err error) {
+			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.DeleteCalendarRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.DeleteCalendarRequest {
 				id := utils.RandomInt(1, 1000)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
 					Return(sql.ErrConnDone)
-				return &pb.DeleteCalendarRequest{Id: id}
+				return &timesensev1.DeleteCalendarRequest{Id: id}
 			},
-			checker: func(res *pb.DeleteCalendarResponse, err error) {
+			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

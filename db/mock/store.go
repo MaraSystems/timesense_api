@@ -197,6 +197,21 @@ func (mr *MockStoreMockRecorder) ListAppointments(arg0, arg1 interface{}) *gomoc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAppointments", reflect.TypeOf((*MockStore)(nil).ListAppointments), arg0, arg1)
 }
 
+// ListCalendarAppointments mocks base method.
+func (m *MockStore) ListCalendarAppointments(arg0 context.Context, arg1 int64) ([]db.Appointment, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListCalendarAppointments", arg0, arg1)
+	ret0, _ := ret[0].([]db.Appointment)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListCalendarAppointments indicates an expected call of ListCalendarAppointments.
+func (mr *MockStoreMockRecorder) ListCalendarAppointments(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCalendarAppointments", reflect.TypeOf((*MockStore)(nil).ListCalendarAppointments), arg0, arg1)
+}
+
 // ListCalendars mocks base method.
 func (m *MockStore) ListCalendars(arg0 context.Context, arg1 db.ListCalendarsParams) ([]db.Calendar, error) {
 	m.ctrl.T.Helper()
@@ -225,21 +240,6 @@ func (m *MockStore) ListCalendarsWithinRange(arg0 context.Context, arg1 db.ListC
 func (mr *MockStoreMockRecorder) ListCalendarsWithinRange(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCalendarsWithinRange", reflect.TypeOf((*MockStore)(nil).ListCalendarsWithinRange), arg0, arg1)
-}
-
-// ListCalendarAppointments mocks base method.
-func (m *MockStore) ListCalendarAppointments(arg0 context.Context, arg1 int64) ([]db.Appointment, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListCalendarAppointments", arg0, arg1)
-	ret0, _ := ret[0].([]db.Appointment)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListCalendarAppointments indicates an expected call of ListCalendarAppointments.
-func (mr *MockStoreMockRecorder) ListCalendarAppointments(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCalendarAppointments", reflect.TypeOf((*MockStore)(nil).ListCalendarAppointments), arg0, arg1)
 }
 
 // UpdateAppointment mocks base method.

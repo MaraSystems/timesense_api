@@ -3,7 +3,7 @@ package utils
 import (
 	"time"
 
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/robfig/cron/v3"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -45,7 +45,7 @@ func GetOccurrences(
 	startTime, stopTime int32,
 	slotDuration int32,
 	bookedSpecs []string,
-) (occurances []*pb.CalendarSlot, next time.Time, err error) {
+) (occurances []*timesensev1.CalendarSlot, next time.Time, err error) {
 	schedule, err := SpecToSchedule(spec)
 	if err != nil {
 		return
@@ -71,7 +71,7 @@ func GetOccurrences(
 			slotStop := startTime + slotDuration + offset
 
 			booked := CheckBooking(bookedSchedules, next, slotStart, slotStop)
-			occurances = append(occurances, &pb.CalendarSlot{
+			occurances = append(occurances, &timesensev1.CalendarSlot{
 				StartTime: slotStart,
 				StopTime:  slotStop,
 				Booked:    booked,
@@ -90,7 +90,7 @@ func GetOccurrenceOverlaps(
 	slotDuration int32,
 	bookedSpecs []string,
 	overlapSpec string,
-) (overlaps []*pb.CalendarSlot, err error) {
+) (overlaps []*timesensev1.CalendarSlot, err error) {
 	occurrences, _, err := GetOccurrences(spec, liveAt, expireAt, startTime, stopTime, slotDuration, bookedSpecs)
 	if err != nil {
 		return

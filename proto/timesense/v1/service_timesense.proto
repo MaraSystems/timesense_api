@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "google/api/annotations.proto";
+import "timesense/v1/rpc_appointment_create.proto";
+import "timesense/v1/rpc_appointment_delete.proto";
+import "timesense/v1/rpc_appointment_get.proto";
+import "timesense/v1/rpc_appointment_list.proto";
+import "timesense/v1/rpc_appointment_update.proto";
+import "timesense/v1/rpc_calendar_create.proto";
+import "timesense/v1/rpc_calendar_delete.proto";
+import "timesense/v1/rpc_calendar_get.proto";
+import "timesense/v1/rpc_calendar_list.proto";
+import "timesense/v1/rpc_calendar_update.proto";
+import "timesense/v1/rpc_ping.proto";
+import "timesense/v1/rpc_user_create.proto";
+import "timesense/v1/rpc_user_get.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+// TimeSense is a gRPC service that provides methods for managing users and appointments.
+service TimeSenseService {
+  // Ping is a simple method that can be used to check if the service is alive.
+  rpc Ping(PingRequest) returns (PingResponse) {
+    option (google.api.http) = {get: "/v1/ping"};
+  }
+
+  //< Create a new user
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/users"
+      body: "*"
+    };
+  }
+
+  // Get a user by email
+  rpc GetUser(GetUserRequest) returns (GetUserResponse) {
+    option (google.api.http) = {get: "/v1/users/{email}"};
+  }
+
+  // Create a new calendar
+  rpc CreateCalendar(CreateCalendarRequest) returns (CreateCalendarResponse) {
+    option (google.api.http) = {
+      post: "/v1/calendars"
+      body: "*"
+    };
+  }
+
+  // Update an existing calendar
+  rpc UpdateCalendar(UpdateCalendarRequest) returns (UpdateCalendarResponse) {
+    option (google.api.http) = {
+      put: "/v1/calendars/{id}"
+      body: "*"
+    };
+  }
+
+  // Get an calendar by ID
+  rpc GetCalendar(GetCalendarRequest) returns (GetCalendarResponse) {
+    option (google.api.http) = {get: "/v1/calendars/{id}"};
+  }
+
+  // Get calendar slots
+  rpc GetCalendarSlots(GetCalendarSlotsRequest) returns (GetCalendarSlotsResponse) {
+    option (google.api.http) = {get: "/v1/calendars/{id}/slots"};
+  }
+
+  // List calendars for a user
+  rpc ListCalendars(ListCalendarsRequest) returns (ListCalendarsResponse) {
+    option (google.api.http) = {get: "/v1/calendars"};
+  }
+
+  // List all calendars for a user within the timeframe
+  rpc ListCalendarsInRange(ListCalendarsInRangeRequest) returns (ListCalendarsInRangeResponse) {
+    option (google.api.http) = {get: "/v1/calendars/range"};
+  }
+
+  // Delete an calendar by ID
+  rpc DeleteCalendar(DeleteCalendarRequest) returns (DeleteCalendarResponse) {
+    option (google.api.http) = {delete: "/v1/calendars/{id}"};
+  }
+
+  // Create a new appointment
+  rpc CreateAppointment(CreateAppointmentRequest) returns (CreateAppointmentResponse) {
+    option (google.api.http) = {
+      post: "/v1/appointments"
+      body: "*"
+    };
+  }
+
+  // Update an existing appointment
+  rpc UpdateAppointment(UpdateAppointmentRequest) returns (UpdateAppointmentResponse) {
+    option (google.api.http) = {
+      put: "/v1/appointments/{id}"
+      body: "*"
+    };
+  }
+
+  // Get an appointment by ID
+  rpc GetAppointment(GetAppointmentRequest) returns (GetAppointmentResponse) {
+    option (google.api.http) = {get: "/v1/appointments/{id}"};
+  }
+
+  // List all appointments for a user
+  rpc ListAppointments(ListAppointmentsRequest) returns (ListAppointmentsResponse) {
+    option (google.api.http) = {get: "/v1/appointments"};
+  }
+
+  // Delete an appointment by ID
+  rpc DeleteAppointment(DeleteAppointmentRequest) returns (DeleteAppointmentResponse) {
+    option (google.api.http) = {delete: "/v1/appointments/{id}"};
+  }
+}

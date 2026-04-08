@@ -8,7 +8,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -19,12 +19,12 @@ import (
 func TestListCalendarsInRange(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest
-		checker func(res *pb.ListCalendarsInRangeResponse, err error)
+		builder func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest
+		checker func(res *timesensev1.ListCalendarsInRangeResponse, err error)
 	}{
 		{
 			name: "success_with_calendars",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest {
 				calendars := randomCalendarList(3)
 				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
@@ -36,7 +36,7 @@ func TestListCalendarsInRange(t *testing.T) {
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return(calendars, nil)
 
-				return &pb.ListCalendarsInRangeRequest{
+				return &timesensev1.ListCalendarsInRangeRequest{
 					OwnerId:   ownerID,
 					LiveAt:    timestamppb.New(liveAt),
 					ExpireAt:  timestamppb.New(expireAt),
@@ -46,7 +46,7 @@ func TestListCalendarsInRange(t *testing.T) {
 					Offset:    offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsInRangeResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsInRangeResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -56,7 +56,7 @@ func TestListCalendarsInRange(t *testing.T) {
 		},
 		{
 			name: "success_with_pagination",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest {
 				// Need 12 items: 11 get returned (indices 0-10), 12th triggers next=true
 				calendars := randomCalendarList(12)
 				ownerID := utils.RandomInt(1, 100)
@@ -69,7 +69,7 @@ func TestListCalendarsInRange(t *testing.T) {
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return(calendars, nil)
 
-				return &pb.ListCalendarsInRangeRequest{
+				return &timesensev1.ListCalendarsInRangeRequest{
 					OwnerId:   ownerID,
 					LiveAt:    timestamppb.New(liveAt),
 					ExpireAt:  timestamppb.New(expireAt),
@@ -79,7 +79,7 @@ func TestListCalendarsInRange(t *testing.T) {
 					Offset:    offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsInRangeResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsInRangeResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -89,7 +89,7 @@ func TestListCalendarsInRange(t *testing.T) {
 		},
 		{
 			name: "success_empty_list",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest {
 				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
@@ -100,7 +100,7 @@ func TestListCalendarsInRange(t *testing.T) {
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 
-				return &pb.ListCalendarsInRangeRequest{
+				return &timesensev1.ListCalendarsInRangeRequest{
 					OwnerId:   ownerID,
 					LiveAt:    timestamppb.New(liveAt),
 					ExpireAt:  timestamppb.New(expireAt),
@@ -110,7 +110,7 @@ func TestListCalendarsInRange(t *testing.T) {
 					Offset:    offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsInRangeResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsInRangeResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -120,7 +120,7 @@ func TestListCalendarsInRange(t *testing.T) {
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *pb.ListCalendarsInRangeRequest {
+			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsInRangeRequest {
 				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
@@ -131,7 +131,7 @@ func TestListCalendarsInRange(t *testing.T) {
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
-				return &pb.ListCalendarsInRangeRequest{
+				return &timesensev1.ListCalendarsInRangeRequest{
 					OwnerId:   ownerID,
 					LiveAt:    timestamppb.New(liveAt),
 					ExpireAt:  timestamppb.New(expireAt),
@@ -141,7 +141,7 @@ func TestListCalendarsInRange(t *testing.T) {
 					Offset:    offset,
 				}
 			},
-			checker: func(res *pb.ListCalendarsInRangeResponse, err error) {
+			checker: func(res *timesensev1.ListCalendarsInRangeResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},

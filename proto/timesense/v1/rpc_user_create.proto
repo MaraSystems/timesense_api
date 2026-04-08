@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "timesense/v1/user.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message CreateUserRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+}
+
+message CreateUserResponse {
+  bool success = 1;
+  string message = 2;
+  User data = 3;
+}

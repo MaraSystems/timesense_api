@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "timesense/v1/appointment.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message UpdateAppointmentRequest {
+  int64 id = 1 [(buf.validate.field).int64.gt = 0];
+  int64 booker_id = 2 [(buf.validate.field).int64.gt = 0];
+  optional string title = 3 [(buf.validate.field).string.min_len = 3];
+  optional int32 start_time = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1440
+  }];
+  optional int32 stop_time = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1440
+  }];
+  optional Days days = 6;
+  optional Recurrence recurrence = 7;
+  optional Months months = 8;
+  optional google.protobuf.Timestamp live_at = 9 [(buf.validate.field).timestamp.gt_now = true];
+  optional google.protobuf.Timestamp expire_at = 10 [(buf.validate.field).timestamp.gt_now = true];
+}
+
+message UpdateAppointmentResponse {
+  bool success = 1;
+  string message = 2;
+  Appointment data = 3;
+}

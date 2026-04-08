@@ -7,7 +7,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -18,7 +18,7 @@ func TestCreateUser(t *testing.T) {
 	testCases := []struct {
 		name    string
 		builder func(store *mockdb.MockStore) string
-		checker func(res *pb.CreateUserResponse, err error)
+		checker func(res *timesensev1.CreateUserResponse, err error)
 	}{
 		{
 			name: "success",
@@ -32,7 +32,7 @@ func TestCreateUser(t *testing.T) {
 
 				return email
 			},
-			checker: func(res *pb.CreateUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.NoError(t, err)
 			},
 		},
@@ -46,7 +46,7 @@ func TestCreateUser(t *testing.T) {
 
 				return email
 			},
-			checker: func(res *pb.CreateUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrUserAlreadyExists, err)
 			},
@@ -63,7 +63,7 @@ func TestCreateUser(t *testing.T) {
 
 				return email
 			},
-			checker: func(res *pb.CreateUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "sql: connection is already closed"))
 			},
@@ -88,7 +88,7 @@ func TestCreateUser(t *testing.T) {
 			})
 
 			handler := NewHandler(config, store, cache)
-			req := &pb.CreateUserRequest{
+			req := &timesensev1.CreateUserRequest{
 				Email: email,
 			}
 

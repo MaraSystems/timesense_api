@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message WeekDays {
+  repeated int32 values = 1 [(buf.validate.field).repeated = {
+    max_items: 7
+    items: {
+      int32: {
+        gte: 0
+        lte: 6
+      }
+    }
+  } /* 0=Sunday, 6=Saturday */];
+}
+
+message Calendar {
+  int64 id = 1;
+  int64 owner_id = 2;
+  string title = 3;
+  int32 slot_duration = 4;
+  google.protobuf.Timestamp live_at = 5;
+  google.protobuf.Timestamp expire_at = 6;
+  int32 start_time = 7;
+  int32 stop_time = 8;
+  WeekDays week_days = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message CalendarSlot {
+  int32 start_time = 1;
+  int32 stop_time = 2;
+  google.protobuf.Timestamp date = 3;
+  bool booked = 4;
+}

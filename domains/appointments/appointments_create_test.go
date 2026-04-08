@@ -10,7 +10,7 @@ import (
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/domains/calendars"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -41,12 +41,12 @@ func newTestCalendar(id int64) db.Calendar {
 func TestCreateAppointment(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest
-		checker func(res *pb.CreateAppointmentResponse, err error)
+		builder func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest
+		checker func(res *timesensev1.CreateAppointmentResponse, err error)
 	}{
 		{
 			name: "success",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(1)
 				cache.FlushAll(context.Background())
 
@@ -74,20 +74,20 @@ func TestCreateAppointment(t *testing.T) {
 						UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 					}, nil)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{6}}, // Saturday (day 6) - different from calendar weekdays (1-5)
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{6}}, // Saturday (day 6) - different from calendar weekdays (1-5)
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Appointment created successfully", res.Message)
@@ -96,7 +96,7 @@ func TestCreateAppointment(t *testing.T) {
 		},
 		{
 			name: "calendar_not_found",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				calendarId := int64(2)
 				cache.FlushAll(context.Background())
 
@@ -107,27 +107,27 @@ func TestCreateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), calendarId).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: calendarId,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{1, 2, 3, 4, 5}},
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{1, 2, 3, 4, 5}},
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, calendars.ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error_get_calendar",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				calendarId := int64(3)
 				cache.FlushAll(context.Background())
 
@@ -138,27 +138,27 @@ func TestCreateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), calendarId).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: calendarId,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{1, 2, 3, 4, 5}},
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{1, 2, 3, 4, 5}},
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "internal_error_list_appointments",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(4)
 				cache.FlushAll(context.Background())
 
@@ -171,27 +171,27 @@ func TestCreateAppointment(t *testing.T) {
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, sql.ErrConnDone)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{1, 2, 3, 4, 5}},
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{1, 2, 3, 4, 5}},
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "failed to fetch calendar appointments"))
 			},
 		},
 		{
 			name: "internal_error_create_appointment",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(5)
 				cache.FlushAll(context.Background())
 
@@ -206,27 +206,27 @@ func TestCreateAppointment(t *testing.T) {
 				store.EXPECT().CreateAppointment(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{6}}, // Saturday - different from calendar weekdays (1-5)
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{6}}, // Saturday - different from calendar weekdays (1-5)
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "appointment_date_before_calendar_live_at",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(6)
 				cache.FlushAll(context.Background())
 
@@ -238,27 +238,27 @@ func TestCreateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{6}}, // Saturday
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{6}}, // Saturday
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(appointmentLiveAt),
 					ExpireAt:   timestamppb.New(appointmentExpireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "appointment is not within calendar date range"))
 			},
 		},
 		{
 			name: "appointment_date_after_calendar_expire_at",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(7)
 				cache.FlushAll(context.Background())
 
@@ -270,27 +270,27 @@ func TestCreateAppointment(t *testing.T) {
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{6}}, // Saturday
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{6}}, // Saturday
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(appointmentLiveAt),
 					ExpireAt:   timestamppb.New(appointmentExpireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "appointment is not within calendar date range"))
 			},
 		},
 		{
 			name: "appointment_time_before_calendar_start_time",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(8)
 				cache.FlushAll(context.Background())
 
@@ -302,27 +302,27 @@ func TestCreateAppointment(t *testing.T) {
 					Return(cal, nil)
 
 				// Appointment time starts before calendar's start time
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  480, // 8:00 AM - before calendar's 9:00 AM start
 					StopTime:   540,
-					Days:       &pb.Days{Values: []int32{6}}, // Saturday
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{6}}, // Saturday
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(appointmentLiveAt),
 					ExpireAt:   timestamppb.New(appointmentExpireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "appointment is not within calendar time range"))
 			},
 		},
 		{
 			name: "appointment_time_after_calendar_stop_time",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cal := newTestCalendar(9)
 				cache.FlushAll(context.Background())
 
@@ -334,27 +334,27 @@ func TestCreateAppointment(t *testing.T) {
 					Return(cal, nil)
 
 				// Appointment time ends after calendar's stop time
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: cal.ID,
 					BookerId:   1,
 					Title:      "Test Appointment",
-					StartTime:  1020, // 5:00 PM - calendar's stop time
-					StopTime:   1080, // 6:00 PM - after calendar's 5:00 PM stop
-					Days:       &pb.Days{Values: []int32{6}}, // Saturday
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					StartTime:  1020,                                  // 5:00 PM - calendar's stop time
+					StopTime:   1080,                                  // 6:00 PM - after calendar's 5:00 PM stop
+					Days:       &timesensev1.Days{Values: []int32{6}}, // Saturday
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(appointmentLiveAt),
 					ExpireAt:   timestamppb.New(appointmentExpireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "appointment is not within calendar time range"))
 			},
 		},
 		{
 			name: "invalid_weekly_days_more_than_7",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -363,20 +363,20 @@ func TestCreateAppointment(t *testing.T) {
 
 				// No mocks needed - validation fails before database calls
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: 1,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{0, 1, 2, 3, 4, 5, 6, 0}}, // 8 days - more than 7
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{0, 1, 2, 3, 4, 5, 6, 0}}, // 8 days - more than 7
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "invalid weekly appointment days"))
 				require.True(t, strings.Contains(err.Error(), "expects at most 7days"))
@@ -384,7 +384,7 @@ func TestCreateAppointment(t *testing.T) {
 		},
 		{
 			name: "invalid_weekly_days_value_greater_than_6",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *pb.CreateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.CreateAppointmentRequest {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -393,20 +393,20 @@ func TestCreateAppointment(t *testing.T) {
 
 				// No mocks needed - validation fails before database calls
 
-				return &pb.CreateAppointmentRequest{
+				return &timesensev1.CreateAppointmentRequest{
 					CalendarId: 1,
 					BookerId:   1,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
-					Days:       &pb.Days{Values: []int32{7}}, // Day 7 is invalid (should be 0-6)
-					Months:     &pb.Months{Values: []int32{}},
-					Recurrence: pb.Recurrence_WEEKLY,
+					Days:       &timesensev1.Days{Values: []int32{7}}, // Day 7 is invalid (should be 0-6)
+					Months:     &timesensev1.Months{Values: []int32{}},
+					Recurrence: timesensev1.Recurrence_RECURRENCE_WEEKLY,
 					LiveAt:     timestamppb.New(liveAt),
 					ExpireAt:   timestamppb.New(expireAt),
 				}
 			},
-			checker: func(res *pb.CreateAppointmentResponse, err error) {
+			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "invalid weekly appointment days"))
 				require.True(t, strings.Contains(err.Error(), "must range from 0 to 6"))

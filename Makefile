@@ -29,7 +29,7 @@ sqlc:
 	sqlc generate
 
 dev:
-	CompileDaemon -polling -build="go build -o exe ." -command="./main"
+	CompileDaemon -polling -build="go build -o main ." -command="./main"
 
 mock:
 	mockgen -destination db/mock/store.go -package mockdb github.com/MaraSystems/timesense/db/sqlc Store
@@ -41,15 +41,24 @@ test_wait:
 	CompileDaemon -polling -build="go build -o exe ." -command="make test"
 
 proto:
+	@echo "Removing old files"
 	rm -f pb/*.go
 	rm -f docs/*.json
+	
+	@echo "🔄 Updating dependencies..."
+	buf dep update
 
-	protoc --proto_path=proto --go_out=pb --go_opt=paths=source_relative \
-    --go-grpc_out=pb --go-grpc_opt=paths=source_relative \
-	--grpc-gateway_out=pb --grpc-gateway_opt=paths=source_relative \
-	--openapiv2_out=docs \
-	--openapiv2_opt logtostderr=true \
-    proto/*.proto
+	@echo "🧹 Formatting..."
+	buf format -w
+
+	@echo "🔍 Linting..."
+	buf lint
+
+	@echo "⚙️ Generating code..."
+	rm -rf gen
+	buf generate
+
+	@echo "✅ Done."
 
 evans:
 	evans --port 8080 -r repl --host localhost --package pb

@@ -4,24 +4,25 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"net"
+	"net/http"
+	"time"
 
 	"buf.build/go/protovalidate"
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/domains/appointments"
 	"github.com/MaraSystems/timesense/domains/calendars"
 	"github.com/MaraSystems/timesense/domains/users"
 	"github.com/MaraSystems/timesense/interceptors"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
+	"github.com/MaraSystems/timesense/pb/timesense/v1/timesensev1connect"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/reflection"
-	"google.golang.org/protobuf/types/known/emptypb"
+	"github.com/rs/cors"
 )
 
 type Server struct {
-	pb.UnimplementedTimeSenseServer
+	timesensev1connect.UnimplementedTimeSenseServiceHandler
 	config             *utils.Config
 	store              db.Store
 	cache              *redis.Client
@@ -61,34 +62,44 @@ func TestServer(store db.Store, cache *redis.Client) (*Server, error) {
 }
 
 func (s *Server) Start() error {
-	// The implementation of the Start method will be added in the next steps.
-	server := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(
-			interceptors.LoggerInterceptor,
-			interceptors.ValidationInterceptor(s.validator),
+	mux := http.NewServeMux()
+	path, handler := timesensev1connect.NewTimeSenseServiceHandler(
+		s,
+		connect.WithInterceptors(
+			interceptors.NewLoggerInterceptor(),
+			interceptors.NewValidationInterceptor(s.validator),
 		),
 	)
-	pb.RegisterTimeSenseServer(server, s)
-	reflection.Register(server)
+	mux.Handle(path, handler)
 
-	listener, err := net.Listen("tcp", s.config.ServerAddress)
-	if err != nil {
-		log.Fatal("unable to create listener: " + err.Error())
-		return err
+	corsHandler := cors.New(cors.Options{
+		AllowedOrigins:   []string{s.config.ClientOrigin}, // simpler than func
+		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Origin", "Content-Type", "Authorization"},
+		ExposedHeaders:   []string{"Content-Length"},
+		AllowCredentials: true,
+		MaxAge:           12 * int(time.Hour),
+	}).Handler(mux)
+
+	p := new(http.Protocols)
+	p.SetHTTP1(true)
+
+	p.SetUnencryptedHTTP2(true)
+	svr := http.Server{
+		Addr:      s.config.ServerAddress,
+		Handler:   corsHandler,
+		Protocols: p,
 	}
 
-	log.Printf("starting gRPC server on port %s...", listener.Addr().String())
-	if err := server.Serve(listener); err != nil {
-		log.Fatal("unable to start gRPC server: " + err.Error())
-		return err
-	}
-
+	log.Printf("starting gRPC server on port %s...", s.config.ServerAddress)
+	svr.ListenAndServe()
 	return nil
 }
 
-func (s *Server) Ping(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+func (s *Server) Ping(ctx context.Context, _ *timesensev1.PingRequest) (*timesensev1.PingResponse, error) {
 	// The implementation of the Ping method will be added in the next steps.
-	log.Println("Ping Received")
-
-	return &emptypb.Empty{}, nil
+	return &timesensev1.PingResponse{
+		Success: true,
+		Message: "Hello!",
+	}, nil
 }

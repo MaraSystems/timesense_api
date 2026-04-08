@@ -7,7 +7,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -19,13 +19,13 @@ import (
 func TestCreateUserAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		req     *pb.CreateUserRequest
+		req     *timesensev1.CreateUserRequest
 		builder func(store *mockdb.MockStore)
-		checker func(res *pb.CreateUserResponse, err error)
+		checker func(res *timesensev1.CreateUserResponse, err error)
 	}{
 		{
 			name: "success",
-			req: &pb.CreateUserRequest{
+			req: &timesensev1.CreateUserRequest{
 				Email: utils.RandomEmail(),
 			},
 			builder: func(store *mockdb.MockStore) {
@@ -34,7 +34,7 @@ func TestCreateUserAPI(t *testing.T) {
 				store.EXPECT().CreateUser(gomock.Any(), gomock.Any()).
 					Return(db.User{ID: 1, Email: "test@example.com"}, nil)
 			},
-			checker: func(res *pb.CreateUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "User created successfully", res.Message)
@@ -43,14 +43,14 @@ func TestCreateUserAPI(t *testing.T) {
 		},
 		{
 			name: "email already exists",
-			req: &pb.CreateUserRequest{
+			req: &timesensev1.CreateUserRequest{
 				Email: utils.RandomEmail(),
 			},
 			builder: func(store *mockdb.MockStore) {
 				store.EXPECT().GetUserByEmail(gomock.Any(), gomock.Any()).
 					Return(db.User{ID: 1, Email: "existing@example.com"}, nil)
 			},
-			checker: func(res *pb.CreateUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -59,7 +59,7 @@ func TestCreateUserAPI(t *testing.T) {
 		},
 		{
 			name: "internal error",
-			req: &pb.CreateUserRequest{
+			req: &timesensev1.CreateUserRequest{
 				Email: utils.RandomEmail(),
 			},
 			builder: func(store *mockdb.MockStore) {
@@ -68,7 +68,7 @@ func TestCreateUserAPI(t *testing.T) {
 				store.EXPECT().CreateUser(gomock.Any(), gomock.Any()).
 					Return(db.User{}, sql.ErrConnDone)
 			},
-			checker: func(res *pb.CreateUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -106,20 +106,20 @@ func TestCreateUserAPI(t *testing.T) {
 func TestGetUserAPI(t *testing.T) {
 	testCases := []struct {
 		name    string
-		req     *pb.GetUserRequest
+		req     *timesensev1.GetUserRequest
 		builder func(store *mockdb.MockStore)
-		checker func(res *pb.GetUserResponse, err error)
+		checker func(res *timesensev1.GetUserResponse, err error)
 	}{
 		{
 			name: "success",
-			req: &pb.GetUserRequest{
-				Id: utils.RandomInt(1, 100),
+			req: &timesensev1.GetUserRequest{
+				Email: "test-success@example.com",
 			},
 			builder: func(store *mockdb.MockStore) {
-				store.EXPECT().GetUserById(gomock.Any(), gomock.Any()).
-					Return(db.User{ID: 1, Email: "test@example.com"}, nil)
+				store.EXPECT().GetUserByEmail(gomock.Any(), "test-success@example.com").
+					Return(db.User{ID: 1, Email: "test-success@example.com"}, nil)
 			},
-			checker: func(res *pb.GetUserResponse, err error) {
+			checker: func(res *timesensev1.GetUserResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "User retrieved successfully", res.Message)
@@ -127,15 +127,15 @@ func TestGetUserAPI(t *testing.T) {
 			},
 		},
 		{
-			name: "user not found",
-			req: &pb.GetUserRequest{
-				Id: utils.RandomInt(1, 100),
+			name: "user_not_found",
+			req: &timesensev1.GetUserRequest{
+				Email: "test-notfound@example.com",
 			},
 			builder: func(store *mockdb.MockStore) {
-				store.EXPECT().GetUserById(gomock.Any(), gomock.Any()).
+				store.EXPECT().GetUserByEmail(gomock.Any(), "test-notfound@example.com").
 					Return(db.User{}, sql.ErrNoRows)
 			},
-			checker: func(res *pb.GetUserResponse, err error) {
+			checker: func(res *timesensev1.GetUserResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -143,15 +143,15 @@ func TestGetUserAPI(t *testing.T) {
 			},
 		},
 		{
-			name: "internal error",
-			req: &pb.GetUserRequest{
-				Id: utils.RandomInt(1, 100),
+			name: "internal_error",
+			req: &timesensev1.GetUserRequest{
+				Email: "test-error@example.com",
 			},
 			builder: func(store *mockdb.MockStore) {
-				store.EXPECT().GetUserById(gomock.Any(), gomock.Any()).
+				store.EXPECT().GetUserByEmail(gomock.Any(), "test-error@example.com").
 					Return(db.User{}, sql.ErrConnDone)
 			},
-			checker: func(res *pb.GetUserResponse, err error) {
+			checker: func(res *timesensev1.GetUserResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -176,6 +176,9 @@ func TestGetUserAPI(t *testing.T) {
 				Password: "",
 				DB:       0,
 			})
+
+			// Clear cache for this user before test
+			cache.Del(context.Background(), "users:"+tc.req.Email)
 
 			server, err := TestServer(store, cache)
 			require.NoError(t, err)

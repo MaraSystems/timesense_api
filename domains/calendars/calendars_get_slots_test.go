@@ -9,7 +9,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -20,12 +20,12 @@ import (
 func TestGetCalendarSlots(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest
-		checker func(res *pb.GetCalendarSlotsResponse, err error)
+		builder func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest
+		checker func(res *timesensev1.GetCalendarSlotsResponse, err error)
 	}{
 		{
 			name: "success_with_multiple_slots_per_day",
-			builder: func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest {
 				now := time.Now()
 				cal := db.Calendar{
 					ID:           id,
@@ -44,13 +44,13 @@ func TestGetCalendarSlots(t *testing.T) {
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       cal.ID,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(72 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -60,7 +60,7 @@ func TestGetCalendarSlots(t *testing.T) {
 		},
 		{
 			name: "success_with_multiple_days",
-			builder: func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest {
 				now := time.Now()
 				cal := db.Calendar{
 					ID:           id,
@@ -79,13 +79,13 @@ func TestGetCalendarSlots(t *testing.T) {
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       cal.ID,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(7 * 24 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -95,7 +95,7 @@ func TestGetCalendarSlots(t *testing.T) {
 		},
 		{
 			name: "success_with_request_range_smaller_than_calendar",
-			builder: func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest {
 				now := time.Now()
 				cal := db.Calendar{
 					ID:           id,
@@ -115,13 +115,13 @@ func TestGetCalendarSlots(t *testing.T) {
 					Return([]db.Appointment{}, nil)
 
 				// Request only 2 days
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       cal.ID,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(72 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -129,45 +129,45 @@ func TestGetCalendarSlots(t *testing.T) {
 		},
 		{
 			name: "calendar_not_found",
-			builder: func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest {
 				now := time.Now()
 
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       id,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(48 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest {
 				now := time.Now()
 
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       id,
 					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(48 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "empty_slots_when_range_invalid",
-			builder: func(store *mockdb.MockStore, id int64) *pb.GetCalendarSlotsRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.GetCalendarSlotsRequest {
 				now := time.Now()
 				cal := db.Calendar{
 					ID:           id,
@@ -187,13 +187,13 @@ func TestGetCalendarSlots(t *testing.T) {
 					Return([]db.Appointment{}, nil)
 
 				// Request with expireAt before liveAt (invalid range)
-				return &pb.GetCalendarSlotsRequest{
+				return &timesensev1.GetCalendarSlotsRequest{
 					Id:       cal.ID,
 					LiveAt:   timestamppb.New(now.Add(48 * time.Hour)),
 					ExpireAt: timestamppb.New(now.Add(24 * time.Hour)),
 				}
 			},
-			checker: func(res *pb.GetCalendarSlotsResponse, err error) {
+			checker: func(res *timesensev1.GetCalendarSlotsResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)

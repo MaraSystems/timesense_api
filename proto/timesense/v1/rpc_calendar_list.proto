@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "timesense/v1/calendar.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message CalendarPage {
+  int32 limit = 1;
+  int32 offset = 2;
+  repeated Calendar data = 3;
+  bool next = 4;
+}
+
+message ListCalendarsRequest {
+  int64 owner_id = 1 [(buf.validate.field).int64.gt = 0];
+  int32 limit = 2 [(buf.validate.field).int32.gt = 0];
+  int32 offset = 3 [(buf.validate.field).int32.gte = 0];
+}
+
+message ListCalendarsResponse {
+  bool success = 1;
+  string message = 2;
+  CalendarPage data = 3;
+}
+
+message ListCalendarsInRangeRequest {
+  int64 owner_id = 1 [(buf.validate.field).int64.gt = 0];
+  google.protobuf.Timestamp live_at = 2 [(buf.validate.field).required = true];
+  google.protobuf.Timestamp expire_at = 3 [(buf.validate.field).required = true];
+  int32 start_time = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1440
+  }];
+  int32 stop_time = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1440
+  }];
+  int32 limit = 6 [(buf.validate.field).int32.gt = 0];
+  int32 offset = 7 [(buf.validate.field).int32.gte = 0];
+
+  option (buf.validate.message).cel = {
+    id: "stop_time_after_start_time"
+    message: "stop_time must be after start_time"
+    expression: "this.stop_time > this.start_time"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "expire_at_after_live_at"
+    message: "expire_at must be after live_at"
+    expression: "this.expire_at > this.live_at"
+  };
+}
+
+message ListCalendarsInRangeResponse {
+  bool success = 1;
+  string message = 2;
+  CalendarPage data = 3;
+}

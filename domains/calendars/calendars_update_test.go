@@ -9,7 +9,7 @@ import (
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
@@ -22,12 +22,12 @@ import (
 func TestUpdateCalendar(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest
-		checker func(res *pb.UpdateCalendarResponse, err error)
+		builder func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest
+		checker func(res *timesensev1.UpdateCalendarResponse, err error)
 	}{
 		{
 			name: "success_update_title",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -42,14 +42,14 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(updatedCal, nil)
 
 				title := updatedTitle
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.Equal(t, "Calendar updated successfully", res.Message)
@@ -58,7 +58,7 @@ func TestUpdateCalendar(t *testing.T) {
 		},
 		{
 			name: "success_update_multiple_fields",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -74,7 +74,7 @@ func TestUpdateCalendar(t *testing.T) {
 
 				title := "Updated"
 				slotDuration := int32(45)
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					Title:        &title,
@@ -82,7 +82,7 @@ func TestUpdateCalendar(t *testing.T) {
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -90,7 +90,7 @@ func TestUpdateCalendar(t *testing.T) {
 		},
 		{
 			name: "success_with_overlap_check",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -107,14 +107,14 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(updatedCal, nil)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					Title:        &title,
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -122,7 +122,7 @@ func TestUpdateCalendar(t *testing.T) {
 		},
 		{
 			name: "overlap_error",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -136,14 +136,14 @@ func TestUpdateCalendar(t *testing.T) {
 					Return([]db.Calendar{conflictingCal}, nil)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					Title:        &title,
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
 				st, ok := status.FromError(err)
 				require.True(t, ok)
@@ -153,45 +153,45 @@ func TestUpdateCalendar(t *testing.T) {
 		},
 		{
 			name: "calendar_not_found",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      utils.RandomInt(1, 100),
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
 				require.Equal(t, ErrCalendarDoesNotExist, err)
 			},
 		},
 		{
 			name: "internal_error_on_get",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      utils.RandomInt(1, 100),
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "internal_error_on_update",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -202,21 +202,21 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(db.Calendar{}, sql.ErrConnDone)
 
 				title := "Updated"
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					Title:        &title,
 					AllowOverlap: true,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
 			},
 		},
 		{
 			name: "success_update_times",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -235,7 +235,7 @@ func TestUpdateCalendar(t *testing.T) {
 
 				startTime := int32(600)
 				stopTime := int32(900)
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					StartTime:    &startTime,
@@ -243,7 +243,7 @@ func TestUpdateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -251,7 +251,7 @@ func TestUpdateCalendar(t *testing.T) {
 		},
 		{
 			name: "success_update_dates",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -271,7 +271,7 @@ func TestUpdateCalendar(t *testing.T) {
 				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
 					LiveAt:       timestamppb.New(newLiveAt),
@@ -279,7 +279,7 @@ func TestUpdateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
@@ -287,7 +287,7 @@ func TestUpdateCalendar(t *testing.T) {
 		},
 		{
 			name: "success_update_weekdays",
-			builder: func(store *mockdb.MockStore, id int64) *pb.UpdateCalendarRequest {
+			builder: func(store *mockdb.MockStore, id int64) *timesensev1.UpdateCalendarRequest {
 				existingCal := randomCalendar()
 				existingCal.ID = id
 
@@ -303,14 +303,14 @@ func TestUpdateCalendar(t *testing.T) {
 				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
-				return &pb.UpdateCalendarRequest{
+				return &timesensev1.UpdateCalendarRequest{
 					Id:           id,
 					OwnerId:      existingCal.OwnerID,
-					WeekDays:     &pb.WeekDays{Values: []int32{1, 3, 5}},
+					WeekDays:     &timesensev1.WeekDays{Values: []int32{1, 3, 5}},
 					AllowOverlap: false,
 				}
 			},
-			checker: func(res *pb.UpdateCalendarResponse, err error) {
+			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)

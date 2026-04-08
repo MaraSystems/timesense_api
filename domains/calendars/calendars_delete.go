@@ -4,12 +4,12 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/MaraSystems/timesense/pb"
+	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func (h *Handler) DeleteCalendarService(ctx context.Context, req *pb.DeleteCalendarRequest) (*pb.DeleteCalendarResponse, error) {
+func (h *Handler) DeleteCalendarService(ctx context.Context, req *timesensev1.DeleteCalendarRequest) (*timesensev1.DeleteCalendarResponse, error) {
 	err := h.store.DeleteCalendar(ctx, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -18,7 +18,7 @@ func (h *Handler) DeleteCalendarService(ctx context.Context, req *pb.DeleteCalen
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
-	return &pb.DeleteCalendarResponse{
+	return &timesensev1.DeleteCalendarResponse{
 		Success: true,
 		Message: "Calendar deleted successfully",
 	}, nil
