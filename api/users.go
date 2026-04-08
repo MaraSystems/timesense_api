@@ -13,3 +13,7 @@ func (s *Server) CreateUser(ctx context.Context, req *timesensev1.CreateUserRequ
 func (s *Server) GetUser(ctx context.Context, req *timesensev1.GetUserRequest) (*timesensev1.GetUserResponse, error) {
 	return s.userHandler.GetUserService(ctx, req)
 }
+
+func (s *Server) Login(ctx context.Context, req *timesensev1.LoginRequest) (*timesensev1.LoginResponse, error) {
+	return s.userHandler.LoginService(ctx, req)
+}

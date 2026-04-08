@@ -1,8 +1,8 @@
 -- name: CreateUser :one
 INSERT INTO users (
-  email
+  email, hashed_password
 ) VALUES (
-  $1
+  $1, $2
 )
 RETURNING *;
 

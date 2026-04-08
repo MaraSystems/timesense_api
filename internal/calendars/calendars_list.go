@@ -4,14 +4,23 @@ import (
 	"context"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/interceptors"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.ListCalendarsRequest) (*timesensev1.ListCalendarsResponse, error) {
+	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	if err != nil {
+		return nil, status.Error(
+			codes.Unauthenticated,
+			err.Error(),
+		)
+	}
+
 	arg := db.ListCalendarsParams{
-		OwnerID: req.OwnerId,
+		OwnerID: user.ID,
 		Limit:   req.Limit + 1,
 		Offset:  req.Offset * req.Limit,
 	}

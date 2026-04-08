@@ -5,7 +5,7 @@ import (
 	"database/sql"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/domains/calendars"
+	"github.com/MaraSystems/timesense/internal/calendars"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

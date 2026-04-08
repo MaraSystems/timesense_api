@@ -3,7 +3,9 @@ package users
 import (
 	"context"
 
+	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
+	"github.com/MaraSystems/timesense/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -16,7 +18,17 @@ func (h *Handler) CreateUserService(ctx context.Context, req *timesensev1.Create
 		return nil, ErrUserAlreadyExists
 	}
 
-	user, err := h.store.CreateUser(ctx, req.Email)
+	hashedPassword, err := utils.HashPassword(req.Password)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+	}
+
+	arg := db.CreateUserParams{
+		Email:          req.Email,
+		HashedPassword: hashedPassword,
+	}
+
+	user, err := h.store.CreateUser(ctx, arg)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}

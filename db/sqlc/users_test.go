@@ -9,12 +9,15 @@ import (
 )
 
 func createRandomUser(t *testing.T) User {
-	email := utils.RandomEmail()
-	user, err := testQueries.CreateUser(t.Context(), email)
+	arg := CreateUserParams{
+		Email:          utils.RandomEmail(),
+		HashedPassword: "secret",
+	}
+	user, err := testQueries.CreateUser(t.Context(), arg)
 	require.NoError(t, err)
 	require.NotEmpty(t, user)
 
-	require.Equal(t, email, user.Email)
+	require.Equal(t, arg.Email, user.Email)
 	require.NotZero(t, user.ID)
 	require.NotZero(t, user.CreatedAt)
 

@@ -420,13 +420,6 @@
             "required": true,
             "type": "string",
             "format": "int64"
-          },
-          {
-            "name": "ownerId",
-            "in": "query",
-            "required": false,
-            "type": "string",
-            "format": "int64"
           }
         ],
         "tags": [
@@ -518,6 +511,39 @@
         ]
       }
     },
+    "/v1/login": {
+      "post": {
+        "summary": "Login user",
+        "operationId": "TimeSenseService_Login",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1LoginResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LoginRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TimeSenseService"
+        ]
+      }
+    },
     "/v1/ping": {
       "get": {
         "summary": "Ping is a simple method that can be used to check if the service is alive.",
@@ -574,7 +600,7 @@
         ]
       }
     },
-    "/v1/users/{email}": {
+    "/v1/users/{id}": {
       "get": {
         "summary": "Get a user by email",
         "operationId": "TimeSenseService_GetUser",
@@ -594,10 +620,11 @@
         },
         "parameters": [
           {
-            "name": "email",
+            "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "format": "int64"
           }
         ],
         "tags": [
@@ -647,10 +674,6 @@
     "TimeSenseServiceUpdateCalendarBody": {
       "type": "object",
       "properties": {
-        "ownerId": {
-          "type": "string",
-          "format": "int64"
-        },
         "title": {
           "type": "string"
         },
@@ -926,10 +949,6 @@
     "v1CreateCalendarRequest": {
       "type": "object",
       "properties": {
-        "ownerId": {
-          "type": "string",
-          "format": "int64"
-        },
         "title": {
           "type": "string"
         },
@@ -979,6 +998,9 @@
       "type": "object",
       "properties": {
         "email": {
+          "type": "string"
+        },
+        "password": {
           "type": "string"
         }
       }
@@ -1133,6 +1155,31 @@
         }
       }
     },
+    "v1LoginRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    },
+    "v1LoginResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Token"
+        }
+      }
+    },
     "v1Months": {
       "type": "object",
       "properties": {
@@ -1164,6 +1211,17 @@
         "RECURRENCE_MONTHLY"
       ],
       "default": "RECURRENCE_UNSPECIFIED"
+    },
+    "v1Token": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "user": {
+          "$ref": "#/definitions/v1User"
+        }
+      }
     },
     "v1UpdateAppointmentResponse": {
       "type": "object",

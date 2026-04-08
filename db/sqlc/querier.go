@@ -9,7 +9,7 @@ import (
 type Querier interface {
 	CreateAppointment(ctx context.Context, arg CreateAppointmentParams) (Appointment, error)
 	CreateCalendar(ctx context.Context, arg CreateCalendarParams) (Calendar, error)
-	CreateUser(ctx context.Context, email string) (User, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteAppointment(ctx context.Context, id int64) error
 	DeleteCalendar(ctx context.Context, id int64) error
 	GetAppointment(ctx context.Context, id int64) (Appointment, error)
@@ -17,9 +17,9 @@ type Querier interface {
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserById(ctx context.Context, id int64) (User, error)
 	ListAppointments(ctx context.Context, arg ListAppointmentsParams) ([]Appointment, error)
+	ListCalendarAppointments(ctx context.Context, calendarID int64) ([]Appointment, error)
 	ListCalendars(ctx context.Context, arg ListCalendarsParams) ([]Calendar, error)
 	ListCalendarsWithinRange(ctx context.Context, arg ListCalendarsWithinRangeParams) ([]Calendar, error)
-	ListCalendarAppointments(ctx context.Context, calendarID int64) ([]Appointment, error)
 	UpdateAppointment(ctx context.Context, arg UpdateAppointmentParams) (Appointment, error)
 	UpdateCalendar(ctx context.Context, arg UpdateCalendarParams) (Calendar, error)
 }

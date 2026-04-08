@@ -25,15 +25,14 @@ const (
 
 type CreateCalendarRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	SlotDuration  int32                  `protobuf:"varint,3,opt,name=slot_duration,json=slotDuration,proto3" json:"slot_duration,omitempty"`
-	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
-	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
-	StartTime     int32                  `protobuf:"varint,6,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	StopTime      int32                  `protobuf:"varint,7,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
-	WeekDays      *WeekDays              `protobuf:"bytes,8,opt,name=week_days,json=weekDays,proto3" json:"week_days,omitempty"`
-	AllowOverlap  bool                   `protobuf:"varint,9,opt,name=allow_overlap,json=allowOverlap,proto3" json:"allow_overlap,omitempty"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	SlotDuration  int32                  `protobuf:"varint,2,opt,name=slot_duration,json=slotDuration,proto3" json:"slot_duration,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	StartTime     int32                  `protobuf:"varint,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StopTime      int32                  `protobuf:"varint,6,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
+	WeekDays      *WeekDays              `protobuf:"bytes,7,opt,name=week_days,json=weekDays,proto3" json:"week_days,omitempty"`
+	AllowOverlap  bool                   `protobuf:"varint,8,opt,name=allow_overlap,json=allowOverlap,proto3" json:"allow_overlap,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -66,13 +65,6 @@ func (x *CreateCalendarRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CreateCalendarRequest.ProtoReflect.Descriptor instead.
 func (*CreateCalendarRequest) Descriptor() ([]byte, []int) {
 	return file_timesense_v1_rpc_calendar_create_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *CreateCalendarRequest) GetOwnerId() int64 {
-	if x != nil {
-		return x.OwnerId
-	}
-	return 0
 }
 
 func (x *CreateCalendarRequest) GetTitle() string {
@@ -195,20 +187,19 @@ var File_timesense_v1_rpc_calendar_create_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_calendar_create_proto_rawDesc = "" +
 	"\n" +
-	"&timesense/v1/rpc_calendar_create.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btimesense/v1/calendar.proto\"\x93\x06\n" +
-	"\x15CreateCalendarRequest\x12\"\n" +
-	"\bowner_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\x12\x1d\n" +
-	"\x05title\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12,\n" +
-	"\rslot_duration\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\fslotDuration\x12=\n" +
-	"\alive_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\x06liveAt\x12?\n" +
-	"\texpire_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\x12)\n" +
+	"&timesense/v1/rpc_calendar_create.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btimesense/v1/calendar.proto\"\xef\x05\n" +
+	"\x15CreateCalendarRequest\x12\x1d\n" +
+	"\x05title\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12,\n" +
+	"\rslot_duration\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\fslotDuration\x12=\n" +
+	"\alive_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\x12)\n" +
 	"\n" +
-	"start_time\x18\x06 \x01(\x05B\n" +
+	"start_time\x18\x05 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\tstartTime\x12'\n" +
-	"\tstop_time\x18\a \x01(\x05B\n" +
+	"\tstop_time\x18\x06 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x123\n" +
-	"\tweek_days\x18\b \x01(\v2\x16.timesense.v1.WeekDaysR\bweekDays\x12#\n" +
-	"\rallow_overlap\x18\t \x01(\bR\fallowOverlap:\xda\x02\xbaH\xd6\x02\x1ab\n" +
+	"\tweek_days\x18\a \x01(\v2\x16.timesense.v1.WeekDaysR\bweekDays\x12#\n" +
+	"\rallow_overlap\x18\b \x01(\bR\fallowOverlap:\xda\x02\xbaH\xd6\x02\x1ab\n" +
 	"\x1astop_time_after_start_time\x12\"stop_time must be after start_time\x1a this.stop_time > this.start_time\x1aY\n" +
 	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\x1a\x94\x01\n" +
 	"\x17duratioin.within_1_year\x12Eduration between live_at and expire_at must be within 1 year from now\x1a2this.expire_at - this.live_at <= duration('8760h')\"x\n" +

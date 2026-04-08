@@ -1,15 +1,19 @@
 package utils
 
-import "github.com/spf13/viper"
+import (
+	"time"
+
+	"github.com/spf13/viper"
+)
 
 type Config struct {
-	DBDriver        string `mapstructure:"DB_DRIVER"`
-	DBSource        string `mapstructure:"DB_SOURCE"`
-	CacheSource     string `mapstructure:"CACHE_SOURCE"`
-	ServerAddress   string `mapstructure:"SERVER_ADDRESS"`
-	AccessSecretKey string `mapstructure:"ACCESS_SECRET_KEY"`
-	AccessDuration  string `mapstructure:"ACCESS_DURATION"`
-	ClientOrigin    string `mapstructure:"CLIENT_ORIGIN"`
+	DBDriver        string        `mapstructure:"DB_DRIVER"`
+	DBSource        string        `mapstructure:"DB_SOURCE"`
+	CacheSource     string        `mapstructure:"CACHE_SOURCE"`
+	ServerAddress   string        `mapstructure:"SERVER_ADDRESS"`
+	AccessSecretKey string        `mapstructure:"ACCESS_SECRET_KEY"`
+	AccessDuration  time.Duration `mapstructure:"ACCESS_DURATION"`
+	ClientOrigin    string        `mapstructure:"CLIENT_ORIGIN"`
 }
 
 func LoadConfig(path string) (config *Config, err error) {
@@ -34,7 +38,7 @@ func TestConfig() *Config {
 		CacheSource:     "localhost:6379",
 		ServerAddress:   "0.0.0.0:8080",
 		AccessSecretKey: "12345678901234567890123456789012",
-		AccessDuration:  "15m",
+		AccessDuration:  time.Hour,
 		ClientOrigin:    "http://localhost:3000",
 	}
 }

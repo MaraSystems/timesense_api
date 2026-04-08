@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "buf/validate/validate.proto";
+import "timesense/v1/user.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message Token {
+  string access_token = 1;
+  User user = 2;
+}
+
+message LoginRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+  string password = 2 [(buf.validate.field).string.min_len = 8];
+}
+
+message LoginResponse {
+  bool success = 1;
+  string message = 2;
+  Token data = 3;
+}

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/domains/calendars"
+	"github.com/MaraSystems/timesense/internal/calendars"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"

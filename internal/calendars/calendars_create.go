@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/interceptors"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -29,9 +30,17 @@ func checkOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithi
 }
 
 func (h *Handler) CreateCalendarService(ctx context.Context, req *timesensev1.CreateCalendarRequest) (*timesensev1.CreateCalendarResponse, error) {
+	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	if err != nil {
+		return nil, status.Error(
+			codes.Unauthenticated,
+			err.Error(),
+		)
+	}
+
 	if !req.AllowOverlap {
 		arg := db.ListCalendarsWithinRangeParams{
-			OwnerID:   req.OwnerId,
+			OwnerID:   user.ID,
 			LiveAt:    req.LiveAt.AsTime(),
 			ExpireAt:  req.ExpireAt.AsTime(),
 			StartTime: req.StartTime,
@@ -52,7 +61,7 @@ func (h *Handler) CreateCalendarService(ctx context.Context, req *timesensev1.Cr
 	}
 
 	arg := db.CreateCalendarParams{
-		OwnerID:      req.OwnerId,
+		OwnerID:      user.ID,
 		Title:        req.Title,
 		SlotDuration: req.SlotDuration,
 		LiveAt:       req.LiveAt.AsTime(),

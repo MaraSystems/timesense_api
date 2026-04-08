@@ -24,7 +24,7 @@ const (
 
 type GetUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -59,11 +59,11 @@ func (*GetUserRequest) Descriptor() ([]byte, []int) {
 	return file_timesense_v1_rpc_user_get_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *GetUserRequest) GetEmail() string {
+func (x *GetUserRequest) GetId() int64 {
 	if x != nil {
-		return x.Email
+		return x.Id
 	}
-	return ""
+	return 0
 }
 
 type GetUserResponse struct {
@@ -130,9 +130,9 @@ var File_timesense_v1_rpc_user_get_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_user_get_proto_rawDesc = "" +
 	"\n" +
-	"\x1ftimesense/v1/rpc_user_get.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x17timesense/v1/user.proto\"/\n" +
-	"\x0eGetUserRequest\x12\x1d\n" +
-	"\x05email\x18\x01 \x01(\tB\a\xbaH\x04r\x02`\x01R\x05email\"m\n" +
+	"\x1ftimesense/v1/rpc_user_get.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x17timesense/v1/user.proto\")\n" +
+	"\x0eGetUserRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x01R\x02id\"m\n" +
 	"\x0fGetUserResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +

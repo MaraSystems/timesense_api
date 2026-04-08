@@ -25,7 +25,6 @@ const (
 type DeleteCalendarRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	OwnerId       int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -63,13 +62,6 @@ func (*DeleteCalendarRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteCalendarRequest) GetId() int64 {
 	if x != nil {
 		return x.Id
-	}
-	return 0
-}
-
-func (x *DeleteCalendarRequest) GetOwnerId() int64 {
-	if x != nil {
-		return x.OwnerId
 	}
 	return 0
 }
@@ -130,10 +122,9 @@ var File_timesense_v1_rpc_calendar_delete_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_calendar_delete_proto_rawDesc = "" +
 	"\n" +
-	"&timesense/v1/rpc_calendar_delete.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\"T\n" +
+	"&timesense/v1/rpc_calendar_delete.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\"0\n" +
 	"\x15DeleteCalendarRequest\x12\x17\n" +
-	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\"\n" +
-	"\bowner_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aownerId\"L\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"L\n" +
 	"\x16DeleteCalendarResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessageB\xb9\x01\n" +

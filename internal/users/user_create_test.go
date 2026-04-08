@@ -2,7 +2,6 @@ package users
 
 import (
 	"database/sql"
-	"fmt"
 	"strings"
 	"testing"
 
@@ -15,54 +14,72 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-func TestGetUser(t *testing.T) {
+func dummyUser(t *testing.T) db.User {
+	password := utils.RandomString(8)
+	hashedPassword, err := utils.HashPassword(password)
+	require.NoError(t, err)
+
+	user := db.User{
+		Email:          utils.RandomEmail(),
+		HashedPassword: hashedPassword,
+	}
+
+	return user
+}
+
+func TestCreateUser(t *testing.T) {
+	user := dummyUser(t)
+
 	testCases := []struct {
 		name    string
 		builder func(store *mockdb.MockStore) string
-		checker func(res *timesensev1.GetUserResponse, err error)
+		checker func(res *timesensev1.CreateUserResponse, err error)
 	}{
 		{
 			name: "success",
 			builder: func(store *mockdb.MockStore) string {
-				email := utils.RandomEmail()
-				id := utils.RandomInt(1, 100)
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(db.User{}, sql.ErrNoRows)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), email).
-					Return(db.User{ID: id, Email: email}, nil)
-				return email
+				store.EXPECT().CreateUser(gomock.Any(), gomock.Any()).
+					Return(user, nil)
+
+				return user.Email
 			},
-			checker: func(res *timesensev1.GetUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.NoError(t, err)
-				require.True(t, res.Success)
-				require.NotNil(t, res.Data)
 			},
 		},
 		{
-			name: "not_found",
+			name: "email already exists",
 			builder: func(store *mockdb.MockStore) string {
 				email := utils.RandomEmail()
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), email).
+					Return(db.User{ID: 1, Email: email}, nil)
+
+				return email
+			},
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
+				require.Error(t, err)
+				require.Equal(t, ErrUserAlreadyExists, err)
+			},
+		},
+		{
+			name: "internal server error",
+			builder: func(store *mockdb.MockStore) string {
+				email := utils.RandomEmail()
 				store.EXPECT().GetUserByEmail(gomock.Any(), email).
 					Return(db.User{}, sql.ErrNoRows)
-				return email
-			},
-			checker: func(res *timesensev1.GetUserResponse, err error) {
-				require.Error(t, err)
-				require.Equal(t, ErrUserDoesNotExist, err)
-			},
-		},
-		{
-			name: "internal_server_error",
-			builder: func(store *mockdb.MockStore) string {
-				email := utils.RandomEmail()
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), email).
+				store.EXPECT().CreateUser(gomock.Any(), gomock.Any()).
 					Return(db.User{}, sql.ErrConnDone)
+
 				return email
 			},
-			checker: func(res *timesensev1.GetUserResponse, err error) {
+			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
-				require.True(t, strings.Contains(err.Error(), "internal server error"))
+				require.True(t, strings.Contains(err.Error(), "sql: connection is already closed"))
 			},
 		},
 	}
@@ -84,14 +101,16 @@ func TestGetUser(t *testing.T) {
 				DB:       0,
 			})
 
-			cache.Del(t.Context(), fmt.Sprintf("users:%s", email))
+			tokenMaker, err := utils.NewTokenMaker("12345678901234567890123456789012")
+			require.NoError(t, err)
 
-			handler := NewHandler(config, store, cache)
-			req := &timesensev1.GetUserRequest{
-				Email: email,
+			handler := NewHandler(config, store, cache, tokenMaker)
+			req := &timesensev1.CreateUserRequest{
+				Email:    email,
+				Password: "secret",
 			}
 
-			res, err := handler.GetUserService(t.Context(), req)
+			res, err := handler.CreateUserService(t.Context(), req)
 			tc.checker(res, err)
 		})
 	}

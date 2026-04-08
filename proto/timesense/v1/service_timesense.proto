@@ -13,6 +13,7 @@ import "timesense/v1/rpc_calendar_delete.proto";
 import "timesense/v1/rpc_calendar_get.proto";
 import "timesense/v1/rpc_calendar_list.proto";
 import "timesense/v1/rpc_calendar_update.proto";
+import "timesense/v1/rpc_login.proto";
 import "timesense/v1/rpc_ping.proto";
 import "timesense/v1/rpc_user_create.proto";
 import "timesense/v1/rpc_user_get.proto";
@@ -36,7 +37,15 @@ service TimeSenseService {
 
   // Get a user by email
   rpc GetUser(GetUserRequest) returns (GetUserResponse) {
-    option (google.api.http) = {get: "/v1/users/{email}"};
+    option (google.api.http) = {get: "/v1/users/{id}"};
+  }
+
+  // Login user
+  rpc Login(LoginRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/login"
+      body: "*"
+    };
   }
 
   // Create a new calendar

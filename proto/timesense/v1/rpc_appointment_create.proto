@@ -10,21 +10,20 @@ option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
 message CreateAppointmentRequest {
   int64 calendar_id = 1 [(buf.validate.field).int64.gt = 0];
-  int64 booker_id = 2 [(buf.validate.field).int64.gt = 0];
-  string title = 3 [(buf.validate.field).string.min_len = 3];
-  int32 start_time = 4 [(buf.validate.field).int32 = {
+  string title = 2 [(buf.validate.field).string.min_len = 3];
+  int32 start_time = 3 [(buf.validate.field).int32 = {
     gte: 0
     lte: 1440
   }];
-  int32 stop_time = 5 [(buf.validate.field).int32 = {
+  int32 stop_time = 4 [(buf.validate.field).int32 = {
     gte: 0
     lte: 1440
   }];
-  Days days = 6;
-  Recurrence recurrence = 7;
-  Months months = 8;
-  google.protobuf.Timestamp live_at = 9 [(buf.validate.field).timestamp.gt_now = true];
-  google.protobuf.Timestamp expire_at = 10 [(buf.validate.field).required = true];
+  Days days = 5;
+  Recurrence recurrence = 6;
+  Months months = 7;
+  google.protobuf.Timestamp live_at = 8 [(buf.validate.field).timestamp.gt_now = true];
+  google.protobuf.Timestamp expire_at = 9 [(buf.validate.field).required = true];
 
   option (buf.validate.message).cel = {
     id: "stop_time_after_start_time"

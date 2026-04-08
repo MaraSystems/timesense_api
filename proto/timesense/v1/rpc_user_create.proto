@@ -9,6 +9,7 @@ option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
 message CreateUserRequest {
   string email = 1 [(buf.validate.field).string.email = true];
+  string password = 2 [(buf.validate.field).string.min_len = 8];
 }
 
 message CreateUserResponse {

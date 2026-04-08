@@ -25,6 +25,7 @@ const (
 type CreateUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -62,6 +63,13 @@ func (*CreateUserRequest) Descriptor() ([]byte, []int) {
 func (x *CreateUserRequest) GetEmail() string {
 	if x != nil {
 		return x.Email
+	}
+	return ""
+}
+
+func (x *CreateUserRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
 	}
 	return ""
 }
@@ -130,9 +138,10 @@ var File_timesense_v1_rpc_user_create_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_user_create_proto_rawDesc = "" +
 	"\n" +
-	"\"timesense/v1/rpc_user_create.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x17timesense/v1/user.proto\"2\n" +
+	"\"timesense/v1/rpc_user_create.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x17timesense/v1/user.proto\"W\n" +
 	"\x11CreateUserRequest\x12\x1d\n" +
-	"\x05email\x18\x01 \x01(\tB\a\xbaH\x04r\x02`\x01R\x05email\"p\n" +
+	"\x05email\x18\x01 \x01(\tB\a\xbaH\x04r\x02`\x01R\x05email\x12#\n" +
+	"\bpassword\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\bR\bpassword\"p\n" +
 	"\x12CreateUserResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +

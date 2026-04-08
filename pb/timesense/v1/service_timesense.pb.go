@@ -25,13 +25,14 @@ var File_timesense_v1_service_timesense_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_service_timesense_proto_rawDesc = "" +
 	"\n" +
-	"$timesense/v1/service_timesense.proto\x12\ftimesense.v1\x1a\x1cgoogle/api/annotations.proto\x1a)timesense/v1/rpc_appointment_create.proto\x1a)timesense/v1/rpc_appointment_delete.proto\x1a&timesense/v1/rpc_appointment_get.proto\x1a'timesense/v1/rpc_appointment_list.proto\x1a)timesense/v1/rpc_appointment_update.proto\x1a&timesense/v1/rpc_calendar_create.proto\x1a&timesense/v1/rpc_calendar_delete.proto\x1a#timesense/v1/rpc_calendar_get.proto\x1a$timesense/v1/rpc_calendar_list.proto\x1a&timesense/v1/rpc_calendar_update.proto\x1a\x1btimesense/v1/rpc_ping.proto\x1a\"timesense/v1/rpc_user_create.proto\x1a\x1ftimesense/v1/rpc_user_get.proto2\x99\x0e\n" +
+	"$timesense/v1/service_timesense.proto\x12\ftimesense.v1\x1a\x1cgoogle/api/annotations.proto\x1a)timesense/v1/rpc_appointment_create.proto\x1a)timesense/v1/rpc_appointment_delete.proto\x1a&timesense/v1/rpc_appointment_get.proto\x1a'timesense/v1/rpc_appointment_list.proto\x1a)timesense/v1/rpc_appointment_update.proto\x1a&timesense/v1/rpc_calendar_create.proto\x1a&timesense/v1/rpc_calendar_delete.proto\x1a#timesense/v1/rpc_calendar_get.proto\x1a$timesense/v1/rpc_calendar_list.proto\x1a&timesense/v1/rpc_calendar_update.proto\x1a\x1ctimesense/v1/rpc_login.proto\x1a\x1btimesense/v1/rpc_ping.proto\x1a\"timesense/v1/rpc_user_create.proto\x1a\x1ftimesense/v1/rpc_user_get.proto2\xee\x0e\n" +
 	"\x10TimeSenseService\x12O\n" +
 	"\x04Ping\x12\x19.timesense.v1.PingRequest\x1a\x1a.timesense.v1.PingResponse\"\x10\x82\xd3\xe4\x93\x02\n" +
 	"\x12\b/v1/ping\x12e\n" +
 	"\n" +
-	"CreateUser\x12\x1f.timesense.v1.CreateUserRequest\x1a .timesense.v1.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12a\n" +
-	"\aGetUser\x12\x1c.timesense.v1.GetUserRequest\x1a\x1d.timesense.v1.GetUserResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/users/{email}\x12u\n" +
+	"CreateUser\x12\x1f.timesense.v1.CreateUserRequest\x1a .timesense.v1.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12^\n" +
+	"\aGetUser\x12\x1c.timesense.v1.GetUserRequest\x1a\x1d.timesense.v1.GetUserResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/users/{id}\x12V\n" +
+	"\x05Login\x12\x1a.timesense.v1.LoginRequest\x1a\x1b.timesense.v1.LoginResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/login\x12u\n" +
 	"\x0eCreateCalendar\x12#.timesense.v1.CreateCalendarRequest\x1a$.timesense.v1.CreateCalendarResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/calendars\x12z\n" +
 	"\x0eUpdateCalendar\x12#.timesense.v1.UpdateCalendarRequest\x1a$.timesense.v1.UpdateCalendarResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/calendars/{id}\x12n\n" +
 	"\vGetCalendar\x12 .timesense.v1.GetCalendarRequest\x1a!.timesense.v1.GetCalendarResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/calendars/{id}\x12\x83\x01\n" +
@@ -50,67 +51,71 @@ var file_timesense_v1_service_timesense_proto_goTypes = []any{
 	(*PingRequest)(nil),                  // 0: timesense.v1.PingRequest
 	(*CreateUserRequest)(nil),            // 1: timesense.v1.CreateUserRequest
 	(*GetUserRequest)(nil),               // 2: timesense.v1.GetUserRequest
-	(*CreateCalendarRequest)(nil),        // 3: timesense.v1.CreateCalendarRequest
-	(*UpdateCalendarRequest)(nil),        // 4: timesense.v1.UpdateCalendarRequest
-	(*GetCalendarRequest)(nil),           // 5: timesense.v1.GetCalendarRequest
-	(*GetCalendarSlotsRequest)(nil),      // 6: timesense.v1.GetCalendarSlotsRequest
-	(*ListCalendarsRequest)(nil),         // 7: timesense.v1.ListCalendarsRequest
-	(*ListCalendarsInRangeRequest)(nil),  // 8: timesense.v1.ListCalendarsInRangeRequest
-	(*DeleteCalendarRequest)(nil),        // 9: timesense.v1.DeleteCalendarRequest
-	(*CreateAppointmentRequest)(nil),     // 10: timesense.v1.CreateAppointmentRequest
-	(*UpdateAppointmentRequest)(nil),     // 11: timesense.v1.UpdateAppointmentRequest
-	(*GetAppointmentRequest)(nil),        // 12: timesense.v1.GetAppointmentRequest
-	(*ListAppointmentsRequest)(nil),      // 13: timesense.v1.ListAppointmentsRequest
-	(*DeleteAppointmentRequest)(nil),     // 14: timesense.v1.DeleteAppointmentRequest
-	(*PingResponse)(nil),                 // 15: timesense.v1.PingResponse
-	(*CreateUserResponse)(nil),           // 16: timesense.v1.CreateUserResponse
-	(*GetUserResponse)(nil),              // 17: timesense.v1.GetUserResponse
-	(*CreateCalendarResponse)(nil),       // 18: timesense.v1.CreateCalendarResponse
-	(*UpdateCalendarResponse)(nil),       // 19: timesense.v1.UpdateCalendarResponse
-	(*GetCalendarResponse)(nil),          // 20: timesense.v1.GetCalendarResponse
-	(*GetCalendarSlotsResponse)(nil),     // 21: timesense.v1.GetCalendarSlotsResponse
-	(*ListCalendarsResponse)(nil),        // 22: timesense.v1.ListCalendarsResponse
-	(*ListCalendarsInRangeResponse)(nil), // 23: timesense.v1.ListCalendarsInRangeResponse
-	(*DeleteCalendarResponse)(nil),       // 24: timesense.v1.DeleteCalendarResponse
-	(*CreateAppointmentResponse)(nil),    // 25: timesense.v1.CreateAppointmentResponse
-	(*UpdateAppointmentResponse)(nil),    // 26: timesense.v1.UpdateAppointmentResponse
-	(*GetAppointmentResponse)(nil),       // 27: timesense.v1.GetAppointmentResponse
-	(*ListAppointmentsResponse)(nil),     // 28: timesense.v1.ListAppointmentsResponse
-	(*DeleteAppointmentResponse)(nil),    // 29: timesense.v1.DeleteAppointmentResponse
+	(*LoginRequest)(nil),                 // 3: timesense.v1.LoginRequest
+	(*CreateCalendarRequest)(nil),        // 4: timesense.v1.CreateCalendarRequest
+	(*UpdateCalendarRequest)(nil),        // 5: timesense.v1.UpdateCalendarRequest
+	(*GetCalendarRequest)(nil),           // 6: timesense.v1.GetCalendarRequest
+	(*GetCalendarSlotsRequest)(nil),      // 7: timesense.v1.GetCalendarSlotsRequest
+	(*ListCalendarsRequest)(nil),         // 8: timesense.v1.ListCalendarsRequest
+	(*ListCalendarsInRangeRequest)(nil),  // 9: timesense.v1.ListCalendarsInRangeRequest
+	(*DeleteCalendarRequest)(nil),        // 10: timesense.v1.DeleteCalendarRequest
+	(*CreateAppointmentRequest)(nil),     // 11: timesense.v1.CreateAppointmentRequest
+	(*UpdateAppointmentRequest)(nil),     // 12: timesense.v1.UpdateAppointmentRequest
+	(*GetAppointmentRequest)(nil),        // 13: timesense.v1.GetAppointmentRequest
+	(*ListAppointmentsRequest)(nil),      // 14: timesense.v1.ListAppointmentsRequest
+	(*DeleteAppointmentRequest)(nil),     // 15: timesense.v1.DeleteAppointmentRequest
+	(*PingResponse)(nil),                 // 16: timesense.v1.PingResponse
+	(*CreateUserResponse)(nil),           // 17: timesense.v1.CreateUserResponse
+	(*GetUserResponse)(nil),              // 18: timesense.v1.GetUserResponse
+	(*LoginResponse)(nil),                // 19: timesense.v1.LoginResponse
+	(*CreateCalendarResponse)(nil),       // 20: timesense.v1.CreateCalendarResponse
+	(*UpdateCalendarResponse)(nil),       // 21: timesense.v1.UpdateCalendarResponse
+	(*GetCalendarResponse)(nil),          // 22: timesense.v1.GetCalendarResponse
+	(*GetCalendarSlotsResponse)(nil),     // 23: timesense.v1.GetCalendarSlotsResponse
+	(*ListCalendarsResponse)(nil),        // 24: timesense.v1.ListCalendarsResponse
+	(*ListCalendarsInRangeResponse)(nil), // 25: timesense.v1.ListCalendarsInRangeResponse
+	(*DeleteCalendarResponse)(nil),       // 26: timesense.v1.DeleteCalendarResponse
+	(*CreateAppointmentResponse)(nil),    // 27: timesense.v1.CreateAppointmentResponse
+	(*UpdateAppointmentResponse)(nil),    // 28: timesense.v1.UpdateAppointmentResponse
+	(*GetAppointmentResponse)(nil),       // 29: timesense.v1.GetAppointmentResponse
+	(*ListAppointmentsResponse)(nil),     // 30: timesense.v1.ListAppointmentsResponse
+	(*DeleteAppointmentResponse)(nil),    // 31: timesense.v1.DeleteAppointmentResponse
 }
 var file_timesense_v1_service_timesense_proto_depIdxs = []int32{
 	0,  // 0: timesense.v1.TimeSenseService.Ping:input_type -> timesense.v1.PingRequest
 	1,  // 1: timesense.v1.TimeSenseService.CreateUser:input_type -> timesense.v1.CreateUserRequest
 	2,  // 2: timesense.v1.TimeSenseService.GetUser:input_type -> timesense.v1.GetUserRequest
-	3,  // 3: timesense.v1.TimeSenseService.CreateCalendar:input_type -> timesense.v1.CreateCalendarRequest
-	4,  // 4: timesense.v1.TimeSenseService.UpdateCalendar:input_type -> timesense.v1.UpdateCalendarRequest
-	5,  // 5: timesense.v1.TimeSenseService.GetCalendar:input_type -> timesense.v1.GetCalendarRequest
-	6,  // 6: timesense.v1.TimeSenseService.GetCalendarSlots:input_type -> timesense.v1.GetCalendarSlotsRequest
-	7,  // 7: timesense.v1.TimeSenseService.ListCalendars:input_type -> timesense.v1.ListCalendarsRequest
-	8,  // 8: timesense.v1.TimeSenseService.ListCalendarsInRange:input_type -> timesense.v1.ListCalendarsInRangeRequest
-	9,  // 9: timesense.v1.TimeSenseService.DeleteCalendar:input_type -> timesense.v1.DeleteCalendarRequest
-	10, // 10: timesense.v1.TimeSenseService.CreateAppointment:input_type -> timesense.v1.CreateAppointmentRequest
-	11, // 11: timesense.v1.TimeSenseService.UpdateAppointment:input_type -> timesense.v1.UpdateAppointmentRequest
-	12, // 12: timesense.v1.TimeSenseService.GetAppointment:input_type -> timesense.v1.GetAppointmentRequest
-	13, // 13: timesense.v1.TimeSenseService.ListAppointments:input_type -> timesense.v1.ListAppointmentsRequest
-	14, // 14: timesense.v1.TimeSenseService.DeleteAppointment:input_type -> timesense.v1.DeleteAppointmentRequest
-	15, // 15: timesense.v1.TimeSenseService.Ping:output_type -> timesense.v1.PingResponse
-	16, // 16: timesense.v1.TimeSenseService.CreateUser:output_type -> timesense.v1.CreateUserResponse
-	17, // 17: timesense.v1.TimeSenseService.GetUser:output_type -> timesense.v1.GetUserResponse
-	18, // 18: timesense.v1.TimeSenseService.CreateCalendar:output_type -> timesense.v1.CreateCalendarResponse
-	19, // 19: timesense.v1.TimeSenseService.UpdateCalendar:output_type -> timesense.v1.UpdateCalendarResponse
-	20, // 20: timesense.v1.TimeSenseService.GetCalendar:output_type -> timesense.v1.GetCalendarResponse
-	21, // 21: timesense.v1.TimeSenseService.GetCalendarSlots:output_type -> timesense.v1.GetCalendarSlotsResponse
-	22, // 22: timesense.v1.TimeSenseService.ListCalendars:output_type -> timesense.v1.ListCalendarsResponse
-	23, // 23: timesense.v1.TimeSenseService.ListCalendarsInRange:output_type -> timesense.v1.ListCalendarsInRangeResponse
-	24, // 24: timesense.v1.TimeSenseService.DeleteCalendar:output_type -> timesense.v1.DeleteCalendarResponse
-	25, // 25: timesense.v1.TimeSenseService.CreateAppointment:output_type -> timesense.v1.CreateAppointmentResponse
-	26, // 26: timesense.v1.TimeSenseService.UpdateAppointment:output_type -> timesense.v1.UpdateAppointmentResponse
-	27, // 27: timesense.v1.TimeSenseService.GetAppointment:output_type -> timesense.v1.GetAppointmentResponse
-	28, // 28: timesense.v1.TimeSenseService.ListAppointments:output_type -> timesense.v1.ListAppointmentsResponse
-	29, // 29: timesense.v1.TimeSenseService.DeleteAppointment:output_type -> timesense.v1.DeleteAppointmentResponse
-	15, // [15:30] is the sub-list for method output_type
-	0,  // [0:15] is the sub-list for method input_type
+	3,  // 3: timesense.v1.TimeSenseService.Login:input_type -> timesense.v1.LoginRequest
+	4,  // 4: timesense.v1.TimeSenseService.CreateCalendar:input_type -> timesense.v1.CreateCalendarRequest
+	5,  // 5: timesense.v1.TimeSenseService.UpdateCalendar:input_type -> timesense.v1.UpdateCalendarRequest
+	6,  // 6: timesense.v1.TimeSenseService.GetCalendar:input_type -> timesense.v1.GetCalendarRequest
+	7,  // 7: timesense.v1.TimeSenseService.GetCalendarSlots:input_type -> timesense.v1.GetCalendarSlotsRequest
+	8,  // 8: timesense.v1.TimeSenseService.ListCalendars:input_type -> timesense.v1.ListCalendarsRequest
+	9,  // 9: timesense.v1.TimeSenseService.ListCalendarsInRange:input_type -> timesense.v1.ListCalendarsInRangeRequest
+	10, // 10: timesense.v1.TimeSenseService.DeleteCalendar:input_type -> timesense.v1.DeleteCalendarRequest
+	11, // 11: timesense.v1.TimeSenseService.CreateAppointment:input_type -> timesense.v1.CreateAppointmentRequest
+	12, // 12: timesense.v1.TimeSenseService.UpdateAppointment:input_type -> timesense.v1.UpdateAppointmentRequest
+	13, // 13: timesense.v1.TimeSenseService.GetAppointment:input_type -> timesense.v1.GetAppointmentRequest
+	14, // 14: timesense.v1.TimeSenseService.ListAppointments:input_type -> timesense.v1.ListAppointmentsRequest
+	15, // 15: timesense.v1.TimeSenseService.DeleteAppointment:input_type -> timesense.v1.DeleteAppointmentRequest
+	16, // 16: timesense.v1.TimeSenseService.Ping:output_type -> timesense.v1.PingResponse
+	17, // 17: timesense.v1.TimeSenseService.CreateUser:output_type -> timesense.v1.CreateUserResponse
+	18, // 18: timesense.v1.TimeSenseService.GetUser:output_type -> timesense.v1.GetUserResponse
+	19, // 19: timesense.v1.TimeSenseService.Login:output_type -> timesense.v1.LoginResponse
+	20, // 20: timesense.v1.TimeSenseService.CreateCalendar:output_type -> timesense.v1.CreateCalendarResponse
+	21, // 21: timesense.v1.TimeSenseService.UpdateCalendar:output_type -> timesense.v1.UpdateCalendarResponse
+	22, // 22: timesense.v1.TimeSenseService.GetCalendar:output_type -> timesense.v1.GetCalendarResponse
+	23, // 23: timesense.v1.TimeSenseService.GetCalendarSlots:output_type -> timesense.v1.GetCalendarSlotsResponse
+	24, // 24: timesense.v1.TimeSenseService.ListCalendars:output_type -> timesense.v1.ListCalendarsResponse
+	25, // 25: timesense.v1.TimeSenseService.ListCalendarsInRange:output_type -> timesense.v1.ListCalendarsInRangeResponse
+	26, // 26: timesense.v1.TimeSenseService.DeleteCalendar:output_type -> timesense.v1.DeleteCalendarResponse
+	27, // 27: timesense.v1.TimeSenseService.CreateAppointment:output_type -> timesense.v1.CreateAppointmentResponse
+	28, // 28: timesense.v1.TimeSenseService.UpdateAppointment:output_type -> timesense.v1.UpdateAppointmentResponse
+	29, // 29: timesense.v1.TimeSenseService.GetAppointment:output_type -> timesense.v1.GetAppointmentResponse
+	30, // 30: timesense.v1.TimeSenseService.ListAppointments:output_type -> timesense.v1.ListAppointmentsResponse
+	31, // 31: timesense.v1.TimeSenseService.DeleteAppointment:output_type -> timesense.v1.DeleteAppointmentResponse
+	16, // [16:32] is the sub-list for method output_type
+	0,  // [0:16] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -131,6 +136,7 @@ func file_timesense_v1_service_timesense_proto_init() {
 	file_timesense_v1_rpc_calendar_get_proto_init()
 	file_timesense_v1_rpc_calendar_list_proto_init()
 	file_timesense_v1_rpc_calendar_update_proto_init()
+	file_timesense_v1_rpc_login_proto_init()
 	file_timesense_v1_rpc_ping_proto_init()
 	file_timesense_v1_rpc_user_create_proto_init()
 	file_timesense_v1_rpc_user_get_proto_init()

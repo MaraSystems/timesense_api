@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"testing"
 
 	mockdb "github.com/MaraSystems/timesense/db/mock"
@@ -26,7 +27,8 @@ func TestCreateUserAPI(t *testing.T) {
 		{
 			name: "success",
 			req: &timesensev1.CreateUserRequest{
-				Email: utils.RandomEmail(),
+				Email:    utils.RandomEmail(),
+				Password: "secret",
 			},
 			builder: func(store *mockdb.MockStore) {
 				store.EXPECT().GetUserByEmail(gomock.Any(), gomock.Any()).
@@ -44,7 +46,8 @@ func TestCreateUserAPI(t *testing.T) {
 		{
 			name: "email already exists",
 			req: &timesensev1.CreateUserRequest{
-				Email: utils.RandomEmail(),
+				Email:    utils.RandomEmail(),
+				Password: "secret",
 			},
 			builder: func(store *mockdb.MockStore) {
 				store.EXPECT().GetUserByEmail(gomock.Any(), gomock.Any()).
@@ -60,7 +63,8 @@ func TestCreateUserAPI(t *testing.T) {
 		{
 			name: "internal error",
 			req: &timesensev1.CreateUserRequest{
-				Email: utils.RandomEmail(),
+				Email:    utils.RandomEmail(),
+				Password: "secret",
 			},
 			builder: func(store *mockdb.MockStore) {
 				store.EXPECT().GetUserByEmail(gomock.Any(), gomock.Any()).
@@ -113,10 +117,10 @@ func TestGetUserAPI(t *testing.T) {
 		{
 			name: "success",
 			req: &timesensev1.GetUserRequest{
-				Email: "test-success@example.com",
+				Id: 1,
 			},
 			builder: func(store *mockdb.MockStore) {
-				store.EXPECT().GetUserByEmail(gomock.Any(), "test-success@example.com").
+				store.EXPECT().GetUserById(gomock.Any(), int64(1)).
 					Return(db.User{ID: 1, Email: "test-success@example.com"}, nil)
 			},
 			checker: func(res *timesensev1.GetUserResponse, err error) {
@@ -129,10 +133,10 @@ func TestGetUserAPI(t *testing.T) {
 		{
 			name: "user_not_found",
 			req: &timesensev1.GetUserRequest{
-				Email: "test-notfound@example.com",
+				Id: 1,
 			},
 			builder: func(store *mockdb.MockStore) {
-				store.EXPECT().GetUserByEmail(gomock.Any(), "test-notfound@example.com").
+				store.EXPECT().GetUserById(gomock.Any(), int64(1)).
 					Return(db.User{}, sql.ErrNoRows)
 			},
 			checker: func(res *timesensev1.GetUserResponse, err error) {
@@ -145,10 +149,10 @@ func TestGetUserAPI(t *testing.T) {
 		{
 			name: "internal_error",
 			req: &timesensev1.GetUserRequest{
-				Email: "test-error@example.com",
+				Id: 1,
 			},
 			builder: func(store *mockdb.MockStore) {
-				store.EXPECT().GetUserByEmail(gomock.Any(), "test-error@example.com").
+				store.EXPECT().GetUserById(gomock.Any(), int64(1)).
 					Return(db.User{}, sql.ErrConnDone)
 			},
 			checker: func(res *timesensev1.GetUserResponse, err error) {
@@ -178,7 +182,7 @@ func TestGetUserAPI(t *testing.T) {
 			})
 
 			// Clear cache for this user before test
-			cache.Del(context.Background(), "users:"+tc.req.Email)
+			cache.Del(context.Background(), fmt.Sprintf("users:%d", tc.req.Id))
 
 			server, err := TestServer(store, cache)
 			require.NoError(t, err)

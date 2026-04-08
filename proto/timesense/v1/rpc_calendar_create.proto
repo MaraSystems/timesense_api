@@ -9,21 +9,20 @@ import "timesense/v1/calendar.proto";
 option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
 message CreateCalendarRequest {
-  int64 owner_id = 1 [(buf.validate.field).int64.gt = 0];
-  string title = 2 [(buf.validate.field).string.min_len = 3];
-  int32 slot_duration = 3 [(buf.validate.field).int32.gt = 0];
-  google.protobuf.Timestamp live_at = 4 [(buf.validate.field).timestamp.gt_now = true];
-  google.protobuf.Timestamp expire_at = 5 [(buf.validate.field).required = true];
-  int32 start_time = 6 [(buf.validate.field).int32 = {
+  string title = 1 [(buf.validate.field).string.min_len = 3];
+  int32 slot_duration = 2 [(buf.validate.field).int32.gt = 0];
+  google.protobuf.Timestamp live_at = 3 [(buf.validate.field).timestamp.gt_now = true];
+  google.protobuf.Timestamp expire_at = 4 [(buf.validate.field).required = true];
+  int32 start_time = 5 [(buf.validate.field).int32 = {
     gte: 0
     lte: 1440
   }];
-  int32 stop_time = 7 [(buf.validate.field).int32 = {
+  int32 stop_time = 6 [(buf.validate.field).int32 = {
     gte: 0
     lte: 1440
   }];
-  WeekDays week_days = 8;
-  bool allow_overlap = 9;
+  WeekDays week_days = 7;
+  bool allow_overlap = 8;
 
   option (buf.validate.message).cel = {
     id: "stop_time_after_start_time"

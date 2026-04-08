@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/interceptors"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -13,8 +14,7 @@ import (
 
 func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 	arg := db.UpdateCalendarParams{
-		ID:      req.GetId(),
-		OwnerID: req.OwnerId,
+		ID: req.GetId(),
 	}
 
 	if req.Title != nil {
@@ -43,6 +43,14 @@ func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 }
 
 func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.UpdateCalendarRequest) (*timesensev1.UpdateCalendarResponse, error) {
+	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	if err != nil {
+		return nil, status.Error(
+			codes.Unauthenticated,
+			err.Error(),
+		)
+	}
+
 	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -52,7 +60,7 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 	}
 
 	// Validate booker authorization
-	if calendar.OwnerID != req.OwnerId {
+	if calendar.OwnerID != user.ID {
 		return nil, status.Errorf(codes.PermissionDenied, "not authorized to update this calendar")
 	}
 
@@ -78,7 +86,7 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 		}
 
 		arg := db.ListCalendarsWithinRangeParams{
-			OwnerID:   req.OwnerId,
+			OwnerID:   user.ID,
 			LiveAt:    liveAt,
 			ExpireAt:  expireAt,
 			StartTime: startTime,
@@ -93,7 +101,10 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 		}
 	}
 
-	updatedCalendar, err := h.store.UpdateCalendar(ctx, DBUpdate(req))
+	arg := DBUpdate(req)
+	arg.OwnerID = user.ID
+
+	updatedCalendar, err := h.store.UpdateCalendar(ctx, arg)
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %w", err)
 	}

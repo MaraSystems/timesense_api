@@ -59,7 +59,8 @@ type Calendar struct {
 }
 
 type User struct {
-	ID        int64        `json:"id"`
-	Email     string       `json:"email"`
-	CreatedAt sql.NullTime `json:"created_at"`
+	ID             int64        `json:"id"`
+	Email          string       `json:"email"`
+	HashedPassword string       `json:"hashed_password"`
+	CreatedAt      sql.NullTime `json:"created_at"`
 }

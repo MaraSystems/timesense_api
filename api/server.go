@@ -5,15 +5,14 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"time"
 
 	"buf.build/go/protovalidate"
 	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
-	"github.com/MaraSystems/timesense/domains/appointments"
-	"github.com/MaraSystems/timesense/domains/calendars"
-	"github.com/MaraSystems/timesense/domains/users"
 	"github.com/MaraSystems/timesense/interceptors"
+	"github.com/MaraSystems/timesense/internal/appointments"
+	"github.com/MaraSystems/timesense/internal/calendars"
+	"github.com/MaraSystems/timesense/internal/users"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/pb/timesense/v1/timesensev1connect"
 	"github.com/MaraSystems/timesense/utils"
@@ -21,11 +20,18 @@ import (
 	"github.com/rs/cors"
 )
 
+var publicRoutes = map[string]bool{
+	"/timesense.v1.TimeSenseService/Ping":       true,
+	"/timesense.v1.TimeSenseService/CreateUser": true,
+	"/timesense.v1.TimeSenseService/Login":      true,
+}
+
 type Server struct {
 	timesensev1connect.UnimplementedTimeSenseServiceHandler
 	config             *utils.Config
 	store              db.Store
 	cache              *redis.Client
+	tokenMaker         *utils.TokenMaker
 	validator          protovalidate.Validator
 	userHandler        *users.Handler
 	calendarHandler    *calendars.Handler
@@ -38,12 +44,18 @@ func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Serv
 		return nil, fmt.Errorf("failed to init validator: %w", err)
 	}
 
+	tokenMaker, err := utils.NewTokenMaker(config.AccessSecretKey)
+	if err != nil {
+		return nil, fmt.Errorf("failed to init token maker: %w", err)
+	}
+
 	server := &Server{
 		config:             config,
 		store:              store,
 		cache:              cache,
 		validator:          v,
-		userHandler:        users.NewHandler(config, store, cache),
+		tokenMaker:         tokenMaker,
+		userHandler:        users.NewHandler(config, store, cache, tokenMaker),
 		calendarHandler:    calendars.NewHandler(config, store, cache),
 		appointmentHandler: appointments.NewHandler(config, store, cache),
 	}
@@ -53,9 +65,10 @@ func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Serv
 
 func TestServer(store db.Store, cache *redis.Client) (*Server, error) {
 	config := utils.Config{
-		DBDriver:      "pgx",
-		DBSource:      "postgresql://root:secret@localhost:5432/timesense?sslmode=disable",
-		ServerAddress: "localhost:8080",
+		DBDriver:        "pgx",
+		DBSource:        "postgresql://root:secret@localhost:5432/timesense?sslmode=disable",
+		ServerAddress:   "localhost:8080",
+		AccessSecretKey: "12345678901234567890123456789012",
 	}
 
 	return NewServer(&config, store, cache)
@@ -66,6 +79,7 @@ func (s *Server) Start() error {
 	path, handler := timesensev1connect.NewTimeSenseServiceHandler(
 		s,
 		connect.WithInterceptors(
+			interceptors.NewAuthInterceptor(s.tokenMaker, publicRoutes),
 			interceptors.NewLoggerInterceptor(),
 			interceptors.NewValidationInterceptor(s.validator),
 		),
@@ -73,12 +87,28 @@ func (s *Server) Start() error {
 	mux.Handle(path, handler)
 
 	corsHandler := cors.New(cors.Options{
-		AllowedOrigins:   []string{s.config.ClientOrigin}, // simpler than func
-		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Origin", "Content-Type", "Authorization"},
-		ExposedHeaders:   []string{"Content-Length"},
+		AllowedOrigins: []string{s.config.ClientOrigin}, // simpler than func
+		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders: []string{
+			"Origin",
+			"Content-Type",
+			"Authorization",
+			"Connect-Protocol-Version",
+			"Connect-Timeout-Ms",
+			"X-User-Agent",
+			"X-Grpc-Web",
+			"Grpc-Timeout",
+		},
+		ExposedHeaders: []string{
+			"Content-Length",
+			"Content-Type",
+			"Grpc-Status",
+			"Grpc-Message",
+			"Grpc-Status-Details-Bin",
+			"Connect-Status",
+		},
 		AllowCredentials: true,
-		MaxAge:           12 * int(time.Hour),
+		MaxAge:           12 * 3600,
 	}).Handler(mux)
 
 	p := new(http.Protocols)
@@ -91,8 +121,12 @@ func (s *Server) Start() error {
 		Protocols: p,
 	}
 
+	err := svr.ListenAndServe()
+	if err != nil && err != http.ErrServerClosed {
+		log.Fatalf("server failed to start: %v", err)
+	}
+
 	log.Printf("starting gRPC server on port %s...", s.config.ServerAddress)
-	svr.ListenAndServe()
 	return nil
 }
 

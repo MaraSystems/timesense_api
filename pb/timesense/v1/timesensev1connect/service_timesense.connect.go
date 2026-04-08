@@ -41,6 +41,8 @@ const (
 	// TimeSenseServiceGetUserProcedure is the fully-qualified name of the TimeSenseService's GetUser
 	// RPC.
 	TimeSenseServiceGetUserProcedure = "/timesense.v1.TimeSenseService/GetUser"
+	// TimeSenseServiceLoginProcedure is the fully-qualified name of the TimeSenseService's Login RPC.
+	TimeSenseServiceLoginProcedure = "/timesense.v1.TimeSenseService/Login"
 	// TimeSenseServiceCreateCalendarProcedure is the fully-qualified name of the TimeSenseService's
 	// CreateCalendar RPC.
 	TimeSenseServiceCreateCalendarProcedure = "/timesense.v1.TimeSenseService/CreateCalendar"
@@ -87,6 +89,8 @@ type TimeSenseServiceClient interface {
 	CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error)
 	// Get a user by email
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
+	// Login user
+	Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error)
 	// Create a new calendar
 	CreateCalendar(context.Context, *v1.CreateCalendarRequest) (*v1.CreateCalendarResponse, error)
 	// Update an existing calendar
@@ -140,6 +144,12 @@ func NewTimeSenseServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			httpClient,
 			baseURL+TimeSenseServiceGetUserProcedure,
 			connect.WithSchema(timeSenseServiceMethods.ByName("GetUser")),
+			connect.WithClientOptions(opts...),
+		),
+		login: connect.NewClient[v1.LoginRequest, v1.LoginResponse](
+			httpClient,
+			baseURL+TimeSenseServiceLoginProcedure,
+			connect.WithSchema(timeSenseServiceMethods.ByName("Login")),
 			connect.WithClientOptions(opts...),
 		),
 		createCalendar: connect.NewClient[v1.CreateCalendarRequest, v1.CreateCalendarResponse](
@@ -222,6 +232,7 @@ type timeSenseServiceClient struct {
 	ping                 *connect.Client[v1.PingRequest, v1.PingResponse]
 	createUser           *connect.Client[v1.CreateUserRequest, v1.CreateUserResponse]
 	getUser              *connect.Client[v1.GetUserRequest, v1.GetUserResponse]
+	login                *connect.Client[v1.LoginRequest, v1.LoginResponse]
 	createCalendar       *connect.Client[v1.CreateCalendarRequest, v1.CreateCalendarResponse]
 	updateCalendar       *connect.Client[v1.UpdateCalendarRequest, v1.UpdateCalendarResponse]
 	getCalendar          *connect.Client[v1.GetCalendarRequest, v1.GetCalendarResponse]
@@ -257,6 +268,15 @@ func (c *timeSenseServiceClient) CreateUser(ctx context.Context, req *v1.CreateU
 // GetUser calls timesense.v1.TimeSenseService.GetUser.
 func (c *timeSenseServiceClient) GetUser(ctx context.Context, req *v1.GetUserRequest) (*v1.GetUserResponse, error) {
 	response, err := c.getUser.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// Login calls timesense.v1.TimeSenseService.Login.
+func (c *timeSenseServiceClient) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginResponse, error) {
+	response, err := c.login.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -379,6 +399,8 @@ type TimeSenseServiceHandler interface {
 	CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error)
 	// Get a user by email
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
+	// Login user
+	Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error)
 	// Create a new calendar
 	CreateCalendar(context.Context, *v1.CreateCalendarRequest) (*v1.CreateCalendarResponse, error)
 	// Update an existing calendar
@@ -428,6 +450,12 @@ func NewTimeSenseServiceHandler(svc TimeSenseServiceHandler, opts ...connect.Han
 		TimeSenseServiceGetUserProcedure,
 		svc.GetUser,
 		connect.WithSchema(timeSenseServiceMethods.ByName("GetUser")),
+		connect.WithHandlerOptions(opts...),
+	)
+	timeSenseServiceLoginHandler := connect.NewUnaryHandlerSimple(
+		TimeSenseServiceLoginProcedure,
+		svc.Login,
+		connect.WithSchema(timeSenseServiceMethods.ByName("Login")),
 		connect.WithHandlerOptions(opts...),
 	)
 	timeSenseServiceCreateCalendarHandler := connect.NewUnaryHandlerSimple(
@@ -510,6 +538,8 @@ func NewTimeSenseServiceHandler(svc TimeSenseServiceHandler, opts ...connect.Han
 			timeSenseServiceCreateUserHandler.ServeHTTP(w, r)
 		case TimeSenseServiceGetUserProcedure:
 			timeSenseServiceGetUserHandler.ServeHTTP(w, r)
+		case TimeSenseServiceLoginProcedure:
+			timeSenseServiceLoginHandler.ServeHTTP(w, r)
 		case TimeSenseServiceCreateCalendarProcedure:
 			timeSenseServiceCreateCalendarHandler.ServeHTTP(w, r)
 		case TimeSenseServiceUpdateCalendarProcedure:
@@ -553,6 +583,10 @@ func (UnimplementedTimeSenseServiceHandler) CreateUser(context.Context, *v1.Crea
 
 func (UnimplementedTimeSenseServiceHandler) GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("timesense.v1.TimeSenseService.GetUser is not implemented"))
+}
+
+func (UnimplementedTimeSenseServiceHandler) Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("timesense.v1.TimeSenseService.Login is not implemented"))
 }
 
 func (UnimplementedTimeSenseServiceHandler) CreateCalendar(context.Context, *v1.CreateCalendarRequest) (*v1.CreateCalendarResponse, error) {

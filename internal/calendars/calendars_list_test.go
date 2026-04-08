@@ -1,6 +1,7 @@
 package calendars
 
 import (
+	"context"
 	"database/sql"
 	"strings"
 	"testing"
@@ -12,6 +13,8 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func randomCalendarList(count int) []db.Calendar {
@@ -25,27 +28,27 @@ func randomCalendarList(count int) []db.Calendar {
 func TestListCalendars(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest
+		builder func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest)
 		checker func(res *timesensev1.ListCalendarsResponse, err error)
 	}{
 		{
 			name: "success_with_calendars",
-			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
+			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
 				calendars := randomCalendarList(3)
-				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
-					OwnerID: ownerID,
+					OwnerID: user.ID,
 					Limit:   limit + 1, // +1 for pagination
 					Offset:  offset * limit,
 				}).Return(calendars, nil)
 
-				return &timesensev1.ListCalendarsRequest{
-					OwnerId: ownerID,
-					Limit:   limit,
-					Offset:  offset,
+				return authContext(context.Background(), user), &timesensev1.ListCalendarsRequest{
+					Limit:  limit,
+					Offset: offset,
 				}
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
@@ -58,24 +61,24 @@ func TestListCalendars(t *testing.T) {
 		},
 		{
 			name: "success_with_pagination",
-			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
+			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
 				// Need 12 items: 11 get returned (indices 0-10 where i > 10 is false)
 				// and 12th item (index 11) triggers next=true since 11 > 10
 				calendars := randomCalendarList(12)
-				ownerID := utils.RandomInt(1, 100)
 				limit := int32(10)
 				offset := int32(0)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
-					OwnerID: ownerID,
+					OwnerID: user.ID,
 					Limit:   limit + 1,
 					Offset:  offset * limit,
 				}).Return(calendars, nil)
 
-				return &timesensev1.ListCalendarsRequest{
-					OwnerId: ownerID,
-					Limit:   limit,
-					Offset:  offset,
+				return authContext(context.Background(), user), &timesensev1.ListCalendarsRequest{
+					Limit:  limit,
+					Offset: offset,
 				}
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
@@ -88,21 +91,21 @@ func TestListCalendars(t *testing.T) {
 		},
 		{
 			name: "success_empty_list",
-			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
-				ownerID := utils.RandomInt(1, 100)
+			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
 				limit := int32(10)
 				offset := int32(0)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
-					OwnerID: ownerID,
+					OwnerID: user.ID,
 					Limit:   limit + 1,
 					Offset:  offset * limit,
 				}).Return([]db.Calendar{}, nil)
 
-				return &timesensev1.ListCalendarsRequest{
-					OwnerId: ownerID,
-					Limit:   limit,
-					Offset:  offset,
+				return authContext(context.Background(), user), &timesensev1.ListCalendarsRequest{
+					Limit:  limit,
+					Offset: offset,
 				}
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
@@ -115,23 +118,56 @@ func TestListCalendars(t *testing.T) {
 		},
 		{
 			name: "internal_error",
-			builder: func(store *mockdb.MockStore) *timesensev1.ListCalendarsRequest {
-				ownerID := utils.RandomInt(1, 100)
+			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
 				limit := int32(10)
 				offset := int32(0)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
-				return &timesensev1.ListCalendarsRequest{
-					OwnerId: ownerID,
-					Limit:   limit,
-					Offset:  offset,
+				return authContext(context.Background(), user), &timesensev1.ListCalendarsRequest{
+					Limit:  limit,
+					Offset: offset,
 				}
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
 				require.Error(t, err)
 				require.True(t, strings.Contains(err.Error(), "internal server error"))
+			},
+		},
+		{
+			name: "unauthorized_no_token",
+			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
+				return context.Background(), &timesensev1.ListCalendarsRequest{
+					Limit:  10,
+					Offset: 0,
+				}
+			},
+			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
+				require.Error(t, err)
+				st, ok := status.FromError(err)
+				require.True(t, ok)
+				require.Equal(t, codes.Unauthenticated, st.Code())
+			},
+		},
+		{
+			name: "unauthorized_user_not_found",
+			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(db.User{}, sql.ErrNoRows)
+
+				return authContext(context.Background(), user), &timesensev1.ListCalendarsRequest{
+					Limit:  10,
+					Offset: 0,
+				}
+			},
+			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
+				require.Error(t, err)
+				st, ok := status.FromError(err)
+				require.True(t, ok)
+				require.Equal(t, codes.Unauthenticated, st.Code())
 			},
 		},
 	}
@@ -144,7 +180,8 @@ func TestListCalendars(t *testing.T) {
 			defer ctrl.Finish()
 
 			store := mockdb.NewMockStore(ctrl)
-			req := tc.builder(store)
+			user := testUser()
+			ctx, req := tc.builder(store, user)
 
 			config := utils.TestConfig()
 			cache := redis.NewClient(&redis.Options{
@@ -152,9 +189,10 @@ func TestListCalendars(t *testing.T) {
 				Password: "",
 				DB:       0,
 			})
+			cache.FlushAll(context.Background())
 
 			handler := NewHandler(config, store, cache)
-			res, err := handler.ListCalendarService(t.Context(), req)
+			res, err := handler.ListCalendarService(ctx, req)
 			tc.checker(res, err)
 		})
 	}
