@@ -82,6 +82,7 @@ func (s *Server) Start() error {
 			interceptors.NewAuthInterceptor(s.tokenMaker, publicRoutes),
 			interceptors.NewLoggerInterceptor(),
 			interceptors.NewValidationInterceptor(s.validator),
+			interceptors.NewRecoverInterceptor(),
 		),
 	)
 	mux.Handle(path, handler)
