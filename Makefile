@@ -28,9 +28,6 @@ migrate_down_next:
 sqlc:
 	sqlc generate
 
-run:
-	CompileDaemon -polling -build="go build -o main ." -command="./main"
-
 mock:
 	mockgen -destination db/mock/store.go -package mockdb github.com/MaraSystems/timesense/db/sqlc Store
 
@@ -62,5 +59,11 @@ proto:
 
 evans:
 	evans --port 8080 -r repl --host localhost --package pb
+
+build:
+	make postgres & make redis & make sqlc & make mock & make proto & make createdb & make migrate_up
+
+run:
+	CompileDaemon -polling -build="go build -o main ." -command="./main"
 
 .PHONY: postgres proto

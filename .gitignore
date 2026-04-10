@@ -1,2 +1,5 @@
 app.env
 main
+docs
+pb
+db/mock
