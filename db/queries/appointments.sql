@@ -22,9 +22,10 @@ LIMIT 1;
 
 -- name: ListAppointments :many
 SELECT * FROM appointments
-WHERE calendar_id = COALESCE(sqlc.arg(calendar_id)::bigint, calendar_id)
-AND booker_id = COALESCE(sqlc.arg(booker_id)::bigint, booker_id)
-AND (live_at <= COALESCE(sqlc.arg(live_at)::date, live_at) OR expire_at >= COALESCE(sqlc.arg(expire_at)::date, expire_at))
+WHERE calendar_id = COALESCE(sqlc.narg(calendar_id)::bigint, calendar_id)
+AND booker_id = COALESCE(sqlc.narg(booker_id)::bigint, booker_id)
+AND live_at <= COALESCE(sqlc.narg(live_at)::timestamptz, expire_at) 
+AND expire_at >= COALESCE(sqlc.narg(expire_at)::timestamptz, live_at)
 ORDER BY id
 LIMIT sqlc.arg(page_size)
 OFFSET sqlc.arg(page_offset);

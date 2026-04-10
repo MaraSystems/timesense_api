@@ -17,7 +17,10 @@ message CalendarPage {
 
 message ListCalendarsRequest {
   int64 owner_id = 1 [(buf.validate.field).int64.gt = 0];
-  int32 limit = 2 [(buf.validate.field).int32.gt = 0];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 100
+  }];
   int32 offset = 3 [(buf.validate.field).int32.gte = 0];
 }
 

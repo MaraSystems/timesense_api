@@ -171,16 +171,15 @@ var File_timesense_v1_rpc_appointment_list_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_appointment_list_proto_rawDesc = "" +
 	"\n" +
-	"'timesense/v1/rpc_appointment_list.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xd5\x03\n" +
+	"'timesense/v1/rpc_appointment_list.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xd3\x02\n" +
 	"\x17ListAppointmentsRequest\x12\x1f\n" +
 	"\x05limit\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x05limit\x12\x1f\n" +
-	"\x06offset\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\x12@\n" +
-	"\alive_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01H\x00R\x06liveAt\x88\x01\x01\x12D\n" +
-	"\texpire_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01H\x01R\bexpireAt\x88\x01\x01\x12-\n" +
-	"\vcalendar_id\x18\x05 \x01(\x03B\a\xbaH\x04\"\x02 \x00H\x02R\n" +
-	"calendarId\x88\x01\x01\x12)\n" +
-	"\tbooker_id\x18\x06 \x01(\x03B\a\xbaH\x04\"\x02 \x00H\x03R\bbookerId\x88\x01\x01:^\xbaH[\x1aY\n" +
-	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_atB\n" +
+	"\x06offset\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\x128\n" +
+	"\alive_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x06liveAt\x88\x01\x01\x12<\n" +
+	"\texpire_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\bexpireAt\x88\x01\x01\x12$\n" +
+	"\vcalendar_id\x18\x05 \x01(\x03H\x02R\n" +
+	"calendarId\x88\x01\x01\x12 \n" +
+	"\tbooker_id\x18\x06 \x01(\x03H\x03R\bbookerId\x88\x01\x01B\n" +
 	"\n" +
 	"\b_live_atB\f\n" +
 	"\n" +
