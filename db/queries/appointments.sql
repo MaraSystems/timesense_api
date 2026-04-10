@@ -46,6 +46,15 @@ SET
   months = COALESCE(sqlc.arg(months), months),
   live_at = COALESCE(sqlc.arg(live_at), live_at),
   expire_at = COALESCE(sqlc.arg(expire_at), expire_at),
+  updated_at = now(),
+  rebook = FALSE
+WHERE id = sqlc.arg(id)
+RETURNING *;
+
+
+-- name: InvalidateAppointment :one
+UPDATE appointments 
+SET 
   rebook = COALESCE(sqlc.arg(rebook), rebook),
   updated_at = now()
 WHERE id = sqlc.arg(id)

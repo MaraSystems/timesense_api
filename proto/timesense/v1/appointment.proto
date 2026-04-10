@@ -51,4 +51,5 @@ message Appointment {
   google.protobuf.Timestamp expire_at = 11;
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp updated_at = 13;
+  bool rebook = 14;
 }

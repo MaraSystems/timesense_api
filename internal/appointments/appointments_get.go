@@ -42,6 +42,7 @@ func PBResponse(appointment db.Appointment) *timesensev1.Appointment {
 		Recurrence: ToPBRecurrence(appointment.Recurrence),
 		CreatedAt:  timestamppb.New(appointment.CreatedAt.Time),
 		UpdatedAt:  timestamppb.New(appointment.UpdatedAt.Time),
+		Rebook:     appointment.Rebook.Bool,
 	}
 }
 

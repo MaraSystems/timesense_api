@@ -175,6 +175,7 @@ type Appointment struct {
 	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Rebook        bool                   `protobuf:"varint,14,opt,name=rebook,proto3" json:"rebook,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -300,6 +301,13 @@ func (x *Appointment) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Appointment) GetRebook() bool {
+	if x != nil {
+		return x.Rebook
+	}
+	return false
+}
+
 var File_timesense_v1_appointment_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_appointment_proto_rawDesc = "" +
@@ -310,7 +318,7 @@ const file_timesense_v1_appointment_proto_rawDesc = "" +
 	"\x10\x1f\"\x06\x1a\x04\x18\x1f(\x01R\x06values\"2\n" +
 	"\x06Months\x12(\n" +
 	"\x06values\x18\x01 \x03(\x05B\x10\xbaH\r\x92\x01\n" +
-	"\x10\f\"\x06\x1a\x04\x18\f(\x01R\x06values\"\xa1\x04\n" +
+	"\x10\f\"\x06\x1a\x04\x18\f(\x01R\x06values\"\xb9\x04\n" +
 	"\vAppointment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1f\n" +
 	"\vcalendar_id\x18\x02 \x01(\x03R\n" +
@@ -331,7 +339,8 @@ const file_timesense_v1_appointment_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt*W\n" +
+	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x16\n" +
+	"\x06rebook\x18\x0e \x01(\bR\x06rebook*W\n" +
 	"\n" +
 	"Recurrence\x12\x1a\n" +
 	"\x16RECURRENCE_UNSPECIFIED\x10\x00\x12\x15\n" +

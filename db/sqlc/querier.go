@@ -18,6 +18,7 @@ type Querier interface {
 	GetCalendar(ctx context.Context, id int64) (Calendar, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserById(ctx context.Context, id int64) (User, error)
+	InvalidateAppointment(ctx context.Context, arg InvalidateAppointmentParams) (Appointment, error)
 	ListAppointments(ctx context.Context, arg ListAppointmentsParams) ([]Appointment, error)
 	ListCalendarAppointments(ctx context.Context, calendarID int64) ([]Appointment, error)
 	ListCalendars(ctx context.Context, arg ListCalendarsParams) ([]Calendar, error)

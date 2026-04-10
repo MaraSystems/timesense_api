@@ -779,6 +779,9 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "rebook": {
+          "type": "boolean"
         }
       }
     },

@@ -115,6 +115,42 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 	return i, err
 }
 
+const invalidateAppointment = `-- name: InvalidateAppointment :one
+UPDATE appointments 
+SET 
+  rebook = COALESCE($1, rebook),
+  updated_at = now()
+WHERE id = $2
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook
+`
+
+type InvalidateAppointmentParams struct {
+	Rebook sql.NullBool `json:"rebook"`
+	ID     int64        `json:"id"`
+}
+
+func (q *Queries) InvalidateAppointment(ctx context.Context, arg InvalidateAppointmentParams) (Appointment, error) {
+	row := q.db.QueryRowContext(ctx, invalidateAppointment, arg.Rebook, arg.ID)
+	var i Appointment
+	err := row.Scan(
+		&i.ID,
+		&i.CalendarID,
+		&i.BookerID,
+		&i.Title,
+		&i.StartTime,
+		&i.StopTime,
+		pq.Array(&i.Days),
+		&i.Recurrence,
+		pq.Array(&i.Months),
+		&i.LiveAt,
+		&i.ExpireAt,
+		&i.UpdatedAt,
+		&i.CreatedAt,
+		&i.Rebook,
+	)
+	return i, err
+}
+
 const listAppointments = `-- name: ListAppointments :many
 SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook FROM appointments
 WHERE calendar_id = COALESCE($1::bigint, calendar_id)
@@ -235,9 +271,9 @@ SET
   months = COALESCE($6, months),
   live_at = COALESCE($7, live_at),
   expire_at = COALESCE($8, expire_at),
-  rebook = COALESCE($9, rebook),
-  updated_at = now()
-WHERE id = $10
+  updated_at = now(),
+  rebook = FALSE
+WHERE id = $9
 RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook
 `
 
@@ -250,7 +286,6 @@ type UpdateAppointmentParams struct {
 	Months     []int32        `json:"months"`
 	LiveAt     time.Time      `json:"live_at"`
 	ExpireAt   time.Time      `json:"expire_at"`
-	Rebook     sql.NullBool   `json:"rebook"`
 	ID         int64          `json:"id"`
 }
 
@@ -264,7 +299,6 @@ func (q *Queries) UpdateAppointment(ctx context.Context, arg UpdateAppointmentPa
 		pq.Array(arg.Months),
 		arg.LiveAt,
 		arg.ExpireAt,
-		arg.Rebook,
 		arg.ID,
 	)
 	var i Appointment

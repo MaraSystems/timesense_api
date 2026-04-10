@@ -183,6 +183,21 @@ func (mr *MockStoreMockRecorder) GetUserById(arg0, arg1 interface{}) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserById", reflect.TypeOf((*MockStore)(nil).GetUserById), arg0, arg1)
 }
 
+// InvalidateAppointment mocks base method.
+func (m *MockStore) InvalidateAppointment(arg0 context.Context, arg1 db.InvalidateAppointmentParams) (db.Appointment, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InvalidateAppointment", arg0, arg1)
+	ret0, _ := ret[0].(db.Appointment)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// InvalidateAppointment indicates an expected call of InvalidateAppointment.
+func (mr *MockStoreMockRecorder) InvalidateAppointment(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InvalidateAppointment", reflect.TypeOf((*MockStore)(nil).InvalidateAppointment), arg0, arg1)
+}
+
 // ListAppointments mocks base method.
 func (m *MockStore) ListAppointments(arg0 context.Context, arg1 db.ListAppointmentsParams) ([]db.Appointment, error) {
 	m.ctrl.T.Helper()
