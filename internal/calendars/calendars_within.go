@@ -8,6 +8,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// ListCalendarsInRangeService handles the ListCalendarsInRange RPC request.
+// It retrieves calendars within a specified time range with pagination support.
 func (h *Handler) ListCalendarsInRangeService(ctx context.Context, req *timesensev1.ListCalendarsInRangeRequest) (*timesensev1.ListCalendarsInRangeResponse, error) {
 	arg := db.ListCalendarsWithinRangeParams{
 		OwnerID:    req.OwnerId,

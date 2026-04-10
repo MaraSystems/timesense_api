@@ -10,6 +10,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// ListCalendarService handles the ListCalendars RPC request.
+// It retrieves all calendars owned by the authenticated user with pagination support.
 func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.ListCalendarsRequest) (*timesensev1.ListCalendarsResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {

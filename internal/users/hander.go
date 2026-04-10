@@ -6,6 +6,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// Handler provides user-related RPC service handlers.
 type Handler struct {
 	config     *utils.Config
 	store      db.Store
@@ -13,6 +14,7 @@ type Handler struct {
 	tokenMaker *utils.TokenMaker
 }
 
+// NewHandler creates a new user handler with the given dependencies.
 func NewHandler(config *utils.Config, store db.Store, cache *redis.Client, tokenMaker *utils.TokenMaker) *Handler {
 	return &Handler{
 		config:     config,

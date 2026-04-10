@@ -10,8 +10,11 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// ErrUserAlreadyExists is returned when attempting to create a user with an email that already exists.
 var ErrUserAlreadyExists = connect.NewError(connect.CodeAlreadyExists, errors.New("user with the given email already exists"))
 
+// CreateUserService handles the CreateUser RPC request.
+// It creates a new user with hashed password after checking for duplicate email.
 func (h *Handler) CreateUserService(ctx context.Context, req *timesensev1.CreateUserRequest) (*timesensev1.CreateUserResponse, error) {
 	existingUser, err := h.store.GetUserByEmail(ctx, req.Email)
 	if err == nil && existingUser.ID != 0 {

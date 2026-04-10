@@ -14,8 +14,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+// ErrCalendarDoesNotExist is returned when a calendar cannot be found.
 var ErrCalendarDoesNotExist = connect.NewError(connect.CodeInternal, errors.New("calendar does not exist"))
 
+// PBResponse converts a database Calendar model to its protobuf representation.
 func PBResponse(calendar db.Calendar) *timesensev1.Calendar {
 	return &timesensev1.Calendar{
 		Id:           calendar.ID,
@@ -32,6 +34,8 @@ func PBResponse(calendar db.Calendar) *timesensev1.Calendar {
 	}
 }
 
+// GetCachedCalendarService retrieves a calendar by ID from cache or database.
+// It uses lazy loading to cache the result on first access.
 func GetCachedCalendarService(ctx context.Context, store db.Store, cache *redis.Client, id int64) (*db.Calendar, error) {
 	data := &db.Calendar{}
 	key := fmt.Sprintf("calendars:%d", id)
@@ -46,6 +50,8 @@ func GetCachedCalendarService(ctx context.Context, store db.Store, cache *redis.
 	return data, nil
 }
 
+// GetCalendarService handles the GetCalendar RPC request.
+// It retrieves a calendar by ID and returns its details.
 func (h *Handler) GetCalendarService(ctx context.Context, req *timesensev1.GetCalendarRequest) (*timesensev1.GetCalendarResponse, error) {
 	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {

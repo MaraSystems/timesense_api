@@ -13,6 +13,9 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// GetCalendarAppointmentSpecs retrieves the cron specifications for all appointments
+// belonging to a calendar. It uses Redis cache for lazy loading and supports ignoring
+// a specific appointment ID to exclude it from the results.
 func GetCalendarAppointmentSpecs(ctx context.Context, store db.QueryStore, cache *redis.Client, id int64, ignore int64) (specs map[int64]string, err error) {
 	key := fmt.Sprintf("calendar:%d:appointments", id)
 	loader := func() (any, error) {
@@ -35,6 +38,8 @@ func GetCalendarAppointmentSpecs(ctx context.Context, store db.QueryStore, cache
 	return
 }
 
+// GetCalendarSlotsService handles the GetCalendarSlots RPC request.
+// It retrieves all available time slots for a calendar within a specified date range.
 func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *timesensev1.GetCalendarSlotsRequest) (*timesensev1.GetCalendarSlotsResponse, error) {
 	calendar, err := GetCachedCalendarService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {

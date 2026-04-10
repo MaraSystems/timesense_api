@@ -6,12 +6,14 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// Handler provides calendar-related operations.
 type Handler struct {
 	config *utils.Config
 	store  db.Store
 	cache  *redis.Client
 }
 
+// NewHandler creates a new calendar handler with the given dependencies.
 func NewHandler(config *utils.Config, store db.Store, cache *redis.Client) *Handler {
 	return &Handler{
 		config: config,

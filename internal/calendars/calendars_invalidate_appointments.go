@@ -11,6 +11,9 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// InvalidateAppointemnts checks all appointments in a calendar and marks any that
+// fall outside the calendar's available slots as requiring rebooking. This is called
+// when a calendar is updated to ensure appointments remain valid.
 func InvalidateAppointemnts(ctx context.Context, store db.QueryStore, cache *redis.Client, calendar db.Calendar) error {
 	calendarSpec := utils.NewSpec(0, 0, calendar.WeekDays, []int32{}, string(db.RecurrenceTypeWeekly))
 	calendarSlots, err := utils.AvailableSlots(calendarSpec, calendar.StartTime, calendar.StopTime, calendar.LiveAt, calendar.ExpireAt, calendar.SlotDuration)

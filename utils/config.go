@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/viper"
 )
 
+// Config holds all configuration values for the application loaded from environment variables.
 type Config struct {
 	DBDriver        string        `mapstructure:"DB_DRIVER"`
 	DBSource        string        `mapstructure:"DB_SOURCE"`
@@ -16,6 +17,7 @@ type Config struct {
 	ClientOrigin    string        `mapstructure:"CLIENT_ORIGIN"`
 }
 
+// LoadConfig reads configuration from an app.env file in the specified path.
 func LoadConfig(path string) (config *Config, err error) {
 	viper.AddConfigPath(path)
 	viper.SetConfigName("app")
@@ -31,6 +33,7 @@ func LoadConfig(path string) (config *Config, err error) {
 	return
 }
 
+// TestConfig returns a default configuration for testing purposes.
 func TestConfig() *Config {
 	return &Config{
 		DBDriver:        "postgres",

@@ -9,6 +9,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// DBList creates a database query parameter struct from a list request.
+// It handles optional filter fields by setting them to null when not provided.
 func DBList(req *timesensev1.ListAppointmentsRequest) db.ListAppointmentsParams {
 	arg := db.ListAppointmentsParams{
 		PageSize:   req.Limit + 1,
@@ -34,6 +36,8 @@ func DBList(req *timesensev1.ListAppointmentsRequest) db.ListAppointmentsParams 
 	return arg
 }
 
+// ListAppointmentsService handles the ListAppointments RPC request.
+// It retrieves appointments with optional filtering by calendar, booker, and date range.
 func (h *Handler) ListAppointmentsService(ctx context.Context, req *timesensev1.ListAppointmentsRequest) (*timesensev1.ListAppointmentsResponse, error) {
 	arg := DBList(req)
 	appointments, err := h.store.ListAppointments(ctx, arg)

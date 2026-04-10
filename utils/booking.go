@@ -11,12 +11,15 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+// ParseTime converts a time value in minutes from midnight to hours and minutes.
 func ParseTime(value int32) (hours int32, minutes int32) {
 	hours = value / 60
 	minutes = value % 60
 	return
 }
 
+// ValidateDayTime validates that a time value in minutes is within valid bounds.
+// It ensures the time is non-negative and doesn't exceed 24 hours.
 func ValidateDayTime(value int32) error {
 	if value < 0 {
 		return fmt.Errorf("time must be non-negative, got: %d", value)
@@ -34,6 +37,8 @@ func ValidateDayTime(value int32) error {
 	return nil
 }
 
+// NewSpec creates a cron specification string from time components.
+// The dayType parameter determines if days are interpreted as weekdays or month days.
 func NewSpec(minute int32, hour int32, days, months []int32, dayType string) string {
 	var dayStrings []string
 	for _, n := range days {
@@ -62,6 +67,7 @@ func NewSpec(minute int32, hour int32, days, months []int32, dayType string) str
 	return fmt.Sprintf("%d %d %s %s %s", minute, hour, monthDaysSpec, monthSpec, weekDaysSpec)
 }
 
+// SpecToSchedule parses a cron specification string into a Schedule object.
 func SpecToSchedule(spec string) (cron.Schedule, error) {
 	parser := cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
 	schedule, err := parser.Parse(spec)
@@ -72,6 +78,8 @@ func SpecToSchedule(spec string) (cron.Schedule, error) {
 	return schedule, nil
 }
 
+// IsBooked checks if a schedule has an occurrence on the given date
+// within the specified time slot range.
 func IsBooked(s cron.Schedule, date time.Time, slotStart, slotStop int32) bool {
 	// Get the next occurrence from just before midnight on the slot's date
 	midnight := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
@@ -93,6 +101,8 @@ func IsBooked(s cron.Schedule, date time.Time, slotStart, slotStop int32) bool {
 	return false
 }
 
+// CheckBooking checks if any of the booked schedules have an occurrence
+// on the given date within the specified time slot range.
 func CheckBooking(bookedSchedules []cron.Schedule, date time.Time, slotStart, slotStop int32) bool {
 	for _, s := range bookedSchedules {
 		booked := IsBooked(s, date, slotStart, slotStop)
@@ -103,6 +113,8 @@ func CheckBooking(bookedSchedules []cron.Schedule, date time.Time, slotStart, sl
 	return false
 }
 
+// GetOccurrences generates all time slot occurrences for a schedule within a date range.
+// It marks slots as booked if they overlap with any of the provided booked specifications.
 func GetOccurrences(
 	spec string,
 	liveAt, expireAt time.Time,
@@ -149,6 +161,8 @@ func GetOccurrences(
 	return
 }
 
+// GetOccurrenceOverlaps finds all occurrences that overlap with the given overlap specification.
+// It returns a list of slots where the overlap schedule intersects with the base schedule.
 func GetOccurrenceOverlaps(
 	spec string,
 	liveAt, expireAt time.Time,
@@ -176,6 +190,8 @@ func GetOccurrenceOverlaps(
 	return
 }
 
+// SpecSlots generates a list of slot identifiers for a schedule within a date range.
+// Each slot is represented as a "startUnix-endUnix" string.
 func SpecSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Time) ([]string, error) {
 	schedule, err := SpecToSchedule(spec)
 	if err != nil {
@@ -195,6 +211,8 @@ func SpecSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Tim
 	return slots, nil
 }
 
+// AvailableSlots generates all available slot identifiers for a schedule within a date range,
+// accounting for daily slots based on the slot duration.
 func AvailableSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Time, slotDuration int32) ([]string, error) {
 	duration := stopTime - startTime
 	numDailySlots := duration / slotDuration

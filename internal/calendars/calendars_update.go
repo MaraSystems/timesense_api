@@ -13,6 +13,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// DBUpdate creates a database update parameter struct from an update request.
+// It only includes fields that are explicitly set in the request.
 func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 	arg := db.UpdateCalendarParams{
 		ID: req.GetId(),
@@ -43,6 +45,8 @@ func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 	return arg
 }
 
+// DBWithinRange creates a database query parameter struct for checking calendar overlaps
+// based on the update request and existing calendar values.
 func DBWithinRange(req *timesensev1.UpdateCalendarRequest, calendar *db.Calendar, user *db.User) db.ListCalendarsWithinRangeParams {
 	liveAt := calendar.LiveAt
 	if req.LiveAt != nil {
@@ -75,6 +79,9 @@ func DBWithinRange(req *timesensev1.UpdateCalendarRequest, calendar *db.Calendar
 	return arg
 }
 
+// UpdateCalendarService handles the UpdateCalendar RPC request.
+// It validates ownership, checks for overlaps if needed, updates the calendar,
+// and invalidates any affected appointments.
 func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.UpdateCalendarRequest) (*timesensev1.UpdateCalendarResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {
@@ -92,7 +99,6 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 		return nil, utils.InternalError(err)
 	}
 
-	// Validate booker authorization
 	if calendar.OwnerID != user.ID {
 		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("not authorized to update this calendar"))
 	}

@@ -14,8 +14,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+// ErrAppointmentDoesNotExist is returned when an appointment cannot be found in the database.
 var ErrAppointmentDoesNotExist = connect.NewError(connect.CodeInternal, errors.New("appointment does not exist"))
 
+// ToPBRecurrence converts a database recurrence type to its protobuf equivalent.
 func ToPBRecurrence(r db.RecurrenceType) timesensev1.Recurrence {
 	switch r {
 	case db.RecurrenceTypeWeekly:
@@ -27,6 +29,7 @@ func ToPBRecurrence(r db.RecurrenceType) timesensev1.Recurrence {
 	}
 }
 
+// PBResponse converts a database appointment to its protobuf response format.
 func PBResponse(appointment db.Appointment) *timesensev1.Appointment {
 	return &timesensev1.Appointment{
 		Id:         appointment.ID,
@@ -46,6 +49,8 @@ func PBResponse(appointment db.Appointment) *timesensev1.Appointment {
 	}
 }
 
+// GetCachedAppointmentService retrieves an appointment by ID using Redis cache
+// for lazy loading to reduce database load.
 func GetCachedAppointmentService(ctx context.Context, store db.Store, cache *redis.Client, id int64) (*db.Appointment, error) {
 	data := &db.Appointment{}
 	key := fmt.Sprintf("appointments:%d", id)
@@ -60,6 +65,8 @@ func GetCachedAppointmentService(ctx context.Context, store db.Store, cache *red
 	return data, nil
 }
 
+// GetAppointmentService handles the GetAppointment RPC request.
+// It retrieves a single appointment by its ID.
 func (h *Handler) GetAppointmentService(ctx context.Context, req *timesensev1.GetAppointmentRequest) (*timesensev1.GetAppointmentResponse, error) {
 	appointment, err := GetCachedAppointmentService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {

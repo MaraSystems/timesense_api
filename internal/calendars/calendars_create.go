@@ -11,6 +11,8 @@ import (
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 )
 
+// CheckCalendarOverlap checks if a new calendar would overlap with existing calendars
+// for the same owner within the specified time range.
 func CheckCalendarOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithinRangeParams) error {
 	calendars, err := store.ListCalendarsWithinRange(ctx, arg)
 	if err == nil && len(calendars) != 0 {
@@ -28,6 +30,9 @@ func CheckCalendarOverlap(ctx context.Context, store db.Store, arg db.ListCalend
 	return nil
 }
 
+// CreateCalendarService handles the CreateCalendar RPC request.
+// It validates the calendar doesn't overlap with existing calendars,
+// creates the calendar, and returns the created entity.
 func (h *Handler) CreateCalendarService(ctx context.Context, req *timesensev1.CreateCalendarRequest) (*timesensev1.CreateCalendarResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {

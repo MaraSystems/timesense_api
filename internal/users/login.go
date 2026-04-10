@@ -10,6 +10,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// LoginService handles the Login RPC request.
+// It authenticates a user with email and password, returning a JWT token on success.
 func (h *Handler) LoginService(ctx context.Context, req *timesensev1.LoginRequest) (*timesensev1.LoginResponse, error) {
 	user, err := h.store.GetUserByEmail(ctx, req.Email)
 	if err != nil {

@@ -12,6 +12,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// DeleteCalendarService handles the DeleteCalendar RPC request.
+// It validates ownership and deletes the calendar from the database.
 func (h *Handler) DeleteCalendarService(ctx context.Context, req *timesensev1.DeleteCalendarRequest) (*timesensev1.DeleteCalendarResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {

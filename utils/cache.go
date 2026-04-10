@@ -8,6 +8,9 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// LazyLoad implements a cache-aside pattern with lazy loading.
+// It first checks the cache for the key, and if not found, loads data using
+// the provided loader function and caches the result for one hour.
 func LazyLoad(
 	ctx context.Context,
 	cache *redis.Client,

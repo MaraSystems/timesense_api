@@ -12,6 +12,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// GetAppointmentSlotsService handles the GetAppointmentSlots RPC request.
+// It retrieves all available time slots for an appointment within a specified date range.
 func (h *Handler) GetAppointmentSlotsService(ctx context.Context, req *timesensev1.GetAppointmentSlotsRequest) (*timesensev1.GetAppointmentSlotsResponse, error) {
 	appointment, err := GetCachedAppointmentService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {

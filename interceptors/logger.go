@@ -10,6 +10,8 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// NewLoggerInterceptor creates a new logging interceptor for ConnectRPC.
+// It logs request method, endpoint, duration, and status code for each request.
 func NewLoggerInterceptor() connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {

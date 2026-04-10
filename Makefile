@@ -4,7 +4,7 @@ postgres:
 createdb:
 	docker exec -it timesense_pg createdb --username=root --owner=root timesense
 
-cache:
+redis:
 	docker run --name timesense_redis -p 6379:6379 -d redis:7.2.4-alpine
 
 dropdb:
@@ -28,7 +28,7 @@ migrate_down_next:
 sqlc:
 	sqlc generate
 
-dev:
+run:
 	CompileDaemon -polling -build="go build -o main ." -command="./main"
 
 mock:

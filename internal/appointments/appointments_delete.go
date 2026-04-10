@@ -12,6 +12,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// DeleteAppointmentService handles the DeleteAppointment RPC request.
+// It validates ownership and deletes the appointment from the database.
 func (h *Handler) DeleteAppointmentService(ctx context.Context, req *timesensev1.DeleteAppointmentRequest) (*timesensev1.DeleteAppointmentResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {

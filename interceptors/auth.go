@@ -18,6 +18,9 @@ const AuthKey = "Claims"
 
 var ErrUnAuthenticated = errors.New("you are not authenticated")
 
+// NewAuthInterceptor creates a new authentication interceptor for ConnectRPC.
+// It validates JWT tokens from the Authorization header and loads user information
+// from cache or database. Public routes bypass authentication entirely.
 func NewAuthInterceptor(tokenMaker *utils.TokenMaker, store db.Store, cache *redis.Client, public map[string]bool) connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
@@ -51,6 +54,8 @@ func NewAuthInterceptor(tokenMaker *utils.TokenMaker, store db.Store, cache *red
 	}
 }
 
+// GetCachedUser retrieves a user by email from cache or database.
+// It uses lazy loading to cache the user data on first access.
 func GetCachedUser(ctx context.Context, store db.Store, cache *redis.Client, email string) (*db.User, error) {
 	user := &db.User{}
 	key := fmt.Sprintf("users:%s", email)

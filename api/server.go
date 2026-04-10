@@ -20,12 +20,14 @@ import (
 	"github.com/rs/cors"
 )
 
+// publicRoutes defines RPC endpoints that don't require authentication.
 var publicRoutes = map[string]bool{
 	"/timesense.v1.TimeSenseService/Ping":       true,
 	"/timesense.v1.TimeSenseService/CreateUser": true,
 	"/timesense.v1.TimeSenseService/Login":      true,
 }
 
+// Server implements the TimeSenseService gRPC service with all RPC handlers.
 type Server struct {
 	timesensev1connect.UnimplementedTimeSenseServiceHandler
 	config             *utils.Config
@@ -38,6 +40,8 @@ type Server struct {
 	appointmentHandler *appointments.Handler
 }
 
+// NewServer creates a new Server instance with all dependencies initialized.
+// It sets up the validator, token maker, and all domain handlers.
 func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Server, error) {
 	v, err := protovalidate.New()
 	if err != nil {
@@ -63,6 +67,7 @@ func NewServer(config *utils.Config, store db.Store, cache *redis.Client) (*Serv
 	return server, nil
 }
 
+// TestServer creates a Server instance with test configuration.
 func TestServer(store db.Store, cache *redis.Client) (*Server, error) {
 	config := utils.Config{
 		DBDriver:        "pgx",
@@ -74,6 +79,7 @@ func TestServer(store db.Store, cache *redis.Client) (*Server, error) {
 	return NewServer(&config, store, cache)
 }
 
+// Start initializes and starts the HTTP server with gRPC handlers and CORS support.
 func (s *Server) Start() error {
 	mux := http.NewServeMux()
 	path, handler := timesensev1connect.NewTimeSenseServiceHandler(
@@ -131,6 +137,7 @@ func (s *Server) Start() error {
 	return nil
 }
 
+// Ping handles the Ping RPC request for health checking.
 func (s *Server) Ping(ctx context.Context, _ *timesensev1.PingRequest) (*timesensev1.PingResponse, error) {
 	// The implementation of the Ping method will be added in the next steps.
 	return &timesensev1.PingResponse{

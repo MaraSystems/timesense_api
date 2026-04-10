@@ -14,6 +14,8 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 )
 
+// DBUpdate creates a database update parameter struct from an update request.
+// It preserves existing values for fields not explicitly set in the request.
 func DBUpdate(req *timesensev1.UpdateAppointmentRequest, appointment *db.Appointment) db.UpdateAppointmentParams {
 	// Use existing values if not provided
 	title := appointment.Title
@@ -65,6 +67,8 @@ func DBUpdate(req *timesensev1.UpdateAppointmentRequest, appointment *db.Appoint
 	return arg
 }
 
+// UpdateAppointmentService handles the UpdateAppointment RPC request.
+// It validates ownership, checks for overlaps, updates the appointment, and invalidates cache.
 func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1.UpdateAppointmentRequest) (*timesensev1.UpdateAppointmentResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {

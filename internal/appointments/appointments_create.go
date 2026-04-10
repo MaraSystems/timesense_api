@@ -15,6 +15,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// ToDBRecurrence converts a protobuf recurrence type to its database equivalent.
 func ToDBRecurrence(r timesensev1.Recurrence) db.RecurrenceType {
 	switch r {
 	case timesensev1.Recurrence_RECURRENCE_WEEKLY:
@@ -26,6 +27,8 @@ func ToDBRecurrence(r timesensev1.Recurrence) db.RecurrenceType {
 	}
 }
 
+// ValidateWeekDays validates that weekly appointment days are within valid range.
+// It ensures no more than 7 days are provided and each day is between 0-6.
 func ValidateWeekDays(days []int32) error {
 	numDays := len(days)
 	if numDays > 7 {
@@ -40,6 +43,7 @@ func ValidateWeekDays(days []int32) error {
 	return nil
 }
 
+// ValidateAppointmentRangeParams contains parameters for validating appointment ranges.
 type ValidateAppointmentRangeParams struct {
 	CalendarId int64
 	LiveAt     time.Time
@@ -51,6 +55,8 @@ type ValidateAppointmentRangeParams struct {
 	Recurrence string
 }
 
+// ValidateAppointmentRange validates that an appointment falls within the calendar's
+// date and time range constraints.
 func ValidateAppointmentRange(cal *db.Calendar, arg ValidateAppointmentRangeParams) error {
 	if cal.LiveAt.After(arg.LiveAt) || cal.ExpireAt.Before(arg.ExpireAt) {
 		return fmt.Errorf("appointment is not within calendar date range")
@@ -63,6 +69,9 @@ func ValidateAppointmentRange(cal *db.Calendar, arg ValidateAppointmentRangePara
 	return nil
 }
 
+// ValidateOverlaps checks if a new appointment overlaps with existing appointments
+// in the same calendar. The ignoreAppointmentID parameter allows excluding a specific
+// appointment from overlap checking (useful for updates).
 func ValidateOverlaps(ctx context.Context, store db.Store, cache *redis.Client, cal *db.Calendar, arg ValidateAppointmentRangeParams, ignoreAppointmentID int64) error {
 	bookedSpecs, err := calendars.GetCalendarAppointmentSpecs(ctx, store, cache, arg.CalendarId, ignoreAppointmentID)
 	if err != nil {
@@ -87,6 +96,8 @@ func ValidateOverlaps(ctx context.Context, store db.Store, cache *redis.Client, 
 	return nil
 }
 
+// CreateAppointmentService handles the CreateAppointment RPC request.
+// It validates the appointment, checks for overlaps, and creates the appointment.
 func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1.CreateAppointmentRequest) (*timesensev1.CreateAppointmentResponse, error) {
 	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
 	if !ok {
