@@ -79,7 +79,7 @@ func (s *Server) Start() error {
 	path, handler := timesensev1connect.NewTimeSenseServiceHandler(
 		s,
 		connect.WithInterceptors(
-			interceptors.NewAuthInterceptor(s.tokenMaker, publicRoutes),
+			interceptors.NewAuthInterceptor(s.tokenMaker, s.store, s.cache, publicRoutes),
 			interceptors.NewLoggerInterceptor(),
 			interceptors.NewValidationInterceptor(s.validator),
 			interceptors.NewRecoverInterceptor(),

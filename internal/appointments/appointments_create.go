@@ -6,14 +6,13 @@ import (
 	"fmt"
 	"time"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
 	"github.com/MaraSystems/timesense/internal/calendars"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func ToDBRecurrence(r timesensev1.Recurrence) db.RecurrenceType {
@@ -67,7 +66,7 @@ func ValidateAppointmentRange(cal *db.Calendar, arg ValidateAppointmentRangePara
 func ValidateOverlaps(ctx context.Context, store db.Store, cache *redis.Client, cal *db.Calendar, arg ValidateAppointmentRangeParams, ignoreAppointmentID int64) error {
 	bookedSpecs, err := calendars.GetCalendarAppointmentSpecs(ctx, store, cache, arg.CalendarId, ignoreAppointmentID)
 	if err != nil {
-		return status.Errorf(codes.Internal, "failed to fetch calendar appointments: %s", err)
+		return connect.NewError(connect.CodeInternal, fmt.Errorf("failed to fetch calendar appointments: %s", err))
 	}
 
 	months := []int32{} // runs every month
@@ -78,28 +77,28 @@ func ValidateOverlaps(ctx context.Context, store db.Store, cache *redis.Client, 
 
 	overlaps, err := utils.GetOccurrenceOverlaps(calendarSpec, arg.LiveAt, arg.ExpireAt, arg.StartTime, arg.StopTime, cal.SlotDuration, bookedSpecs, appointmentSpec)
 	if err != nil {
-		return status.Errorf(codes.Internal, "failed to fetch calendar occurrences: %s", err)
+		return connect.NewError(connect.CodeInternal, fmt.Errorf("failed to fetch calendar occurrences: %s", err))
 	}
 
 	if len(overlaps) > 0 {
-		return status.Errorf(codes.AlreadyExists, "overlap noticed: appointment overlaps with %d slots", len(overlaps))
+		return connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("overlap noticed: appointment overlaps with %d slots", len(overlaps)))
 	}
 
 	return nil
 }
 
 func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1.CreateAppointmentRequest) (*timesensev1.CreateAppointmentResponse, error) {
-	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
-	if err != nil {
-		return nil, status.Error(
-			codes.Unauthenticated,
-			err.Error(),
+	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
+	if !ok {
+		return nil, connect.NewError(
+			connect.CodeUnauthenticated,
+			interceptors.ErrUnAuthenticated,
 		)
 	}
 
 	if req.Recurrence == timesensev1.Recurrence_RECURRENCE_WEEKLY {
 		if err := ValidateWeekDays(req.Days.Values); err != nil {
-			return nil, status.Error(codes.InvalidArgument, err.Error())
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
 		}
 	}
 
@@ -108,7 +107,7 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1
 		if err == sql.ErrNoRows {
 			return nil, calendars.ErrCalendarDoesNotExist
 		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	validateArg := ValidateAppointmentRangeParams{
@@ -123,11 +122,11 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1
 	}
 
 	if err := ValidateAppointmentRange(cal, validateArg); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	if err := ValidateOverlaps(ctx, h.store, h.cache, cal, validateArg, 0); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	arg := db.CreateAppointmentParams{
@@ -147,7 +146,7 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1
 		return q.CreateAppointment(ctx, arg)
 	})
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	key := fmt.Sprintf("calendar:%d:appointments", cal.ID)

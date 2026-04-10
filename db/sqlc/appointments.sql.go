@@ -28,7 +28,7 @@ INSERT INTO appointments (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
 )
-RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook
 `
 
 type CreateAppointmentParams struct {
@@ -72,6 +72,7 @@ func (q *Queries) CreateAppointment(ctx context.Context, arg CreateAppointmentPa
 		&i.ExpireAt,
 		&i.UpdatedAt,
 		&i.CreatedAt,
+		&i.Rebook,
 	)
 	return i, err
 }
@@ -87,7 +88,7 @@ func (q *Queries) DeleteAppointment(ctx context.Context, id int64) error {
 }
 
 const getAppointment = `-- name: GetAppointment :one
-SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook FROM appointments
 WHERE id = $1 
 LIMIT 1
 `
@@ -109,12 +110,13 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 		&i.ExpireAt,
 		&i.UpdatedAt,
 		&i.CreatedAt,
+		&i.Rebook,
 	)
 	return i, err
 }
 
 const listAppointments = `-- name: ListAppointments :many
-SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook FROM appointments
 WHERE calendar_id = COALESCE($1::bigint, calendar_id)
 AND booker_id = COALESCE($2::bigint, booker_id)
 AND live_at <= COALESCE($3::timestamptz, expire_at) 
@@ -163,6 +165,7 @@ func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsPara
 			&i.ExpireAt,
 			&i.UpdatedAt,
 			&i.CreatedAt,
+			&i.Rebook,
 		); err != nil {
 			return nil, err
 		}
@@ -178,7 +181,7 @@ func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsPara
 }
 
 const listCalendarAppointments = `-- name: ListCalendarAppointments :many
-SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
+SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook FROM appointments
 WHERE calendar_id = $1
 ORDER BY id
 `
@@ -206,6 +209,7 @@ func (q *Queries) ListCalendarAppointments(ctx context.Context, calendarID int64
 			&i.ExpireAt,
 			&i.UpdatedAt,
 			&i.CreatedAt,
+			&i.Rebook,
 		); err != nil {
 			return nil, err
 		}
@@ -231,9 +235,10 @@ SET
   months = COALESCE($6, months),
   live_at = COALESCE($7, live_at),
   expire_at = COALESCE($8, expire_at),
+  rebook = COALESCE($9, rebook),
   updated_at = now()
-WHERE id = $9
-RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at
+WHERE id = $10
+RETURNING id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at, rebook
 `
 
 type UpdateAppointmentParams struct {
@@ -245,6 +250,7 @@ type UpdateAppointmentParams struct {
 	Months     []int32        `json:"months"`
 	LiveAt     time.Time      `json:"live_at"`
 	ExpireAt   time.Time      `json:"expire_at"`
+	Rebook     sql.NullBool   `json:"rebook"`
 	ID         int64          `json:"id"`
 }
 
@@ -258,6 +264,7 @@ func (q *Queries) UpdateAppointment(ctx context.Context, arg UpdateAppointmentPa
 		pq.Array(arg.Months),
 		arg.LiveAt,
 		arg.ExpireAt,
+		arg.Rebook,
 		arg.ID,
 	)
 	var i Appointment
@@ -275,6 +282,7 @@ func (q *Queries) UpdateAppointment(ctx context.Context, arg UpdateAppointmentPa
 		&i.ExpireAt,
 		&i.UpdatedAt,
 		&i.CreatedAt,
+		&i.Rebook,
 	)
 	return i, err
 }

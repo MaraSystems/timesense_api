@@ -68,6 +68,7 @@ type Appointment struct {
 	ExpireAt   time.Time      `json:"expire_at"`
 	UpdatedAt  sql.NullTime   `json:"updated_at"`
 	CreatedAt  sql.NullTime   `json:"created_at"`
+	Rebook     sql.NullBool   `json:"rebook"`
 }
 
 type Calendar struct {

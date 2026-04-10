@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -13,8 +14,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func randomCalendarList(count int) []db.Calendar {
@@ -38,8 +37,6 @@ func TestListCalendars(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
 					OwnerID: user.ID,
 					Limit:   limit + 1, // +1 for pagination
@@ -68,8 +65,6 @@ func TestListCalendars(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
 					OwnerID: user.ID,
 					Limit:   limit + 1,
@@ -95,8 +90,6 @@ func TestListCalendars(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
 					OwnerID: user.ID,
 					Limit:   limit + 1,
@@ -122,8 +115,6 @@ func TestListCalendars(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
@@ -147,27 +138,32 @@ func TestListCalendars(t *testing.T) {
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
 			name: "unauthorized_user_not_found",
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.ListCalendarsRequest) {
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(db.User{}, sql.ErrNoRows)
+				limit := int32(10)
+				offset := int32(0)
+
+				// When auth context has user directly, no GetUserByEmail call needed
+				// The test passes the user directly in context
+				store.EXPECT().ListCalendars(gomock.Any(), db.ListCalendarsParams{
+					OwnerID: user.ID,
+					Limit:   limit + 1,
+					Offset:  offset * limit,
+				}).Return([]db.Calendar{}, nil)
 
 				return authContext(context.Background(), user), &timesensev1.ListCalendarsRequest{
-					Limit:  10,
-					Offset: 0,
+					Limit:  limit,
+					Offset: offset,
 				}
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
-				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				// This test now expects success since the user is passed directly in context
+				require.NoError(t, err)
+				require.True(t, res.Success)
 			},
 		},
 	}

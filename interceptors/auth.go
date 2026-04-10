@@ -10,15 +10,15 @@ import (
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 const AuthHeaderKey = "Authorization"
 const AuthType = "Bearer"
 const AuthKey = "Claims"
 
-func NewAuthInterceptor(tokenMaker *utils.TokenMaker, public map[string]bool) connect.UnaryInterceptorFunc {
+var ErrUnAuthenticated = errors.New("you are not authenticated")
+
+func NewAuthInterceptor(tokenMaker *utils.TokenMaker, store db.Store, cache *redis.Client, public map[string]bool) connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 			if public[req.Spec().Procedure] {
@@ -40,29 +40,26 @@ func NewAuthInterceptor(tokenMaker *utils.TokenMaker, public map[string]bool) co
 				return nil, connect.NewError(connect.CodeUnauthenticated, err)
 			}
 
-			ctx = context.WithValue(ctx, AuthKey, payload)
+			user, err := GetCachedUser(ctx, store, cache, payload.Email)
+			if err != nil {
+				return nil, connect.NewError(connect.CodeUnauthenticated, err)
+			}
+
+			ctx = context.WithValue(ctx, AuthKey, user)
 			return next(ctx, req)
 		}
 	}
 }
 
-func UserFromContext(ctx context.Context, store db.Store, cache *redis.Client) (*db.User, error) {
-	payload, ok := ctx.Value(AuthKey).(*utils.TokenPayload)
-	if !ok {
-		return nil, status.Error(
-			codes.Unauthenticated,
-			"you are not authorized",
-		)
-	}
-
+func GetCachedUser(ctx context.Context, store db.Store, cache *redis.Client, email string) (*db.User, error) {
 	user := &db.User{}
-	key := fmt.Sprintf("users:%s", payload.Email)
+	key := fmt.Sprintf("users:%s", email)
 	loader := func() (any, error) {
-		return store.GetUserByEmail(ctx, payload.Email)
+		return store.GetUserByEmail(ctx, email)
 	}
 
 	if err := utils.LazyLoad(ctx, cache, key, &user, loader); err != nil {
-		return nil, err
+		return nil, ErrUnAuthenticated
 	}
 
 	return user, nil

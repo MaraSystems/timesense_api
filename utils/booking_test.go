@@ -45,6 +45,22 @@ func TestSpectToSchedule(t *testing.T) {
 	require.NotEmpty(t, schedule)
 }
 
+func TestGetOccurrences(t *testing.T) {
+	startTime := int32(9 * 60)
+	stopTime := int32(17 * 60)
+	liveAt := time.Date(2000, 4, 1, 0, 0, 0, 0, time.UTC)
+	expireAt := time.Date(2000, 5, 1, 0, 0, 0, 0, time.UTC)
+
+	occurrences, next, err := GetOccurrences("0 0 9 * 10", liveAt, expireAt, startTime, stopTime, 30, map[int64]string{})
+	require.Error(t, err)
+	require.Empty(t, occurrences)
+	require.Empty(t, next)
+
+	bookings := map[int64]string{1: "0 13 9 4 *", 2: "0 10 9 4 *"}
+	occurrences, next, err = GetOccurrences("0 0 9 * *", liveAt, expireAt, startTime, stopTime, 30, bookings)
+	require.NoError(t, err)
+}
+
 func TestSpectSlots(t *testing.T) {
 	startTime := int32(9 * 60)
 	stopTime := int32(17 * 60)
@@ -68,17 +84,25 @@ func TestSpectSlots(t *testing.T) {
 	require.Len(t, slots, 5)
 }
 
-func TestGetOccurrences(t *testing.T) {
+func TestAvailableSpectSlots(t *testing.T) {
 	startTime := int32(9 * 60)
 	stopTime := int32(17 * 60)
-	liveAt := time.Date(2000, 4, 1, 0, 0, 0, 0, time.UTC)
-	expireAt := time.Date(2000, 5, 1, 0, 0, 0, 0, time.UTC)
+	liveAt := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
+	expireAt := time.Date(2000, 2, 1, 0, 0, 0, 0, time.UTC)
 
-	occurrences, next, err := GetOccurrences("0 0 9 * 10", liveAt, expireAt, startTime, stopTime, 30, []string{})
+	slots, err := AvailableSlots("0 0 * 4 9", startTime, stopTime, liveAt, expireAt, 30)
 	require.Error(t, err)
-	require.Empty(t, occurrences)
-	require.Empty(t, next)
+	require.Empty(t, slots)
 
-	occurrences, next, err = GetOccurrences("0 0 9 * *", liveAt, expireAt, startTime, stopTime, 30, []string{"0 13 9 4 *", "0 10 9 4 *"})
+	slots, err = AvailableSlots("0 0 * 4 *", startTime, stopTime, liveAt, expireAt, 30)
 	require.NoError(t, err)
+	require.Empty(t, slots)
+
+	slots, err = AvailableSlots("0 0 9 * *", startTime, stopTime, liveAt, expireAt, 60)
+	require.NoError(t, err)
+	require.Len(t, slots, 8)
+
+	slots, err = AvailableSlots("0 0 9,20,21,22,23 * *", startTime, stopTime, liveAt, expireAt, 30)
+	require.NoError(t, err)
+	require.Len(t, slots, 80)
 }

@@ -3,16 +3,16 @@ package users
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
-var ErrUserDoesNotExist = status.Errorf(codes.Internal, "user does not exist")
+var ErrUserDoesNotExist = connect.NewError(connect.CodeInternal, errors.New("user does not exist"))
 
 func PBResponse(user db.User) *timesensev1.User {
 	return &timesensev1.User{
@@ -41,7 +41,7 @@ func (h *Handler) GetUserService(ctx context.Context, req *timesensev1.GetUserRe
 		if err == sql.ErrNoRows {
 			return nil, ErrUserDoesNotExist
 		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	return &timesensev1.GetUserResponse{

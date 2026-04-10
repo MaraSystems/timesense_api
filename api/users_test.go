@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -13,8 +14,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func TestCreateUserAPI(t *testing.T) {
@@ -55,9 +54,7 @@ func TestCreateUserAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.AlreadyExists, st.Code())
+				require.Equal(t, connect.CodeAlreadyExists, connect.CodeOf(err))
 			},
 		},
 		{
@@ -74,9 +71,7 @@ func TestCreateUserAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateUserResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Internal, st.Code())
+				require.Equal(t, connect.CodeInternal, connect.CodeOf(err))
 			},
 		},
 	}
@@ -141,9 +136,7 @@ func TestGetUserAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.GetUserResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Internal, st.Code())
+				require.Equal(t, connect.CodeInternal, connect.CodeOf(err))
 			},
 		},
 		{
@@ -157,9 +150,7 @@ func TestGetUserAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.GetUserResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Internal, st.Code())
+				require.Equal(t, connect.CodeInternal, connect.CodeOf(err))
 			},
 		},
 	}

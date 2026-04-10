@@ -72,26 +72,6 @@ func SpecToSchedule(spec string) (cron.Schedule, error) {
 	return schedule, nil
 }
 
-func SpecSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Time) ([]string, error) {
-	schedule, err := SpecToSchedule(spec)
-	if err != nil {
-		return nil, err
-	}
-
-	midnight := time.Date(liveAt.Year(), liveAt.Month(), liveAt.Day(), 0, 0, 0, 0, liveAt.Location())
-	next := schedule.Next(midnight)
-	slots := []string{}
-
-	for next.Before(expireAt) {
-		date := next.Unix()
-		fmt.Println(startTime, stopTime, next)
-		slots = append(slots, fmt.Sprintf("%d-%d", date+int64(startTime), date+int64(stopTime)))
-		next = schedule.Next(next)
-	}
-
-	return slots, nil
-}
-
 func IsBooked(s cron.Schedule, date time.Time, slotStart, slotStop int32) bool {
 	// Get the next occurrence from just before midnight on the slot's date
 	midnight := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
@@ -128,7 +108,7 @@ func GetOccurrences(
 	liveAt, expireAt time.Time,
 	startTime, stopTime int32,
 	slotDuration int32,
-	bookedSpecs []string,
+	bookedSpecs map[int64]string,
 ) (occurances []*timesensev1.CalendarSlot, next time.Time, err error) {
 	schedule, err := SpecToSchedule(spec)
 	if err != nil {
@@ -136,12 +116,13 @@ func GetOccurrences(
 	}
 
 	// Parse all booked specs upfront
-	bookedSchedules := make([]cron.Schedule, len(bookedSpecs))
-	for i, bs := range bookedSpecs {
-		bookedSchedules[i], err = SpecToSchedule(bs)
+	bookedSchedules := make([]cron.Schedule, 0, len(bookedSpecs))
+	for _, bs := range bookedSpecs {
+		s, err := SpecToSchedule(bs)
 		if err != nil {
-			return
+			return nil, next, err
 		}
+		bookedSchedules = append(bookedSchedules, s)
 	}
 
 	duration := stopTime - startTime
@@ -173,7 +154,7 @@ func GetOccurrenceOverlaps(
 	liveAt, expireAt time.Time,
 	startTime, stopTime int32,
 	slotDuration int32,
-	bookedSpecs []string,
+	bookedSpecs map[int64]string,
 	overlapSpec string,
 ) (overlaps []*timesensev1.CalendarSlot, err error) {
 	occurrences, _, err := GetOccurrences(spec, liveAt, expireAt, startTime, stopTime, slotDuration, bookedSpecs)
@@ -193,4 +174,43 @@ func GetOccurrenceOverlaps(
 	}
 
 	return
+}
+
+func SpecSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Time) ([]string, error) {
+	schedule, err := SpecToSchedule(spec)
+	if err != nil {
+		return nil, err
+	}
+
+	midnight := time.Date(liveAt.Year(), liveAt.Month(), liveAt.Day(), 0, 0, 0, 0, liveAt.Location())
+	next := schedule.Next(midnight)
+	slots := []string{}
+
+	for next.Before(expireAt) {
+		date := next.Unix()
+		slots = append(slots, fmt.Sprintf("%d-%d", date+int64(startTime), date+int64(stopTime)))
+		next = schedule.Next(next)
+	}
+
+	return slots, nil
+}
+
+func AvailableSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Time, slotDuration int32) ([]string, error) {
+	duration := stopTime - startTime
+	numDailySlots := duration / slotDuration
+	slots := []string{}
+
+	for i := range numDailySlots {
+		offset := i * startTime
+		startT := offset + startTime
+		stopT := offset + stopTime
+
+		s, err := SpecSlots(spec, startT, stopT, liveAt, expireAt)
+		if err != nil {
+			return nil, err
+		}
+		slots = append(slots, s...)
+	}
+
+	return slots, nil
 }

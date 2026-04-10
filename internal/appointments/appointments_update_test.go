@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/internal/calendars"
@@ -15,8 +16,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func TestUpdateAppointment(t *testing.T) {
@@ -65,8 +64,6 @@ func TestUpdateAppointment(t *testing.T) {
 
 				newTitle := "Updated Title"
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -142,8 +139,6 @@ func TestUpdateAppointment(t *testing.T) {
 				newStartTime := int32(600)
 				newStopTime := int32(660)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -185,8 +180,6 @@ func TestUpdateAppointment(t *testing.T) {
 
 				appointmentId := int64(999)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointmentId).
 					Return(db.Appointment{}, sql.ErrNoRows)
 
@@ -225,8 +218,6 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 
@@ -238,9 +229,7 @@ func TestUpdateAppointment(t *testing.T) {
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 		{
@@ -281,8 +270,6 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -340,8 +327,6 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -385,8 +370,6 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), appointment.CalendarID).
@@ -441,8 +424,6 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -469,8 +450,6 @@ func TestUpdateAppointment(t *testing.T) {
 
 				appointmentId := int64(8)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointmentId).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
@@ -523,8 +502,6 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -558,9 +535,7 @@ func TestUpdateAppointment(t *testing.T) {
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 	}

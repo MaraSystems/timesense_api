@@ -11,6 +11,10 @@ type Store interface {
 	ExecuteTx(ctx context.Context, fn func(*Queries) (any, error)) (any, error)
 }
 
+type QueryStore interface {
+	Querier
+}
+
 type SQLStore struct {
 	*Queries
 	DB *sql.DB

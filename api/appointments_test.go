@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -13,8 +14,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -72,8 +71,6 @@ func TestCreateAppointmentAPI(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
@@ -108,8 +105,6 @@ func TestCreateAppointmentAPI(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), calendarId).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
@@ -137,8 +132,6 @@ func TestCreateAppointmentAPI(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
@@ -183,9 +176,7 @@ func TestCreateAppointmentAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 	}
@@ -429,8 +420,6 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 				updatedApt := apt
 				updatedApt.Title = "Updated Title"
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -458,8 +447,6 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				id := utils.RandomInt(1, 1000)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), id).
 					Return(db.Appointment{}, sql.ErrNoRows)
 
@@ -480,8 +467,6 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 				cal := newTestCalendarAPI(now, user.ID)
 				apt := newTestAppointmentAPI(now, cal.ID, user.ID)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -514,9 +499,7 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
@@ -525,8 +508,6 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 				now := time.Now()
 				apt := newTestAppointmentAPI(now, 1, 999) // Different booker
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
 
@@ -538,9 +519,7 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 	}
@@ -587,8 +566,6 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 				now := time.Now()
 				apt := newTestAppointmentAPI(now, 1, user.ID)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
 				store.EXPECT().DeleteAppointment(gomock.Any(), apt.ID).
@@ -607,8 +584,6 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.DeleteAppointmentRequest) {
 				id := utils.RandomInt(1, 1000)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), id).
 					Return(db.Appointment{}, sql.ErrNoRows)
 
@@ -624,8 +599,6 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 				now := time.Now()
 				apt := newTestAppointmentAPI(now, 1, user.ID)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
 				store.EXPECT().DeleteAppointment(gomock.Any(), apt.ID).
@@ -646,9 +619,7 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
@@ -657,8 +628,6 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 				now := time.Now()
 				apt := newTestAppointmentAPI(now, 1, 999) // Different booker
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
 					Return(apt, nil)
 
@@ -666,9 +635,7 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 	}

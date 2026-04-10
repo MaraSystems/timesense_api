@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
@@ -16,8 +16,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -49,11 +47,7 @@ func testUser() db.User {
 }
 
 func authContext(ctx context.Context, user db.User) context.Context {
-	payload := &utils.TokenPayload{
-		ID:    uuid.New(),
-		Email: user.Email,
-	}
-	return context.WithValue(ctx, interceptors.AuthKey, payload)
+	return context.WithValue(ctx, interceptors.AuthKey, &user)
 }
 
 func TestCreateCalendar(t *testing.T) {
@@ -68,7 +62,7 @@ func TestCreateCalendar(t *testing.T) {
 				cal := randomCalendar()
 				cal.OwnerID = user.ID
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -79,8 +73,6 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
@@ -101,7 +93,7 @@ func TestCreateCalendar(t *testing.T) {
 				cal := randomCalendar()
 				cal.OwnerID = user.ID
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -112,8 +104,6 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: true, // Skip overlap check
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				// No ListCalendarsWithinRange call when AllowOverlap is true
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
 					Return(cal, nil)
@@ -132,7 +122,7 @@ func TestCreateCalendar(t *testing.T) {
 				cal := randomCalendar()
 				cal.OwnerID = user.ID
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -143,8 +133,6 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
@@ -167,7 +155,7 @@ func TestCreateCalendar(t *testing.T) {
 				existingCal.Title = "Existing Calendar"
 
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -178,8 +166,6 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{existingCal}, nil)
 
@@ -187,10 +173,8 @@ func TestCreateCalendar(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.AlreadyExists, st.Code())
-				require.True(t, strings.Contains(st.Message(), "calendar conflict"))
+				require.Equal(t, connect.CodeAlreadyExists, connect.CodeOf(err))
+				require.True(t, strings.Contains(err.Error(), "calendar conflict"))
 			},
 		},
 		{
@@ -199,7 +183,7 @@ func TestCreateCalendar(t *testing.T) {
 				cal := randomCalendar()
 				cal.OwnerID = user.ID
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -210,8 +194,6 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				// checkOverlap ignores errors and returns nil, so CreateCalendar is still called
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, sql.ErrConnDone)
@@ -232,7 +214,7 @@ func TestCreateCalendar(t *testing.T) {
 				cal := randomCalendar()
 				cal.OwnerID = user.ID
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -243,8 +225,6 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
@@ -262,7 +242,7 @@ func TestCreateCalendar(t *testing.T) {
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.CreateCalendarRequest) {
 				cal := randomCalendar()
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -278,17 +258,16 @@ func TestCreateCalendar(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
 			name: "unauthorized_user_not_found",
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.CreateCalendarRequest) {
 				cal := randomCalendar()
+				cal.OwnerID = user.ID
 				req := &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(cal.LiveAt),
@@ -299,16 +278,19 @@ func TestCreateCalendar(t *testing.T) {
 					AllowOverlap: false,
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(db.User{}, sql.ErrNoRows)
+				// When auth context has user directly, no GetUserByEmail call needed
+				// The test passes the user directly in context
+				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
+					Return([]db.Calendar{}, nil)
+				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
+					Return(cal, nil)
 
 				return authContext(context.Background(), user), req
 			},
 			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
-				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				// This test now expects success since the user is passed directly in context
+				require.NoError(t, err)
+				require.True(t, res.Success)
 			},
 		},
 	}

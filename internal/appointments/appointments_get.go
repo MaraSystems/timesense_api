@@ -3,18 +3,18 @@ package appointments
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-var ErrAppointmentDoesNotExist = status.Errorf(codes.Internal, "appointment does not exist")
+var ErrAppointmentDoesNotExist = connect.NewError(connect.CodeInternal, errors.New("appointment does not exist"))
 
 func ToPBRecurrence(r db.RecurrenceType) timesensev1.Recurrence {
 	switch r {
@@ -65,7 +65,7 @@ func (h *Handler) GetAppointmentService(ctx context.Context, req *timesensev1.Ge
 		if err == sql.ErrNoRows {
 			return nil, ErrAppointmentDoesNotExist
 		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	return &timesensev1.GetAppointmentResponse{

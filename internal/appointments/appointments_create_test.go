@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
@@ -15,10 +16,7 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -50,11 +48,7 @@ func testUserAppointment() db.User {
 }
 
 func authContextAppointment(ctx context.Context, user db.User) context.Context {
-	payload := &utils.TokenPayload{
-		ID:    uuid.New(),
-		Email: user.Email,
-	}
-	return context.WithValue(ctx, interceptors.AuthKey, payload)
+	return context.WithValue(ctx, interceptors.AuthKey, &user)
 }
 
 func TestCreateAppointment(t *testing.T) {
@@ -73,8 +67,6 @@ func TestCreateAppointment(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
@@ -124,8 +116,6 @@ func TestCreateAppointment(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), calendarId).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
@@ -156,8 +146,6 @@ func TestCreateAppointment(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), calendarId).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
@@ -188,8 +176,6 @@ func TestCreateAppointment(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
@@ -222,8 +208,6 @@ func TestCreateAppointment(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
@@ -258,8 +242,6 @@ func TestCreateAppointment(t *testing.T) {
 				appointmentLiveAt := now.Add(12 * time.Hour)
 				appointmentExpireAt := now.Add(48 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
@@ -290,8 +272,6 @@ func TestCreateAppointment(t *testing.T) {
 				appointmentLiveAt := now.Add(24 * time.Hour)
 				appointmentExpireAt := now.Add(60 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
@@ -322,8 +302,6 @@ func TestCreateAppointment(t *testing.T) {
 				appointmentLiveAt := now.Add(24 * time.Hour)
 				appointmentExpireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
@@ -354,8 +332,6 @@ func TestCreateAppointment(t *testing.T) {
 				appointmentLiveAt := now.Add(24 * time.Hour)
 				appointmentExpireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
@@ -385,9 +361,6 @@ func TestCreateAppointment(t *testing.T) {
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
-
 				return authContextAppointment(context.Background(), user), &timesensev1.CreateAppointmentRequest{
 					CalendarId: 1,
 					Title:      "Test Appointment",
@@ -414,9 +387,6 @@ func TestCreateAppointment(t *testing.T) {
 				now := time.Now()
 				liveAt := now.Add(24 * time.Hour)
 				expireAt := now.Add(7 * 24 * time.Hour)
-
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 
 				return authContextAppointment(context.Background(), user), &timesensev1.CreateAppointmentRequest{
 					CalendarId: 1,
@@ -459,9 +429,7 @@ func TestCreateAppointment(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 	}

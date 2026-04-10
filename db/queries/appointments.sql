@@ -46,6 +46,7 @@ SET
   months = COALESCE(sqlc.arg(months), months),
   live_at = COALESCE(sqlc.arg(live_at), live_at),
   expire_at = COALESCE(sqlc.arg(expire_at), expire_at),
+  rebook = COALESCE(sqlc.arg(rebook), rebook),
   updated_at = now()
 WHERE id = sqlc.arg(id)
 RETURNING *;

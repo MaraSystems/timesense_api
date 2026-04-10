@@ -3,19 +3,19 @@ package calendars
 import (
 	"context"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"github.com/MaraSystems/timesense/utils"
 )
 
 func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.ListCalendarsRequest) (*timesensev1.ListCalendarsResponse, error) {
-	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
-	if err != nil {
-		return nil, status.Error(
-			codes.Unauthenticated,
-			err.Error(),
+	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
+	if !ok {
+		return nil, connect.NewError(
+			connect.CodeUnauthenticated,
+			interceptors.ErrUnAuthenticated,
 		)
 	}
 
@@ -27,7 +27,7 @@ func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.List
 
 	calendars, err := h.store.ListCalendars(ctx, arg)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	calendarResponse := []*timesensev1.Calendar{}

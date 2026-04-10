@@ -13,7 +13,8 @@ CREATE TABLE "appointments" (
   "live_at" timestamptz NOT NULL,
   "expire_at" timestamptz NOT NULL,
   "updated_at" timestamptz DEFAULT (now()),
-  "created_at" timestamptz DEFAULT (now())
+  "created_at" timestamptz DEFAULT (now()),
+  "rebook" BOOLEAN DEFAULT FALSE
 );
 
 CREATE INDEX ON "appointments" ("calendar_id", "booker_id");

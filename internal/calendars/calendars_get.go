@@ -3,18 +3,18 @@ package calendars
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-var ErrCalendarDoesNotExist = status.Errorf(codes.Internal, "calendar does not exist")
+var ErrCalendarDoesNotExist = connect.NewError(connect.CodeInternal, errors.New("calendar does not exist"))
 
 func PBResponse(calendar db.Calendar) *timesensev1.Calendar {
 	return &timesensev1.Calendar{
@@ -52,7 +52,7 @@ func (h *Handler) GetCalendarService(ctx context.Context, req *timesensev1.GetCa
 		if err == sql.ErrNoRows {
 			return nil, ErrCalendarDoesNotExist
 		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	return &timesensev1.GetCalendarResponse{

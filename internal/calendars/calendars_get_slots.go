@@ -6,28 +6,27 @@ import (
 	"fmt"
 	"time"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
-func GetCalendarAppointmentSpecs(ctx context.Context, store db.Store, cache *redis.Client, id int64, ignore int64) (specs []string, err error) {
+func GetCalendarAppointmentSpecs(ctx context.Context, store db.QueryStore, cache *redis.Client, id int64, ignore int64) (specs map[int64]string, err error) {
 	key := fmt.Sprintf("calendar:%d:appointments", id)
 	loader := func() (any, error) {
 		appointments, err := store.ListCalendarAppointments(ctx, id)
 		if err != nil {
 			return nil, err
 		}
-		appointmentsSpecs := []string{}
+		appointmentsSpecs := make(map[int64]string)
 		for _, booking := range appointments {
 			if booking.ID == ignore {
 				continue
 			}
 			hour, minute := utils.ParseTime(booking.StartTime)
-			appointmentsSpecs = append(appointmentsSpecs, utils.NewSpec(minute, hour, booking.Days, booking.Months, string(booking.Recurrence)))
+			appointmentsSpecs[booking.ID] = utils.NewSpec(minute, hour, booking.Days, booking.Months, string(booking.Recurrence))
 		}
 		return appointmentsSpecs, nil
 	}
@@ -42,12 +41,12 @@ func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *timesensev1.
 		if err == sql.ErrNoRows {
 			return nil, ErrCalendarDoesNotExist
 		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	bookedSpecs, err := GetCalendarAppointmentSpecs(ctx, h.store, h.cache, req.Id, 0)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to fetch calendar appointments: %s", err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to fetch calendar appointments: %s", err))
 	}
 
 	months := []int32{}
@@ -57,7 +56,7 @@ func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *timesensev1.
 
 	occurrences, next, err := utils.GetOccurrences(spec, liveAt, expireAt, calendar.StartTime, calendar.StopTime, calendar.SlotDuration, bookedSpecs)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to fetch calendar occurrences: %s", err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to fetch calendar occurrences: %s", err))
 	}
 
 	return &timesensev1.GetCalendarSlotsResponse{

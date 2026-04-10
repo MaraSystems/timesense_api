@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -13,8 +14,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func TestDeleteCalendar(t *testing.T) {
@@ -30,8 +29,6 @@ func TestDeleteCalendar(t *testing.T) {
 				cal.ID = id
 				cal.OwnerID = user.ID
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(cal, nil)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
@@ -48,8 +45,6 @@ func TestDeleteCalendar(t *testing.T) {
 		{
 			name: "calendar_not_found",
 			builder: func(store *mockdb.MockStore, user db.User, id int64) (context.Context, *timesensev1.DeleteCalendarRequest) {
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
@@ -63,8 +58,6 @@ func TestDeleteCalendar(t *testing.T) {
 		{
 			name: "internal_error_on_get",
 			builder: func(store *mockdb.MockStore, user db.User, id int64) (context.Context, *timesensev1.DeleteCalendarRequest) {
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
@@ -82,8 +75,6 @@ func TestDeleteCalendar(t *testing.T) {
 				cal.ID = id
 				cal.OwnerID = user.ID
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(cal, nil)
 				store.EXPECT().DeleteCalendar(gomock.Any(), id).
@@ -103,9 +94,7 @@ func TestDeleteCalendar(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
@@ -115,8 +104,6 @@ func TestDeleteCalendar(t *testing.T) {
 				cal.ID = id
 				cal.OwnerID = 999 // Different owner
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(cal, nil)
 
@@ -124,9 +111,7 @@ func TestDeleteCalendar(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 	}

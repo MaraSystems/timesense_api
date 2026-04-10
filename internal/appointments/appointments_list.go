@@ -6,11 +6,10 @@ import (
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"github.com/MaraSystems/timesense/utils"
 )
 
-func parseListAppointmentParams(req *timesensev1.ListAppointmentsRequest) db.ListAppointmentsParams {
+func DBList(req *timesensev1.ListAppointmentsRequest) db.ListAppointmentsParams {
 	arg := db.ListAppointmentsParams{
 		PageSize:   req.Limit + 1,
 		PageOffset: req.Offset,
@@ -36,10 +35,10 @@ func parseListAppointmentParams(req *timesensev1.ListAppointmentsRequest) db.Lis
 }
 
 func (h *Handler) ListAppointmentsService(ctx context.Context, req *timesensev1.ListAppointmentsRequest) (*timesensev1.ListAppointmentsResponse, error) {
-	arg := parseListAppointmentParams(req)
+	arg := DBList(req)
 	appointments, err := h.store.ListAppointments(ctx, arg)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	appointmentResponse := []*timesensev1.Appointment{}

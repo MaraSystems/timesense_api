@@ -5,8 +5,7 @@ import (
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"github.com/MaraSystems/timesense/utils"
 )
 
 func (h *Handler) ListCalendarsInRangeService(ctx context.Context, req *timesensev1.ListCalendarsInRangeRequest) (*timesensev1.ListCalendarsInRangeResponse, error) {
@@ -22,7 +21,7 @@ func (h *Handler) ListCalendarsInRangeService(ctx context.Context, req *timesens
 
 	calendars, err := h.store.ListCalendarsWithinRange(ctx, arg)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	calendarResponse := []*timesensev1.Calendar{}

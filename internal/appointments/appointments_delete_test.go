@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -14,8 +15,6 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func TestDeleteAppointment(t *testing.T) {
@@ -48,8 +47,6 @@ func TestDeleteAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().DeleteAppointment(gomock.Any(), appointment.ID).
@@ -70,8 +67,6 @@ func TestDeleteAppointment(t *testing.T) {
 
 				id := int64(999)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), id).
 					Return(db.Appointment{}, sql.ErrNoRows)
 
@@ -89,8 +84,6 @@ func TestDeleteAppointment(t *testing.T) {
 
 				id := int64(888)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), id).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
@@ -125,8 +118,6 @@ func TestDeleteAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().DeleteAppointment(gomock.Any(), appointment.ID).
@@ -148,9 +139,7 @@ func TestDeleteAppointment(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
@@ -177,8 +166,6 @@ func TestDeleteAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 
@@ -186,9 +173,7 @@ func TestDeleteAppointment(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteAppointmentResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 	}

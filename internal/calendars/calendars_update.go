@@ -3,13 +3,14 @@ package calendars
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"github.com/MaraSystems/timesense/utils"
 )
 
 func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
@@ -42,12 +43,44 @@ func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 	return arg
 }
 
+func DBWithinRange(req *timesensev1.UpdateCalendarRequest, calendar *db.Calendar, user *db.User) db.ListCalendarsWithinRangeParams {
+	liveAt := calendar.LiveAt
+	if req.LiveAt != nil {
+		liveAt = req.LiveAt.AsTime()
+	}
+
+	expireAt := calendar.ExpireAt
+	if req.ExpireAt != nil {
+		expireAt = req.ExpireAt.AsTime()
+	}
+
+	startTime := calendar.StartTime
+	if req.StartTime != nil {
+		startTime = *req.StartTime
+	}
+
+	stopTime := calendar.StopTime
+	if req.StopTime != nil {
+		stopTime = *req.StopTime
+	}
+
+	arg := db.ListCalendarsWithinRangeParams{
+		OwnerID:   user.ID,
+		LiveAt:    liveAt,
+		ExpireAt:  expireAt,
+		StartTime: startTime,
+		StopTime:  stopTime,
+	}
+
+	return arg
+}
+
 func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.UpdateCalendarRequest) (*timesensev1.UpdateCalendarResponse, error) {
-	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
-	if err != nil {
-		return nil, status.Error(
-			codes.Unauthenticated,
-			err.Error(),
+	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
+	if !ok {
+		return nil, connect.NewError(
+			connect.CodeUnauthenticated,
+			interceptors.ErrUnAuthenticated,
 		)
 	}
 
@@ -56,48 +89,18 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 		if err == sql.ErrNoRows {
 			return nil, ErrCalendarDoesNotExist
 		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	// Validate booker authorization
 	if calendar.OwnerID != user.ID {
-		return nil, status.Errorf(codes.PermissionDenied, "not authorized to update this calendar")
+		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("not authorized to update this calendar"))
 	}
 
 	if !req.AllowOverlap {
-		liveAt := calendar.LiveAt
-		if req.LiveAt != nil {
-			liveAt = req.LiveAt.AsTime()
-		}
-
-		expireAt := calendar.ExpireAt
-		if req.ExpireAt != nil {
-			expireAt = req.ExpireAt.AsTime()
-		}
-
-		startTime := calendar.StartTime
-		if req.StartTime != nil {
-			startTime = *req.StartTime
-		}
-
-		stopTime := calendar.StopTime
-		if req.StopTime != nil {
-			stopTime = *req.StopTime
-		}
-
-		arg := db.ListCalendarsWithinRangeParams{
-			OwnerID:   user.ID,
-			LiveAt:    liveAt,
-			ExpireAt:  expireAt,
-			StartTime: startTime,
-			StopTime:  stopTime,
-		}
-
-		if err := checkOverlap(ctx, h.store, arg); err != nil {
-			return nil, status.Error(
-				codes.AlreadyExists,
-				err.Error(),
-			)
+		arg := DBWithinRange(req, calendar, user)
+		if err := CheckCalendarOverlap(ctx, h.store, arg); err != nil {
+			return nil, connect.NewError(connect.CodeAlreadyExists, err)
 		}
 	}
 
@@ -105,7 +108,17 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 	arg.OwnerID = user.ID
 
 	updatedCalendar, err := h.store.ExecuteTx(ctx, func(q *db.Queries) (any, error) {
-		return q.UpdateCalendar(ctx, arg)
+		c, err := q.UpdateCalendar(ctx, arg)
+		if err != nil {
+			return nil, err
+		}
+
+		err = InvalidateAppointemnts(ctx, q, h.cache, c)
+		if err != nil {
+			return nil, err
+		}
+
+		return c, nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %w", err)

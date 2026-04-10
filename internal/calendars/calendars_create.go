@@ -5,14 +5,13 @@ import (
 	"fmt"
 	"strings"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
-func checkOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithinRangeParams) error {
+func CheckCalendarOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithinRangeParams) error {
 	calendars, err := store.ListCalendarsWithinRange(ctx, arg)
 	if err == nil && len(calendars) != 0 {
 		titles := make([]string, len(calendars))
@@ -30,11 +29,11 @@ func checkOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithi
 }
 
 func (h *Handler) CreateCalendarService(ctx context.Context, req *timesensev1.CreateCalendarRequest) (*timesensev1.CreateCalendarResponse, error) {
-	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
-	if err != nil {
-		return nil, status.Error(
-			codes.Unauthenticated,
-			err.Error(),
+	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
+	if !ok {
+		return nil, connect.NewError(
+			connect.CodeUnauthenticated,
+			interceptors.ErrUnAuthenticated,
 		)
 	}
 
@@ -47,10 +46,10 @@ func (h *Handler) CreateCalendarService(ctx context.Context, req *timesensev1.Cr
 			StopTime:  req.StopTime,
 		}
 
-		if err := checkOverlap(ctx, h.store, arg); err != nil {
-			return nil, status.Error(
-				codes.AlreadyExists,
-				err.Error(),
+		if err := CheckCalendarOverlap(ctx, h.store, arg); err != nil {
+			return nil, connect.NewError(
+				connect.CodeAlreadyExists,
+				err,
 			)
 		}
 	}

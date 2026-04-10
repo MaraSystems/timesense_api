@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
@@ -13,10 +14,7 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -45,11 +43,7 @@ func testUserAPI() db.User {
 }
 
 func authContextAPI(ctx context.Context, user db.User) context.Context {
-	payload := &utils.TokenPayload{
-		ID:    uuid.New(),
-		Email: user.Email,
-	}
-	return context.WithValue(ctx, interceptors.AuthKey, payload)
+	return context.WithValue(ctx, interceptors.AuthKey, &user)
 }
 
 // ============== CreateCalendar ==============
@@ -67,8 +61,6 @@ func TestCreateCalendarAPI(t *testing.T) {
 				cal.OwnerID = user.ID
 				now := time.Now()
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
@@ -100,8 +92,6 @@ func TestCreateCalendarAPI(t *testing.T) {
 				cal.OwnerID = user.ID
 				now := time.Now()
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
 					Return(cal, nil)
 
@@ -131,8 +121,6 @@ func TestCreateCalendarAPI(t *testing.T) {
 				now := time.Now()
 				existingCal := randomCalendarAPI()
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{existingCal}, nil)
 
@@ -150,9 +138,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.AlreadyExists, st.Code())
+				require.Equal(t, connect.CodeAlreadyExists, connect.CodeOf(err))
 			},
 		},
 		{
@@ -162,8 +148,6 @@ func TestCreateCalendarAPI(t *testing.T) {
 				cal.OwnerID = user.ID
 				now := time.Now()
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 				store.EXPECT().CreateCalendar(gomock.Any(), gomock.Any()).
@@ -205,9 +189,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.CreateCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 	}
@@ -330,8 +312,6 @@ func TestDeleteCalendarAPI(t *testing.T) {
 				cal.ID = utils.RandomInt(1, 1000)
 				cal.OwnerID = user.ID
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().DeleteCalendar(gomock.Any(), cal.ID).Return(nil)
@@ -349,8 +329,6 @@ func TestDeleteCalendarAPI(t *testing.T) {
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.DeleteCalendarRequest) {
 				id := utils.RandomInt(1, 1000)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
@@ -367,8 +345,6 @@ func TestDeleteCalendarAPI(t *testing.T) {
 				cal.ID = utils.RandomInt(1, 1000)
 				cal.OwnerID = user.ID
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().DeleteCalendar(gomock.Any(), cal.ID).
@@ -388,9 +364,7 @@ func TestDeleteCalendarAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
@@ -400,8 +374,6 @@ func TestDeleteCalendarAPI(t *testing.T) {
 				cal.ID = utils.RandomInt(1, 1000)
 				cal.OwnerID = 999 // Different owner
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
@@ -409,9 +381,7 @@ func TestDeleteCalendarAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.DeleteCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 	}
@@ -460,8 +430,6 @@ func TestUpdateCalendarAPI(t *testing.T) {
 				updatedCal := cal
 				updatedCal.Title = "Updated Title"
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
@@ -487,8 +455,6 @@ func TestUpdateCalendarAPI(t *testing.T) {
 			builder: func(store *mockdb.MockStore, user db.User) (context.Context, *timesensev1.UpdateCalendarRequest) {
 				id := utils.RandomInt(1, 1000)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
@@ -510,8 +476,6 @@ func TestUpdateCalendarAPI(t *testing.T) {
 				cal := randomCalendarAPI()
 				cal.OwnerID = user.ID
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
@@ -543,9 +507,7 @@ func TestUpdateCalendarAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 		{
@@ -554,8 +516,6 @@ func TestUpdateCalendarAPI(t *testing.T) {
 				cal := randomCalendarAPI()
 				cal.OwnerID = 999 // Different owner
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
@@ -569,9 +529,7 @@ func TestUpdateCalendarAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.UpdateCalendarResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.PermissionDenied, st.Code())
+				require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 			},
 		},
 	}
@@ -619,8 +577,6 @@ func TestListCalendarsAPI(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return(calendars, nil)
 
@@ -642,8 +598,6 @@ func TestListCalendarsAPI(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
 
@@ -665,8 +619,6 @@ func TestListCalendarsAPI(t *testing.T) {
 				limit := int32(10)
 				offset := int32(0)
 
-				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
-					Return(user, nil)
 				store.EXPECT().ListCalendars(gomock.Any(), gomock.Any()).
 					Return(nil, sql.ErrConnDone)
 
@@ -689,9 +641,7 @@ func TestListCalendarsAPI(t *testing.T) {
 			},
 			checker: func(res *timesensev1.ListCalendarsResponse, err error) {
 				require.Error(t, err)
-				st, ok := status.FromError(err)
-				require.True(t, ok)
-				require.Equal(t, codes.Unauthenticated, st.Code())
+				require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 			},
 		},
 	}

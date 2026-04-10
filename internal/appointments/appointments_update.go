@@ -3,46 +3,18 @@ package appointments
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
+	"connectrpc.com/connect"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
 	"github.com/MaraSystems/timesense/internal/calendars"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"github.com/MaraSystems/timesense/utils"
 )
 
-func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1.UpdateAppointmentRequest) (*timesensev1.UpdateAppointmentResponse, error) {
-	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
-	if err != nil {
-		return nil, status.Error(
-			codes.Unauthenticated,
-			err.Error(),
-		)
-	}
-
-	appointment, err := GetCachedAppointmentService(ctx, h.store, h.cache, req.GetId())
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, ErrAppointmentDoesNotExist
-		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
-	}
-
-	if appointment.BookerID != user.ID {
-		return nil, status.Errorf(codes.PermissionDenied, "not authorized to update this appointment")
-	}
-
-	// Get calendar for validation
-	cal, err := calendars.GetCachedCalendarService(ctx, h.store, h.cache, appointment.CalendarID)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, calendars.ErrCalendarDoesNotExist
-		}
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
-	}
-
+func DBUpdate(req *timesensev1.UpdateAppointmentRequest, appointment *db.Appointment) db.UpdateAppointmentParams {
 	// Use existing values if not provided
 	title := appointment.Title
 	startTime := appointment.StartTime
@@ -78,33 +50,6 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 		expireAt = req.ExpireAt.AsTime()
 	}
 
-	// Validate weekly recurrence days
-	if recurrence == db.RecurrenceTypeWeekly {
-		if err := ValidateWeekDays(days); err != nil {
-			return nil, status.Error(codes.InvalidArgument, err.Error())
-		}
-	}
-
-	validateArg := ValidateAppointmentRangeParams{
-		StartTime:  startTime,
-		StopTime:   stopTime,
-		LiveAt:     liveAt,
-		ExpireAt:   expireAt,
-		CalendarId: appointment.CalendarID,
-		Days:       days,
-		Recurrence: string(recurrence),
-		Months:     months,
-	}
-
-	if err := ValidateAppointmentRange(cal, validateArg); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
-	}
-
-	if err := ValidateOverlaps(ctx, h.store, h.cache, cal, validateArg, appointment.ID); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
-	}
-
-	// Update appointment
 	arg := db.UpdateAppointmentParams{
 		Title:      title,
 		StartTime:  startTime,
@@ -117,11 +62,72 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 		ID:         req.Id,
 	}
 
+	return arg
+}
+
+func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1.UpdateAppointmentRequest) (*timesensev1.UpdateAppointmentResponse, error) {
+	user, ok := ctx.Value(interceptors.AuthKey).(*db.User)
+	if !ok {
+		return nil, connect.NewError(
+			connect.CodeUnauthenticated,
+			interceptors.ErrUnAuthenticated,
+		)
+	}
+
+	appointment, err := GetCachedAppointmentService(ctx, h.store, h.cache, req.GetId())
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, ErrAppointmentDoesNotExist
+		}
+		return nil, utils.InternalError(err)
+	}
+
+	if appointment.BookerID != user.ID {
+		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("not authorized to update this appointment"))
+	}
+
+	// Get calendar for validation
+	cal, err := calendars.GetCachedCalendarService(ctx, h.store, h.cache, appointment.CalendarID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, calendars.ErrCalendarDoesNotExist
+		}
+		return nil, utils.InternalError(err)
+	}
+
+	arg := DBUpdate(req, appointment)
+
+	// Validate weekly recurrence days
+	if arg.Recurrence == db.RecurrenceTypeWeekly {
+		if err := ValidateWeekDays(arg.Days); err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		}
+	}
+
+	validateArg := ValidateAppointmentRangeParams{
+		StartTime:  arg.StartTime,
+		StopTime:   arg.StopTime,
+		LiveAt:     arg.LiveAt,
+		ExpireAt:   arg.ExpireAt,
+		CalendarId: appointment.CalendarID,
+		Days:       arg.Days,
+		Recurrence: string(arg.Recurrence),
+		Months:     arg.Months,
+	}
+
+	if err := ValidateAppointmentRange(cal, validateArg); err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+
+	if err := ValidateOverlaps(ctx, h.store, h.cache, cal, validateArg, appointment.ID); err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+
 	updatedAppointment, err := h.store.ExecuteTx(ctx, func(q *db.Queries) (any, error) {
 		return q.UpdateAppointment(ctx, arg)
 	})
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
+		return nil, utils.InternalError(err)
 	}
 
 	key := fmt.Sprintf("calendar:%d:appointments", cal.ID)
