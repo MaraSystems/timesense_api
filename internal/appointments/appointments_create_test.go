@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
@@ -16,6 +15,7 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -79,7 +79,7 @@ func TestCreateAppointment(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().CreateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{
 						ID:         1,
 						CalendarID: cal.ID,
@@ -228,7 +228,7 @@ func TestCreateAppointment(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().CreateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
 				return authContextAppointment(context.Background(), user), &timesensev1.CreateAppointmentRequest{

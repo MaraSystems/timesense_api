@@ -104,10 +104,8 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 	arg := DBUpdate(req)
 	arg.OwnerID = user.ID
 
-	var updatedCalendar db.Calendar
-	err = h.store.ExecuteTx(ctx, func(q *db.Queries) error {
-		updatedCalendar, err = h.store.UpdateCalendar(ctx, arg)
-		return err
+	updatedCalendar, err := h.store.ExecuteTx(ctx, func(q *db.Queries) (any, error) {
+		return q.UpdateCalendar(ctx, arg)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %w", err)
@@ -119,6 +117,6 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 	return &timesensev1.UpdateCalendarResponse{
 		Success: true,
 		Message: "Calendar updated successfully",
-		Data:    PBResponse(updatedCalendar),
+		Data:    PBResponse(updatedCalendar.(db.Calendar)),
 	}, nil
 }

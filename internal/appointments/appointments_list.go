@@ -2,7 +2,6 @@ package appointments
 
 import (
 	"context"
-	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -31,8 +30,6 @@ func (h *Handler) ListAppointmentsService(ctx context.Context, req *timesensev1.
 	if req.ExpireAt != nil {
 		arg.ExpireAt = req.ExpireAt.AsTime()
 	}
-
-	fmt.Println(arg)
 
 	appointments, err := h.store.ListAppointments(ctx, arg)
 	if err != nil {

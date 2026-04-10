@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	mockdb "github.com/MaraSystems/timesense/db/mock"
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	"github.com/MaraSystems/timesense/interceptors"
@@ -14,6 +13,7 @@ import (
 	"github.com/MaraSystems/timesense/utils"
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -75,7 +75,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 					Return(cal, nil)
 
 				return authContextAPI(context.Background(), user), &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(now.Add(24 * time.Hour)),
@@ -106,7 +106,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 					Return(cal, nil)
 
 				return authContextAPI(context.Background(), user), &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(now.Add(24 * time.Hour)),
@@ -137,7 +137,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 					Return([]db.Calendar{existingCal}, nil)
 
 				return authContextAPI(context.Background(), user), &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(now.Add(24 * time.Hour)),
@@ -170,7 +170,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 					Return(db.Calendar{}, sql.ErrConnDone)
 
 				return authContextAPI(context.Background(), user), &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(now.Add(24 * time.Hour)),
@@ -192,7 +192,7 @@ func TestCreateCalendarAPI(t *testing.T) {
 				now := time.Now()
 
 				return context.Background(), &timesensev1.CreateCalendarRequest{
-					
+
 					Title:        cal.Title,
 					SlotDuration: cal.SlotDuration,
 					LiveAt:       timestamppb.New(now.Add(24 * time.Hour)),
@@ -464,13 +464,13 @@ func TestUpdateCalendarAPI(t *testing.T) {
 					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				title := "Updated Title"
 				return authContextAPI(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           cal.ID,
-					
+					Id: cal.ID,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -494,8 +494,8 @@ func TestUpdateCalendarAPI(t *testing.T) {
 
 				title := "Updated"
 				return authContextAPI(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -514,13 +514,13 @@ func TestUpdateCalendarAPI(t *testing.T) {
 					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
 				title := "Updated"
 				return authContextAPI(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           cal.ID,
-					
+					Id: cal.ID,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -535,8 +535,8 @@ func TestUpdateCalendarAPI(t *testing.T) {
 				cal := randomCalendarAPI()
 				title := "Updated"
 				return context.Background(), &timesensev1.UpdateCalendarRequest{
-					Id:           cal.ID,
-					
+					Id: cal.ID,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -561,8 +561,8 @@ func TestUpdateCalendarAPI(t *testing.T) {
 
 				title := "Updated"
 				return authContextAPI(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           cal.ID,
-					
+					Id: cal.ID,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -766,7 +766,7 @@ func TestListCalendarsInRangeAPI(t *testing.T) {
 					Return(nil, sql.ErrConnDone)
 
 				return &timesensev1.ListCalendarsInRangeRequest{
-					
+
 					LiveAt:    timestamppb.New(now.Add(24 * time.Hour)),
 					ExpireAt:  timestamppb.New(now.Add(30 * 24 * time.Hour)),
 					StartTime: 540,

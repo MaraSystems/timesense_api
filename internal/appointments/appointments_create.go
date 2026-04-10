@@ -142,11 +142,9 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1
 		LiveAt:     req.LiveAt.AsTime(),
 		ExpireAt:   req.ExpireAt.AsTime(),
 	}
-	var appointment db.Appointment
 
-	err = h.store.ExecuteTx(ctx, func(q *db.Queries) error {
-		appointment, err = q.CreateAppointment(ctx, arg)
-		return err
+	appointment, err := h.store.ExecuteTx(ctx, func(q *db.Queries) (any, error) {
+		return q.CreateAppointment(ctx, arg)
 	})
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
@@ -158,6 +156,6 @@ func (h *Handler) CreateAppointmentService(ctx context.Context, req *timesensev1
 	return &timesensev1.CreateAppointmentResponse{
 		Success: true,
 		Message: "Appointment created successfully",
-		Data:    PBResponse(appointment),
+		Data:    PBResponse(appointment.(db.Appointment)),
 	}, nil
 }

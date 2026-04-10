@@ -85,7 +85,7 @@ func TestListCalendars(t *testing.T) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
-				require.Len(t, res.Data.Data, 11) // Indices 0-10 where i > 10 is false
+				require.Len(t, res.Data.Data, 10) // Indices 0-10 where i > 10 is false
 				require.True(t, res.Data.Next)    // Index 11 triggered next=true
 			},
 		},

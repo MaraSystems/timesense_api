@@ -73,7 +73,7 @@ func TestUpdateAppointment(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().UpdateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{
 						ID:         appointment.ID,
 						CalendarID: appointment.CalendarID,
@@ -90,8 +90,8 @@ func TestUpdateAppointment(t *testing.T) {
 					}, nil)
 
 				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
-					Id:       appointment.ID,
-					Title:    &newTitle,
+					Id:    appointment.ID,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
@@ -150,7 +150,7 @@ func TestUpdateAppointment(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().UpdateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{
 						ID:         appointment.ID,
 						CalendarID: appointment.CalendarID,
@@ -531,7 +531,7 @@ func TestUpdateAppointment(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().UpdateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
 				newTitle := "Updated Title"

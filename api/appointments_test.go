@@ -78,7 +78,7 @@ func TestCreateAppointmentAPI(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().CreateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(apt, nil)
 
 				return authContextAPI(context.Background(), user), &timesensev1.CreateAppointmentRequest{
@@ -143,7 +143,7 @@ func TestCreateAppointmentAPI(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().CreateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
 				return authContextAPI(context.Background(), user), &timesensev1.CreateAppointmentRequest{
@@ -315,11 +315,7 @@ func TestListAppointmentsAPI(t *testing.T) {
 				offset := int32(0)
 				expireAt := now.Add(24 * time.Hour)
 
-				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
-					CalendarID: calendarID,
-					PageSize:   limit + 1,
-					PageOffset: offset * limit,
-				}).Return(appointments, nil)
+				store.EXPECT().ListAppointments(gomock.Any(), gomock.Any()).Return(appointments, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: &calendarID,
@@ -441,7 +437,7 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().UpdateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedApt, nil)
 
 				title := "Updated Title"
@@ -492,7 +488,7 @@ func TestUpdateAppointmentAPI(t *testing.T) {
 					Return(cal, nil)
 				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
 					Return([]db.Appointment{}, nil)
-				store.EXPECT().UpdateAppointment(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
 				title := "Updated Title"

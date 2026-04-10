@@ -59,7 +59,6 @@ func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *timesensev1.
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to fetch calendar occurrences: %s", err)
 	}
-	fmt.Println(bookedSpecs)
 
 	return &timesensev1.GetCalendarSlotsResponse{
 		Success: true,

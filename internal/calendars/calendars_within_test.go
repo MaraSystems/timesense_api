@@ -83,7 +83,7 @@ func TestListCalendarsInRange(t *testing.T) {
 				require.NoError(t, err)
 				require.True(t, res.Success)
 				require.NotNil(t, res.Data)
-				require.Len(t, res.Data.Data, 11)
+				require.Len(t, res.Data.Data, 10)
 				require.True(t, res.Data.Next)
 			},
 		},

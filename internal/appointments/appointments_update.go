@@ -117,10 +117,8 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 		ID:         req.Id,
 	}
 
-	var updatedAppointment db.Appointment
-	err = h.store.ExecuteTx(ctx, func(q *db.Queries) error {
-		updatedAppointment, err = h.store.UpdateAppointment(ctx, arg)
-		return err
+	updatedAppointment, err := h.store.ExecuteTx(ctx, func(q *db.Queries) (any, error) {
+		return q.UpdateAppointment(ctx, arg)
 	})
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
@@ -135,6 +133,6 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 	return &timesensev1.UpdateAppointmentResponse{
 		Success: true,
 		Message: "Appointment updated successfully",
-		Data:    PBResponse(updatedAppointment),
+		Data:    PBResponse(updatedAppointment.(db.Appointment)),
 	}, nil
 }

@@ -2,7 +2,6 @@ package utils
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -81,7 +80,5 @@ func TestGetOccurrences(t *testing.T) {
 	require.Empty(t, next)
 
 	occurrences, next, err = GetOccurrences("0 0 9 * *", liveAt, expireAt, startTime, stopTime, 30, []string{"0 13 9 4 *", "0 10 9 4 *"})
-	for i, c := range occurrences {
-		fmt.Println(i, c.StartTime, c.StopTime, c.Date.AsTime(), c.Booked)
-	}
+	require.NoError(t, err)
 }

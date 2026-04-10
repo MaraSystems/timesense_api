@@ -8,7 +8,7 @@ import (
 
 type Store interface {
 	Querier
-	ExecuteTx(ctx context.Context, fn func(*Queries) error) error
+	ExecuteTx(ctx context.Context, fn func(*Queries) (any, error)) (any, error)
 }
 
 type SQLStore struct {
@@ -23,20 +23,27 @@ func NewStore(db *sql.DB) Store {
 	}
 }
 
-func (store *SQLStore) ExecuteTx(ctx context.Context, fn func(*Queries) error) error {
+func (store *SQLStore) ExecuteTx(ctx context.Context, fn func(*Queries) (any, error)) (any, error) {
 	tx, err := store.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
+
+	defer func() {
+		if p := recover(); p != nil {
+			tx.Rollback()
+			panic(p)
+		}
+	}()
 
 	q := New(tx)
-	err = fn(q)
+	data, err := fn(q)
 	if err != nil {
 		if rbErr := tx.Rollback(); rbErr != nil {
-			return fmt.Errorf("tx err: %v, rb err: %v", err, rbErr)
+			return nil, fmt.Errorf("tx err: %v, rb err: %v", err, rbErr)
 		}
-		return err
+		return nil, err
 	}
 
-	return tx.Commit()
+	return data, tx.Commit()
 }

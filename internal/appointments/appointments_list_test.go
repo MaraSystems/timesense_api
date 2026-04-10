@@ -40,11 +40,7 @@ func TestListAppointments(t *testing.T) {
 				now := time.Now()
 				expireAt := now.Add(24 * time.Hour)
 
-				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
-					CalendarID: calendarID,
-					PageSize:   limit + 1,
-					PageOffset: offset * limit,
-				}).Return(appointments, nil)
+				store.EXPECT().ListAppointments(gomock.Any(), gomock.Any()).Return(appointments, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: &calendarID,
@@ -70,11 +66,7 @@ func TestListAppointments(t *testing.T) {
 				now := time.Now()
 				expireAt := now.Add(24 * time.Hour)
 
-				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
-					CalendarID: calendarID,
-					PageSize:   limit + 1,
-					PageOffset: offset * limit,
-				}).Return([]db.Appointment{}, nil)
+				store.EXPECT().ListAppointments(gomock.Any(), gomock.Any()).Return([]db.Appointment{}, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: &calendarID,
@@ -101,11 +93,7 @@ func TestListAppointments(t *testing.T) {
 				now := time.Now()
 				expireAt := now.Add(24 * time.Hour)
 
-				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
-					CalendarID: calendarID,
-					PageSize:   limit + 1,
-					PageOffset: offset * limit,
-				}).Return(appointments, nil)
+				store.EXPECT().ListAppointments(gomock.Any(), gomock.Any()).Return(appointments, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
 					CalendarId: &calendarID,

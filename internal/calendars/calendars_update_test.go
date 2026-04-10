@@ -40,13 +40,13 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(existingCal, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				title := updatedTitle
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -73,14 +73,14 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(existingCal, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				title := "Updated"
 				slotDuration := int32(45)
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					SlotDuration: &slotDuration,
 					AllowOverlap: true,
@@ -108,13 +108,13 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(existingCal, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				title := "Updated"
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					AllowOverlap: false,
 				}
@@ -144,8 +144,8 @@ func TestUpdateCalendar(t *testing.T) {
 
 				title := "Updated"
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					AllowOverlap: false,
 				}
@@ -209,13 +209,13 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(user, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), id).
 					Return(existingCal, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(db.Calendar{}, sql.ErrConnDone)
 
 				title := "Updated"
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}
@@ -242,14 +242,14 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(existingCal, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				startTime := int32(600)
 				stopTime := int32(900)
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					StartTime:    &startTime,
 					StopTime:     &stopTime,
 					AllowOverlap: false,
@@ -281,12 +281,12 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(existingCal, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					LiveAt:       timestamppb.New(newLiveAt),
 					ExpireAt:     timestamppb.New(newExpireAt),
 					AllowOverlap: false,
@@ -314,12 +314,12 @@ func TestUpdateCalendar(t *testing.T) {
 					Return(existingCal, nil)
 				store.EXPECT().ListCalendarsWithinRange(gomock.Any(), gomock.Any()).
 					Return([]db.Calendar{}, nil)
-				store.EXPECT().UpdateCalendar(gomock.Any(), gomock.Any()).
+				store.EXPECT().ExecuteTx(gomock.Any(), gomock.Any()).
 					Return(updatedCal, nil)
 
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					WeekDays:     &timesensev1.WeekDays{Values: []int32{1, 3, 5}},
 					AllowOverlap: false,
 				}
@@ -361,8 +361,8 @@ func TestUpdateCalendar(t *testing.T) {
 
 				title := "Updated"
 				return authContext(context.Background(), user), &timesensev1.UpdateCalendarRequest{
-					Id:           id,
-					
+					Id: id,
+
 					Title:        &title,
 					AllowOverlap: true,
 				}

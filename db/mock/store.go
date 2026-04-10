@@ -109,11 +109,12 @@ func (mr *MockStoreMockRecorder) DeleteCalendar(arg0, arg1 interface{}) *gomock.
 }
 
 // ExecuteTx mocks base method.
-func (m *MockStore) ExecuteTx(arg0 context.Context, arg1 func(*db.Queries) error) error {
+func (m *MockStore) ExecuteTx(arg0 context.Context, arg1 func(*db.Queries) (interface{}, error)) (interface{}, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "ExecuteTx", arg0, arg1)
-	ret0, _ := ret[0].(error)
-	return ret0
+	ret0, _ := ret[0].(interface{})
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
 }
 
 // ExecuteTx indicates an expected call of ExecuteTx.
