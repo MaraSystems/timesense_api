@@ -32,10 +32,3 @@ message Calendar {
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
 }
-
-message CalendarSlot {
-  int32 start_time = 1;
-  int32 stop_time = 2;
-  google.protobuf.Timestamp date = 3;
-  bool booked = 4;
-}

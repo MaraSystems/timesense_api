@@ -667,3 +667,127 @@ func TestDeleteAppointmentAPI(t *testing.T) {
 		})
 	}
 }
+
+// ============== GetAppointmentSlots ==============
+
+func TestGetAppointmentSlotsAPI(t *testing.T) {
+	testCases := []struct {
+		name    string
+		builder func(store *mockdb.MockStore) *timesensev1.GetAppointmentSlotsRequest
+		checker func(res *timesensev1.GetAppointmentSlotsResponse, err error)
+	}{
+		{
+			name: "success",
+			builder: func(store *mockdb.MockStore) *timesensev1.GetAppointmentSlotsRequest {
+				now := time.Now()
+				id := utils.RandomInt(1, 1000)
+				liveAt := now.Add(24 * time.Hour)
+				expireAt := now.Add(72 * time.Hour)
+
+				cal := db.Calendar{
+					ID:           id,
+					OwnerID:      utils.RandomInt(1, 100),
+					Title:        "Test Calendar",
+					SlotDuration: 30,
+					StartTime:    540, // 9:00 AM
+					StopTime:     600, // 10:00 AM
+					WeekDays:     []int32{0, 1, 2, 3, 4, 5, 6},
+					LiveAt:       liveAt,
+					ExpireAt:     expireAt,
+				}
+
+				apt := db.Appointment{
+					ID:         id,
+					CalendarID: cal.ID,
+					BookerID:   utils.RandomInt(1, 100),
+					Title:      "Test Appointment",
+					StartTime:  540,
+					StopTime:   600,
+					Days:       []int32{0, 1, 2, 3, 4, 5, 6},
+					Recurrence: db.RecurrenceTypeWeekly,
+					LiveAt:     liveAt,
+					ExpireAt:   expireAt,
+				}
+
+				store.EXPECT().GetAppointment(gomock.Any(), apt.ID).
+					Return(apt, nil)
+				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
+					Return(cal, nil)
+
+				return &timesensev1.GetAppointmentSlotsRequest{
+					Id:       apt.ID,
+					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
+					ExpireAt: timestamppb.New(now.Add(72 * time.Hour)),
+				}
+			},
+			checker: func(res *timesensev1.GetAppointmentSlotsResponse, err error) {
+				require.NoError(t, err)
+				require.True(t, res.Success)
+				require.NotNil(t, res.Data)
+			},
+		},
+		{
+			name: "appointment_not_found",
+			builder: func(store *mockdb.MockStore) *timesensev1.GetAppointmentSlotsRequest {
+				now := time.Now()
+				id := utils.RandomInt(1, 1000)
+
+				store.EXPECT().GetAppointment(gomock.Any(), id).
+					Return(db.Appointment{}, sql.ErrNoRows)
+
+				return &timesensev1.GetAppointmentSlotsRequest{
+					Id:       id,
+					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
+					ExpireAt: timestamppb.New(now.Add(48 * time.Hour)),
+				}
+			},
+			checker: func(res *timesensev1.GetAppointmentSlotsResponse, err error) {
+				require.Error(t, err)
+			},
+		},
+		{
+			name: "internal_error",
+			builder: func(store *mockdb.MockStore) *timesensev1.GetAppointmentSlotsRequest {
+				now := time.Now()
+				id := utils.RandomInt(1, 1000)
+
+				store.EXPECT().GetAppointment(gomock.Any(), id).
+					Return(db.Appointment{}, sql.ErrConnDone)
+
+				return &timesensev1.GetAppointmentSlotsRequest{
+					Id:       id,
+					LiveAt:   timestamppb.New(now.Add(24 * time.Hour)),
+					ExpireAt: timestamppb.New(now.Add(48 * time.Hour)),
+				}
+			},
+			checker: func(res *timesensev1.GetAppointmentSlotsResponse, err error) {
+				require.Error(t, err)
+			},
+		},
+	}
+
+	for i := range testCases {
+		tc := testCases[i]
+
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+
+			store := mockdb.NewMockStore(ctrl)
+			req := tc.builder(store)
+
+			config := utils.TestConfig()
+			cache := redis.NewClient(&redis.Options{
+				Addr:     config.CacheSource,
+				Password: "",
+				DB:       0,
+			})
+
+			server, err := TestServer(store, cache)
+			require.NoError(t, err)
+
+			res, err := server.GetAppointmentSlots(context.Background(), req)
+			tc.checker(res, err)
+		})
+	}
+}

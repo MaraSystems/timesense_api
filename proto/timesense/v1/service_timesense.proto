@@ -110,6 +110,11 @@ service TimeSenseService {
     option (google.api.http) = {get: "/v1/appointments/{id}"};
   }
 
+  // Get appointment slots
+  rpc GetAppointmentSlots(GetAppointmentSlotsRequest) returns (GetAppointmentSlotsResponse) {
+    option (google.api.http) = {get: "/v1/appointment/{id}/slots"};
+  }
+
   // List all appointments for a user
   rpc ListAppointments(ListAppointmentsRequest) returns (ListAppointmentsResponse) {
     option (google.api.http) = {get: "/v1/appointments"};

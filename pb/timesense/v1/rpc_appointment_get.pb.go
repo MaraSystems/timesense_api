@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -126,17 +127,145 @@ func (x *GetAppointmentResponse) GetData() *Appointment {
 	return nil
 }
 
+type GetAppointmentSlotsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAppointmentSlotsRequest) Reset() {
+	*x = GetAppointmentSlotsRequest{}
+	mi := &file_timesense_v1_rpc_appointment_get_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAppointmentSlotsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAppointmentSlotsRequest) ProtoMessage() {}
+
+func (x *GetAppointmentSlotsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_timesense_v1_rpc_appointment_get_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAppointmentSlotsRequest.ProtoReflect.Descriptor instead.
+func (*GetAppointmentSlotsRequest) Descriptor() ([]byte, []int) {
+	return file_timesense_v1_rpc_appointment_get_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetAppointmentSlotsRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *GetAppointmentSlotsRequest) GetLiveAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LiveAt
+	}
+	return nil
+}
+
+func (x *GetAppointmentSlotsRequest) GetExpireAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireAt
+	}
+	return nil
+}
+
+type GetAppointmentSlotsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *SlotPage              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAppointmentSlotsResponse) Reset() {
+	*x = GetAppointmentSlotsResponse{}
+	mi := &file_timesense_v1_rpc_appointment_get_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAppointmentSlotsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAppointmentSlotsResponse) ProtoMessage() {}
+
+func (x *GetAppointmentSlotsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_timesense_v1_rpc_appointment_get_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAppointmentSlotsResponse.ProtoReflect.Descriptor instead.
+func (*GetAppointmentSlotsResponse) Descriptor() ([]byte, []int) {
+	return file_timesense_v1_rpc_appointment_get_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetAppointmentSlotsResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *GetAppointmentSlotsResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *GetAppointmentSlotsResponse) GetData() *SlotPage {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 var File_timesense_v1_rpc_appointment_get_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_appointment_get_proto_rawDesc = "" +
 	"\n" +
-	"&timesense/v1/rpc_appointment_get.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1etimesense/v1/appointment.proto\"0\n" +
+	"&timesense/v1/rpc_appointment_get.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\x1a\x17timesense/v1/slot.proto\"0\n" +
 	"\x15GetAppointmentRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"{\n" +
 	"\x16GetAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12-\n" +
-	"\x04data\x18\x03 \x01(\v2\x19.timesense.v1.AppointmentR\x04dataB\xb9\x01\n" +
+	"\x04data\x18\x03 \x01(\v2\x19.timesense.v1.AppointmentR\x04data\"\xb3\x01\n" +
+	"\x1aGetAppointmentSlotsRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12;\n" +
+	"\alive_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\"}\n" +
+	"\x1bGetAppointmentSlotsResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12*\n" +
+	"\x04data\x18\x03 \x01(\v2\x16.timesense.v1.SlotPageR\x04dataB\xb9\x01\n" +
 	"\x10com.timesense.v1B\x16RpcAppointmentGetProtoP\x01Z<github.com/MaraSystems/timesense/pb/timesense/v1;timesensev1\xa2\x02\x03TXX\xaa\x02\fTimesense.V1\xca\x02\fTimesense\\V1\xe2\x02\x18Timesense\\V1\\GPBMetadata\xea\x02\rTimesense::V1b\x06proto3"
 
 var (
@@ -151,19 +280,26 @@ func file_timesense_v1_rpc_appointment_get_proto_rawDescGZIP() []byte {
 	return file_timesense_v1_rpc_appointment_get_proto_rawDescData
 }
 
-var file_timesense_v1_rpc_appointment_get_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_timesense_v1_rpc_appointment_get_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_timesense_v1_rpc_appointment_get_proto_goTypes = []any{
-	(*GetAppointmentRequest)(nil),  // 0: timesense.v1.GetAppointmentRequest
-	(*GetAppointmentResponse)(nil), // 1: timesense.v1.GetAppointmentResponse
-	(*Appointment)(nil),            // 2: timesense.v1.Appointment
+	(*GetAppointmentRequest)(nil),       // 0: timesense.v1.GetAppointmentRequest
+	(*GetAppointmentResponse)(nil),      // 1: timesense.v1.GetAppointmentResponse
+	(*GetAppointmentSlotsRequest)(nil),  // 2: timesense.v1.GetAppointmentSlotsRequest
+	(*GetAppointmentSlotsResponse)(nil), // 3: timesense.v1.GetAppointmentSlotsResponse
+	(*Appointment)(nil),                 // 4: timesense.v1.Appointment
+	(*timestamppb.Timestamp)(nil),       // 5: google.protobuf.Timestamp
+	(*SlotPage)(nil),                    // 6: timesense.v1.SlotPage
 }
 var file_timesense_v1_rpc_appointment_get_proto_depIdxs = []int32{
-	2, // 0: timesense.v1.GetAppointmentResponse.data:type_name -> timesense.v1.Appointment
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	4, // 0: timesense.v1.GetAppointmentResponse.data:type_name -> timesense.v1.Appointment
+	5, // 1: timesense.v1.GetAppointmentSlotsRequest.live_at:type_name -> google.protobuf.Timestamp
+	5, // 2: timesense.v1.GetAppointmentSlotsRequest.expire_at:type_name -> google.protobuf.Timestamp
+	6, // 3: timesense.v1.GetAppointmentSlotsResponse.data:type_name -> timesense.v1.SlotPage
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_timesense_v1_rpc_appointment_get_proto_init() }
@@ -172,13 +308,14 @@ func file_timesense_v1_rpc_appointment_get_proto_init() {
 		return
 	}
 	file_timesense_v1_appointment_proto_init()
+	file_timesense_v1_slot_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_timesense_v1_rpc_appointment_get_proto_rawDesc), len(file_timesense_v1_rpc_appointment_get_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

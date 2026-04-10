@@ -14,6 +14,10 @@ func (s *Server) GetAppointment(ctx context.Context, req *timesensev1.GetAppoint
 	return s.appointmentHandler.GetAppointmentService(ctx, req)
 }
 
+func (s *Server) GetAppointmentSlots(ctx context.Context, req *timesensev1.GetAppointmentSlotsRequest) (*timesensev1.GetAppointmentSlotsResponse, error) {
+	return s.appointmentHandler.GetAppointmentSlotsService(ctx, req)
+}
+
 func (s *Server) ListAppointments(ctx context.Context, req *timesensev1.ListAppointmentsRequest) (*timesensev1.ListAppointmentsResponse, error) {
 	return s.appointmentHandler.ListAppointmentsService(ctx, req)
 }

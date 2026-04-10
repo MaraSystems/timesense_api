@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package timesense.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MaraSystems/timesense/pb;pb";
+
+message Slot {
+  int32 start_time = 1;
+  int32 stop_time = 2;
+  google.protobuf.Timestamp date = 3;
+  bool booked = 4;
+}
+
+message SlotPage {
+  repeated Slot data = 1;
+  bool next = 2;
+}

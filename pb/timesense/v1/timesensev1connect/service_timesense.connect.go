@@ -73,6 +73,9 @@ const (
 	// TimeSenseServiceGetAppointmentProcedure is the fully-qualified name of the TimeSenseService's
 	// GetAppointment RPC.
 	TimeSenseServiceGetAppointmentProcedure = "/timesense.v1.TimeSenseService/GetAppointment"
+	// TimeSenseServiceGetAppointmentSlotsProcedure is the fully-qualified name of the
+	// TimeSenseService's GetAppointmentSlots RPC.
+	TimeSenseServiceGetAppointmentSlotsProcedure = "/timesense.v1.TimeSenseService/GetAppointmentSlots"
 	// TimeSenseServiceListAppointmentsProcedure is the fully-qualified name of the TimeSenseService's
 	// ListAppointments RPC.
 	TimeSenseServiceListAppointmentsProcedure = "/timesense.v1.TimeSenseService/ListAppointments"
@@ -111,6 +114,8 @@ type TimeSenseServiceClient interface {
 	UpdateAppointment(context.Context, *v1.UpdateAppointmentRequest) (*v1.UpdateAppointmentResponse, error)
 	// Get an appointment by ID
 	GetAppointment(context.Context, *v1.GetAppointmentRequest) (*v1.GetAppointmentResponse, error)
+	// Get appointment slots
+	GetAppointmentSlots(context.Context, *v1.GetAppointmentSlotsRequest) (*v1.GetAppointmentSlotsResponse, error)
 	// List all appointments for a user
 	ListAppointments(context.Context, *v1.ListAppointmentsRequest) (*v1.ListAppointmentsResponse, error)
 	// Delete an appointment by ID
@@ -212,6 +217,12 @@ func NewTimeSenseServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(timeSenseServiceMethods.ByName("GetAppointment")),
 			connect.WithClientOptions(opts...),
 		),
+		getAppointmentSlots: connect.NewClient[v1.GetAppointmentSlotsRequest, v1.GetAppointmentSlotsResponse](
+			httpClient,
+			baseURL+TimeSenseServiceGetAppointmentSlotsProcedure,
+			connect.WithSchema(timeSenseServiceMethods.ByName("GetAppointmentSlots")),
+			connect.WithClientOptions(opts...),
+		),
 		listAppointments: connect.NewClient[v1.ListAppointmentsRequest, v1.ListAppointmentsResponse](
 			httpClient,
 			baseURL+TimeSenseServiceListAppointmentsProcedure,
@@ -243,6 +254,7 @@ type timeSenseServiceClient struct {
 	createAppointment    *connect.Client[v1.CreateAppointmentRequest, v1.CreateAppointmentResponse]
 	updateAppointment    *connect.Client[v1.UpdateAppointmentRequest, v1.UpdateAppointmentResponse]
 	getAppointment       *connect.Client[v1.GetAppointmentRequest, v1.GetAppointmentResponse]
+	getAppointmentSlots  *connect.Client[v1.GetAppointmentSlotsRequest, v1.GetAppointmentSlotsResponse]
 	listAppointments     *connect.Client[v1.ListAppointmentsRequest, v1.ListAppointmentsResponse]
 	deleteAppointment    *connect.Client[v1.DeleteAppointmentRequest, v1.DeleteAppointmentResponse]
 }
@@ -373,6 +385,15 @@ func (c *timeSenseServiceClient) GetAppointment(ctx context.Context, req *v1.Get
 	return nil, err
 }
 
+// GetAppointmentSlots calls timesense.v1.TimeSenseService.GetAppointmentSlots.
+func (c *timeSenseServiceClient) GetAppointmentSlots(ctx context.Context, req *v1.GetAppointmentSlotsRequest) (*v1.GetAppointmentSlotsResponse, error) {
+	response, err := c.getAppointmentSlots.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // ListAppointments calls timesense.v1.TimeSenseService.ListAppointments.
 func (c *timeSenseServiceClient) ListAppointments(ctx context.Context, req *v1.ListAppointmentsRequest) (*v1.ListAppointmentsResponse, error) {
 	response, err := c.listAppointments.CallUnary(ctx, connect.NewRequest(req))
@@ -421,6 +442,8 @@ type TimeSenseServiceHandler interface {
 	UpdateAppointment(context.Context, *v1.UpdateAppointmentRequest) (*v1.UpdateAppointmentResponse, error)
 	// Get an appointment by ID
 	GetAppointment(context.Context, *v1.GetAppointmentRequest) (*v1.GetAppointmentResponse, error)
+	// Get appointment slots
+	GetAppointmentSlots(context.Context, *v1.GetAppointmentSlotsRequest) (*v1.GetAppointmentSlotsResponse, error)
 	// List all appointments for a user
 	ListAppointments(context.Context, *v1.ListAppointmentsRequest) (*v1.ListAppointmentsResponse, error)
 	// Delete an appointment by ID
@@ -518,6 +541,12 @@ func NewTimeSenseServiceHandler(svc TimeSenseServiceHandler, opts ...connect.Han
 		connect.WithSchema(timeSenseServiceMethods.ByName("GetAppointment")),
 		connect.WithHandlerOptions(opts...),
 	)
+	timeSenseServiceGetAppointmentSlotsHandler := connect.NewUnaryHandlerSimple(
+		TimeSenseServiceGetAppointmentSlotsProcedure,
+		svc.GetAppointmentSlots,
+		connect.WithSchema(timeSenseServiceMethods.ByName("GetAppointmentSlots")),
+		connect.WithHandlerOptions(opts...),
+	)
 	timeSenseServiceListAppointmentsHandler := connect.NewUnaryHandlerSimple(
 		TimeSenseServiceListAppointmentsProcedure,
 		svc.ListAppointments,
@@ -560,6 +589,8 @@ func NewTimeSenseServiceHandler(svc TimeSenseServiceHandler, opts ...connect.Han
 			timeSenseServiceUpdateAppointmentHandler.ServeHTTP(w, r)
 		case TimeSenseServiceGetAppointmentProcedure:
 			timeSenseServiceGetAppointmentHandler.ServeHTTP(w, r)
+		case TimeSenseServiceGetAppointmentSlotsProcedure:
+			timeSenseServiceGetAppointmentSlotsHandler.ServeHTTP(w, r)
 		case TimeSenseServiceListAppointmentsProcedure:
 			timeSenseServiceListAppointmentsHandler.ServeHTTP(w, r)
 		case TimeSenseServiceDeleteAppointmentProcedure:
@@ -627,6 +658,10 @@ func (UnimplementedTimeSenseServiceHandler) UpdateAppointment(context.Context, *
 
 func (UnimplementedTimeSenseServiceHandler) GetAppointment(context.Context, *v1.GetAppointmentRequest) (*v1.GetAppointmentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("timesense.v1.TimeSenseService.GetAppointment is not implemented"))
+}
+
+func (UnimplementedTimeSenseServiceHandler) GetAppointmentSlots(context.Context, *v1.GetAppointmentSlotsRequest) (*v1.GetAppointmentSlotsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("timesense.v1.TimeSenseService.GetAppointmentSlots is not implemented"))
 }
 
 func (UnimplementedTimeSenseServiceHandler) ListAppointments(context.Context, *v1.ListAppointmentsRequest) (*v1.ListAppointmentsResponse, error) {

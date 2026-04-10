@@ -61,7 +61,7 @@ func (h *Handler) GetCalendarSlotsService(ctx context.Context, req *timesensev1.
 
 	return &timesensev1.GetCalendarSlotsResponse{
 		Success: true,
-		Data: &timesensev1.CalendarSlotPage{
+		Data: &timesensev1.SlotPage{
 			Data: occurrences,
 			Next: next.Before(calendar.ExpireAt),
 		},

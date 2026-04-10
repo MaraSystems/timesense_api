@@ -5,6 +5,7 @@ package timesense.v1;
 import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
 import "timesense/v1/calendar.proto";
+import "timesense/v1/slot.proto";
 
 option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
@@ -24,13 +25,8 @@ message GetCalendarSlotsRequest {
   google.protobuf.Timestamp expire_at = 3 [(buf.validate.field).required = true];
 }
 
-message CalendarSlotPage {
-  repeated CalendarSlot data = 1;
-  bool next = 2;
-}
-
 message GetCalendarSlotsResponse {
   bool success = 1;
   string message = 2;
-  CalendarSlotPage data = 3;
+  SlotPage data = 3;
 }

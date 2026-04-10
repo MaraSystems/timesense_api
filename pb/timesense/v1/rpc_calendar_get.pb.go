@@ -187,70 +187,18 @@ func (x *GetCalendarSlotsRequest) GetExpireAt() *timestamppb.Timestamp {
 	return nil
 }
 
-type CalendarSlotPage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Data          []*CalendarSlot        `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
-	Next          bool                   `protobuf:"varint,2,opt,name=next,proto3" json:"next,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CalendarSlotPage) Reset() {
-	*x = CalendarSlotPage{}
-	mi := &file_timesense_v1_rpc_calendar_get_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CalendarSlotPage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CalendarSlotPage) ProtoMessage() {}
-
-func (x *CalendarSlotPage) ProtoReflect() protoreflect.Message {
-	mi := &file_timesense_v1_rpc_calendar_get_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CalendarSlotPage.ProtoReflect.Descriptor instead.
-func (*CalendarSlotPage) Descriptor() ([]byte, []int) {
-	return file_timesense_v1_rpc_calendar_get_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *CalendarSlotPage) GetData() []*CalendarSlot {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-func (x *CalendarSlotPage) GetNext() bool {
-	if x != nil {
-		return x.Next
-	}
-	return false
-}
-
 type GetCalendarSlotsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Data          *CalendarSlotPage      `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *SlotPage              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetCalendarSlotsResponse) Reset() {
 	*x = GetCalendarSlotsResponse{}
-	mi := &file_timesense_v1_rpc_calendar_get_proto_msgTypes[4]
+	mi := &file_timesense_v1_rpc_calendar_get_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -262,7 +210,7 @@ func (x *GetCalendarSlotsResponse) String() string {
 func (*GetCalendarSlotsResponse) ProtoMessage() {}
 
 func (x *GetCalendarSlotsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_timesense_v1_rpc_calendar_get_proto_msgTypes[4]
+	mi := &file_timesense_v1_rpc_calendar_get_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -275,7 +223,7 @@ func (x *GetCalendarSlotsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCalendarSlotsResponse.ProtoReflect.Descriptor instead.
 func (*GetCalendarSlotsResponse) Descriptor() ([]byte, []int) {
-	return file_timesense_v1_rpc_calendar_get_proto_rawDescGZIP(), []int{4}
+	return file_timesense_v1_rpc_calendar_get_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetCalendarSlotsResponse) GetSuccess() bool {
@@ -292,7 +240,7 @@ func (x *GetCalendarSlotsResponse) GetMessage() string {
 	return ""
 }
 
-func (x *GetCalendarSlotsResponse) GetData() *CalendarSlotPage {
+func (x *GetCalendarSlotsResponse) GetData() *SlotPage {
 	if x != nil {
 		return x.Data
 	}
@@ -303,7 +251,7 @@ var File_timesense_v1_rpc_calendar_get_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_calendar_get_proto_rawDesc = "" +
 	"\n" +
-	"#timesense/v1/rpc_calendar_get.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btimesense/v1/calendar.proto\"-\n" +
+	"#timesense/v1/rpc_calendar_get.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btimesense/v1/calendar.proto\x1a\x17timesense/v1/slot.proto\"-\n" +
 	"\x12GetCalendarRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"u\n" +
 	"\x13GetCalendarResponse\x12\x18\n" +
@@ -313,14 +261,11 @@ const file_timesense_v1_rpc_calendar_get_proto_rawDesc = "" +
 	"\x17GetCalendarSlotsRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12;\n" +
 	"\alive_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
-	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\"V\n" +
-	"\x10CalendarSlotPage\x12.\n" +
-	"\x04data\x18\x01 \x03(\v2\x1a.timesense.v1.CalendarSlotR\x04data\x12\x12\n" +
-	"\x04next\x18\x02 \x01(\bR\x04next\"\x82\x01\n" +
+	"\texpire_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt\"z\n" +
 	"\x18GetCalendarSlotsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x122\n" +
-	"\x04data\x18\x03 \x01(\v2\x1e.timesense.v1.CalendarSlotPageR\x04dataB\xb6\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12*\n" +
+	"\x04data\x18\x03 \x01(\v2\x16.timesense.v1.SlotPageR\x04dataB\xb6\x01\n" +
 	"\x10com.timesense.v1B\x13RpcCalendarGetProtoP\x01Z<github.com/MaraSystems/timesense/pb/timesense/v1;timesensev1\xa2\x02\x03TXX\xaa\x02\fTimesense.V1\xca\x02\fTimesense\\V1\xe2\x02\x18Timesense\\V1\\GPBMetadata\xea\x02\rTimesense::V1b\x06proto3"
 
 var (
@@ -335,28 +280,26 @@ func file_timesense_v1_rpc_calendar_get_proto_rawDescGZIP() []byte {
 	return file_timesense_v1_rpc_calendar_get_proto_rawDescData
 }
 
-var file_timesense_v1_rpc_calendar_get_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_timesense_v1_rpc_calendar_get_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_timesense_v1_rpc_calendar_get_proto_goTypes = []any{
 	(*GetCalendarRequest)(nil),       // 0: timesense.v1.GetCalendarRequest
 	(*GetCalendarResponse)(nil),      // 1: timesense.v1.GetCalendarResponse
 	(*GetCalendarSlotsRequest)(nil),  // 2: timesense.v1.GetCalendarSlotsRequest
-	(*CalendarSlotPage)(nil),         // 3: timesense.v1.CalendarSlotPage
-	(*GetCalendarSlotsResponse)(nil), // 4: timesense.v1.GetCalendarSlotsResponse
-	(*Calendar)(nil),                 // 5: timesense.v1.Calendar
-	(*timestamppb.Timestamp)(nil),    // 6: google.protobuf.Timestamp
-	(*CalendarSlot)(nil),             // 7: timesense.v1.CalendarSlot
+	(*GetCalendarSlotsResponse)(nil), // 3: timesense.v1.GetCalendarSlotsResponse
+	(*Calendar)(nil),                 // 4: timesense.v1.Calendar
+	(*timestamppb.Timestamp)(nil),    // 5: google.protobuf.Timestamp
+	(*SlotPage)(nil),                 // 6: timesense.v1.SlotPage
 }
 var file_timesense_v1_rpc_calendar_get_proto_depIdxs = []int32{
-	5, // 0: timesense.v1.GetCalendarResponse.data:type_name -> timesense.v1.Calendar
-	6, // 1: timesense.v1.GetCalendarSlotsRequest.live_at:type_name -> google.protobuf.Timestamp
-	6, // 2: timesense.v1.GetCalendarSlotsRequest.expire_at:type_name -> google.protobuf.Timestamp
-	7, // 3: timesense.v1.CalendarSlotPage.data:type_name -> timesense.v1.CalendarSlot
-	3, // 4: timesense.v1.GetCalendarSlotsResponse.data:type_name -> timesense.v1.CalendarSlotPage
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	4, // 0: timesense.v1.GetCalendarResponse.data:type_name -> timesense.v1.Calendar
+	5, // 1: timesense.v1.GetCalendarSlotsRequest.live_at:type_name -> google.protobuf.Timestamp
+	5, // 2: timesense.v1.GetCalendarSlotsRequest.expire_at:type_name -> google.protobuf.Timestamp
+	6, // 3: timesense.v1.GetCalendarSlotsResponse.data:type_name -> timesense.v1.SlotPage
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_timesense_v1_rpc_calendar_get_proto_init() }
@@ -365,13 +308,14 @@ func file_timesense_v1_rpc_calendar_get_proto_init() {
 		return
 	}
 	file_timesense_v1_calendar_proto_init()
+	file_timesense_v1_slot_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_timesense_v1_rpc_calendar_get_proto_rawDesc), len(file_timesense_v1_rpc_calendar_get_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

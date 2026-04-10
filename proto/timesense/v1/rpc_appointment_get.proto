@@ -3,7 +3,9 @@ syntax = "proto3";
 package timesense.v1;
 
 import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
 import "timesense/v1/appointment.proto";
+import "timesense/v1/slot.proto";
 
 option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
@@ -15,4 +17,16 @@ message GetAppointmentResponse {
   bool success = 1;
   string message = 2;
   Appointment data = 3;
+}
+
+message GetAppointmentSlotsRequest {
+  int64 id = 1 [(buf.validate.field).int64.gt = 0];
+  google.protobuf.Timestamp live_at = 2 [(buf.validate.field).required = true];
+  google.protobuf.Timestamp expire_at = 3 [(buf.validate.field).required = true];
+}
+
+message GetAppointmentSlotsResponse {
+  bool success = 1;
+  string message = 2;
+  SlotPage data = 3;
 }
