@@ -11,7 +11,7 @@ import (
 )
 
 func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.ListCalendarsRequest) (*timesensev1.ListCalendarsResponse, error) {
-	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
 	if err != nil {
 		return nil, status.Error(
 			codes.Unauthenticated,
@@ -22,7 +22,7 @@ func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.List
 	arg := db.ListCalendarsParams{
 		OwnerID: user.ID,
 		Limit:   req.Limit + 1,
-		Offset:  req.Offset * req.Limit,
+		Offset:  req.Offset,
 	}
 
 	calendars, err := h.store.ListCalendars(ctx, arg)
@@ -31,10 +31,9 @@ func (h *Handler) ListCalendarService(ctx context.Context, req *timesensev1.List
 	}
 
 	calendarResponse := []*timesensev1.Calendar{}
-	next := false
+	next := len(calendars) > int(req.Limit)
 	for i, c := range calendars {
-		if i > int(req.Limit) {
-			next = true
+		if i == int(req.Limit) {
 			break
 		}
 		calendarResponse = append(calendarResponse, PBResponse(c))

@@ -30,7 +30,7 @@ func checkOverlap(ctx context.Context, store db.Store, arg db.ListCalendarsWithi
 }
 
 func (h *Handler) CreateCalendarService(ctx context.Context, req *timesensev1.CreateCalendarRequest) (*timesensev1.CreateCalendarResponse, error) {
-	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
 	if err != nil {
 		return nil, status.Error(
 			codes.Unauthenticated,

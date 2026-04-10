@@ -11,7 +11,7 @@ import (
 )
 
 func (h *Handler) DeleteCalendarService(ctx context.Context, req *timesensev1.DeleteCalendarRequest) (*timesensev1.DeleteCalendarResponse, error) {
-	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
 	if err != nil {
 		return nil, status.Error(
 			codes.Unauthenticated,

@@ -46,7 +46,7 @@ func NewAuthInterceptor(tokenMaker *utils.TokenMaker, public map[string]bool) co
 	}
 }
 
-func PayloadFromContext(ctx context.Context, store db.Store, cache *redis.Client) (*db.User, error) {
+func UserFromContext(ctx context.Context, store db.Store, cache *redis.Client) (*db.User, error) {
 	payload, ok := ctx.Value(AuthKey).(*utils.TokenPayload)
 	if !ok {
 		return nil, status.Error(

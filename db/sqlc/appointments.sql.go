@@ -112,20 +112,32 @@ func (q *Queries) GetAppointment(ctx context.Context, id int64) (Appointment, er
 
 const listAppointments = `-- name: ListAppointments :many
 SELECT id, calendar_id, booker_id, title, start_time, stop_time, days, recurrence, months, live_at, expire_at, updated_at, created_at FROM appointments
-WHERE calendar_id = $1
+WHERE calendar_id = COALESCE($1::bigint, calendar_id)
+AND booker_id = COALESCE($2::bigint, booker_id)
+AND (live_at <= COALESCE($3::date, live_at) OR expire_at >= COALESCE($4::date, expire_at))
 ORDER BY id
-LIMIT $2
-OFFSET $3
+LIMIT $6
+OFFSET $5
 `
 
 type ListAppointmentsParams struct {
-	CalendarID int64 `json:"calendar_id"`
-	Limit      int32 `json:"limit"`
-	Offset     int32 `json:"offset"`
+	CalendarID int64     `json:"calendar_id"`
+	BookerID   int64     `json:"booker_id"`
+	LiveAt     time.Time `json:"live_at"`
+	ExpireAt   time.Time `json:"expire_at"`
+	PageOffset int32     `json:"page_offset"`
+	PageSize   int32     `json:"page_size"`
 }
 
 func (q *Queries) ListAppointments(ctx context.Context, arg ListAppointmentsParams) ([]Appointment, error) {
-	rows, err := q.db.QueryContext(ctx, listAppointments, arg.CalendarID, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listAppointments,
+		arg.CalendarID,
+		arg.BookerID,
+		arg.LiveAt,
+		arg.ExpireAt,
+		arg.PageOffset,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}

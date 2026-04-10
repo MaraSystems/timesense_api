@@ -43,7 +43,7 @@ func DBUpdate(req *timesensev1.UpdateCalendarRequest) db.UpdateCalendarParams {
 }
 
 func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.UpdateCalendarRequest) (*timesensev1.UpdateCalendarResponse, error) {
-	user, err := interceptors.PayloadFromContext(ctx, h.store, h.cache)
+	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
 	if err != nil {
 		return nil, status.Error(
 			codes.Unauthenticated,
@@ -104,7 +104,11 @@ func (h *Handler) UpdateCalendarService(ctx context.Context, req *timesensev1.Up
 	arg := DBUpdate(req)
 	arg.OwnerID = user.ID
 
-	updatedCalendar, err := h.store.UpdateCalendar(ctx, arg)
+	var updatedCalendar db.Calendar
+	err = h.store.ExecuteTx(ctx, func(q *db.Queries) error {
+		updatedCalendar, err = h.store.UpdateCalendar(ctx, arg)
+		return err
+	})
 	if err != nil {
 		return nil, fmt.Errorf("internal server error: %w", err)
 	}

@@ -9,14 +9,15 @@ import "timesense/v1/appointment.proto";
 option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
 message ListAppointmentsRequest {
-  int64 calendar_id = 1 [(buf.validate.field).int64.gt = 0];
-  int32 limit = 2 [(buf.validate.field).int32 = {
+  int32 limit = 1 [(buf.validate.field).int32 = {
     gte: 1
     lte: 100
   }];
-  int32 offset = 3 [(buf.validate.field).int32.gte = 0];
-  google.protobuf.Timestamp live_at = 4 [(buf.validate.field).required = true];
-  google.protobuf.Timestamp expire_at = 5 [(buf.validate.field).required = true];
+  int32 offset = 2 [(buf.validate.field).int32.gte = 0];
+  optional google.protobuf.Timestamp live_at = 3 [(buf.validate.field).required = true];
+  optional google.protobuf.Timestamp expire_at = 4 [(buf.validate.field).required = true];
+  optional int64 calendar_id = 5 [(buf.validate.field).int64.gt = 0];
+  optional int64 booker_id = 6 [(buf.validate.field).int64.gt = 0];
 
   option (buf.validate.message).cel = {
     id: "expire_at_after_live_at"

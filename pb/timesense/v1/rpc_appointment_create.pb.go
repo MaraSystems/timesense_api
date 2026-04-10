@@ -26,15 +26,14 @@ const (
 type CreateAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CalendarId    int64                  `protobuf:"varint,1,opt,name=calendar_id,json=calendarId,proto3" json:"calendar_id,omitempty"`
-	BookerId      int64                  `protobuf:"varint,2,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
-	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	StartTime     int32                  `protobuf:"varint,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	StopTime      int32                  `protobuf:"varint,5,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
-	Days          *Days                  `protobuf:"bytes,6,opt,name=days,proto3" json:"days,omitempty"`
-	Recurrence    Recurrence             `protobuf:"varint,7,opt,name=recurrence,proto3,enum=timesense.v1.Recurrence" json:"recurrence,omitempty"`
-	Months        *Months                `protobuf:"bytes,8,opt,name=months,proto3" json:"months,omitempty"`
-	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
-	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	StartTime     int32                  `protobuf:"varint,3,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StopTime      int32                  `protobuf:"varint,4,opt,name=stop_time,json=stopTime,proto3" json:"stop_time,omitempty"`
+	Days          *Days                  `protobuf:"bytes,5,opt,name=days,proto3" json:"days,omitempty"`
+	Recurrence    Recurrence             `protobuf:"varint,6,opt,name=recurrence,proto3,enum=timesense.v1.Recurrence" json:"recurrence,omitempty"`
+	Months        *Months                `protobuf:"bytes,7,opt,name=months,proto3" json:"months,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -72,13 +71,6 @@ func (*CreateAppointmentRequest) Descriptor() ([]byte, []int) {
 func (x *CreateAppointmentRequest) GetCalendarId() int64 {
 	if x != nil {
 		return x.CalendarId
-	}
-	return 0
-}
-
-func (x *CreateAppointmentRequest) GetBookerId() int64 {
-	if x != nil {
-		return x.BookerId
 	}
 	return 0
 }
@@ -203,25 +195,23 @@ var File_timesense_v1_rpc_appointment_create_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_appointment_create_proto_rawDesc = "" +
 	"\n" +
-	")timesense/v1/rpc_appointment_create.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xb3\x05\n" +
+	")timesense/v1/rpc_appointment_create.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\x8d\x05\n" +
 	"\x18CreateAppointmentRequest\x12(\n" +
 	"\vcalendar_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
-	"calendarId\x12$\n" +
-	"\tbooker_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bbookerId\x12\x1d\n" +
-	"\x05title\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12)\n" +
+	"calendarId\x12\x1d\n" +
+	"\x05title\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x03R\x05title\x12)\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\x05B\n" +
+	"start_time\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\tstartTime\x12'\n" +
-	"\tstop_time\x18\x05 \x01(\x05B\n" +
+	"\tstop_time\x18\x04 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00R\bstopTime\x12&\n" +
-	"\x04days\x18\x06 \x01(\v2\x12.timesense.v1.DaysR\x04days\x128\n" +
+	"\x04days\x18\x05 \x01(\v2\x12.timesense.v1.DaysR\x04days\x128\n" +
 	"\n" +
-	"recurrence\x18\a \x01(\x0e2\x18.timesense.v1.RecurrenceR\n" +
+	"recurrence\x18\x06 \x01(\x0e2\x18.timesense.v1.RecurrenceR\n" +
 	"recurrence\x12,\n" +
-	"\x06months\x18\b \x01(\v2\x14.timesense.v1.MonthsR\x06months\x12=\n" +
-	"\alive_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\x06liveAt\x12?\n" +
-	"\texpire_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
+	"\x06months\x18\a \x01(\v2\x14.timesense.v1.MonthsR\x06months\x12=\n" +
+	"\alive_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\x06liveAt\x12?\n" +
+	"\texpire_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt:\xc3\x01\xbaH\xbf\x01\x1ab\n" +
 	"\x1astop_time_after_start_time\x12\"stop_time must be after start_time\x1a this.stop_time > this.start_time\x1aY\n" +
 	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"~\n" +
 	"\x19CreateAppointmentResponse\x12\x18\n" +

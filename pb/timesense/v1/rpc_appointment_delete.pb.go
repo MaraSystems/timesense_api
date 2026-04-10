@@ -25,7 +25,6 @@ const (
 type DeleteAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	BookerId      int64                  `protobuf:"varint,2,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -63,13 +62,6 @@ func (*DeleteAppointmentRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteAppointmentRequest) GetId() int64 {
 	if x != nil {
 		return x.Id
-	}
-	return 0
-}
-
-func (x *DeleteAppointmentRequest) GetBookerId() int64 {
-	if x != nil {
-		return x.BookerId
 	}
 	return 0
 }
@@ -130,10 +122,9 @@ var File_timesense_v1_rpc_appointment_delete_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_appointment_delete_proto_rawDesc = "" +
 	"\n" +
-	")timesense/v1/rpc_appointment_delete.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\"Y\n" +
+	")timesense/v1/rpc_appointment_delete.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\"3\n" +
 	"\x18DeleteAppointmentRequest\x12\x17\n" +
-	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12$\n" +
-	"\tbooker_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bbookerId\"O\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"O\n" +
 	"\x19DeleteAppointmentResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessageB\xbc\x01\n" +

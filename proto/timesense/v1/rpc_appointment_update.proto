@@ -10,7 +10,7 @@ option go_package = "github.com/MaraSystems/timesense/pb;pb";
 
 message UpdateAppointmentRequest {
   int64 id = 1 [(buf.validate.field).int64.gt = 0];
-  optional string title = 2[(buf.validate.field).string.min_len = 3];
+  optional string title = 2 [(buf.validate.field).string.min_len = 3];
   optional int32 start_time = 3 [(buf.validate.field).int32 = {
     gte: 0
     lte: 1440

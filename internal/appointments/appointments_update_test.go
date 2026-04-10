@@ -15,17 +15,19 @@ import (
 	"github.com/go-openapi/testify/v2/require"
 	"github.com/golang/mock/gomock"
 	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func TestUpdateAppointment(t *testing.T) {
 	testCases := []struct {
 		name    string
-		builder func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest
+		builder func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest)
 		checker func(res *timesensev1.UpdateAppointmentResponse, err error)
 	}{
 		{
 			name: "success_update_title",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -49,7 +51,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         1,
 					CalendarID: cal.ID,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Old Title",
 					StartTime:  540,
 					StopTime:   600,
@@ -63,6 +65,8 @@ func TestUpdateAppointment(t *testing.T) {
 
 				newTitle := "Updated Title"
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -85,9 +89,8 @@ func TestUpdateAppointment(t *testing.T) {
 						UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 					}, nil)
 
-				return &timesensev1.UpdateAppointmentRequest{
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
 					Id:       appointment.ID,
-					BookerId: appointment.BookerID,
 					Title:    &newTitle,
 				}
 			},
@@ -100,7 +103,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "success_update_time",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -124,7 +127,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         2,
 					CalendarID: cal.ID,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -136,9 +139,11 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
-				newStartTime := int32(600) // 10:00 AM
-				newStopTime := int32(660)  // 11:00 AM
+				newStartTime := int32(600)
+				newStopTime := int32(660)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -161,9 +166,8 @@ func TestUpdateAppointment(t *testing.T) {
 						UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 					}, nil)
 
-				return &timesensev1.UpdateAppointmentRequest{
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
 					Id:        appointment.ID,
-					BookerId:  appointment.BookerID,
 					StartTime: &newStartTime,
 					StopTime:  &newStopTime,
 				}
@@ -176,18 +180,20 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "appointment_not_found",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				appointmentId := int64(999)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointmentId).
 					Return(db.Appointment{}, sql.ErrNoRows)
 
-				return &timesensev1.UpdateAppointmentRequest{
-					Id:       appointmentId,
-					BookerId: 1,
-					Title:    strPtr("Updated Title"),
+				newTitle := "Updated Title"
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
+					Id:    appointmentId,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
@@ -196,8 +202,8 @@ func TestUpdateAppointment(t *testing.T) {
 			},
 		},
 		{
-			name: "unauthorized_booker",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			name: "permission_denied_wrong_booker",
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -207,7 +213,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         3,
 					CalendarID: 1,
-					BookerID:   1, // Original booker
+					BookerID:   999, // Different booker
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -219,23 +225,27 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 
-				return &timesensev1.UpdateAppointmentRequest{
-					Id:       appointment.ID,
-					BookerId: 2, // Different booker
-					Title:    strPtr("Updated Title"),
+				newTitle := "Updated Title"
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
+					Id:    appointment.ID,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
-				require.True(t, strings.Contains(err.Error(), "not authorized"))
+				st, ok := status.FromError(err)
+				require.True(t, ok)
+				require.Equal(t, codes.PermissionDenied, st.Code())
 			},
 		},
 		{
 			name: "invalid_weekly_days_more_than_7",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -259,7 +269,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         4,
 					CalendarID: cal.ID,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -271,6 +281,8 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -278,10 +290,9 @@ func TestUpdateAppointment(t *testing.T) {
 
 				recurrence := timesensev1.Recurrence_RECURRENCE_WEEKLY
 
-				return &timesensev1.UpdateAppointmentRequest{
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
 					Id:         appointment.ID,
-					BookerId:   appointment.BookerID,
-					Days:       &timesensev1.Days{Values: []int32{0, 1, 2, 3, 4, 5, 6, 0}}, // 8 days
+					Days:       &timesensev1.Days{Values: []int32{0, 1, 2, 3, 4, 5, 6, 0}},
 					Recurrence: &recurrence,
 				}
 			},
@@ -293,7 +304,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "invalid_weekly_days_value_greater_than_6",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -317,7 +328,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         5,
 					CalendarID: cal.ID,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -329,6 +340,8 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -336,10 +349,9 @@ func TestUpdateAppointment(t *testing.T) {
 
 				recurrence := timesensev1.Recurrence_RECURRENCE_WEEKLY
 
-				return &timesensev1.UpdateAppointmentRequest{
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
 					Id:         appointment.ID,
-					BookerId:   appointment.BookerID,
-					Days:       &timesensev1.Days{Values: []int32{7}}, // Day 7 is invalid
+					Days:       &timesensev1.Days{Values: []int32{7}},
 					Recurrence: &recurrence,
 				}
 			},
@@ -351,7 +363,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "calendar_not_found",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -361,7 +373,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         6,
 					CalendarID: 999,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -373,15 +385,17 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), appointment.CalendarID).
 					Return(db.Calendar{}, sql.ErrNoRows)
 
-				return &timesensev1.UpdateAppointmentRequest{
-					Id:       appointment.ID,
-					BookerId: appointment.BookerID,
-					Title:    strPtr("Updated Title"),
+				newTitle := "Updated Title"
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
+					Id:    appointment.ID,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
@@ -391,7 +405,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "appointment_time_outside_calendar_range",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -405,8 +419,8 @@ func TestUpdateAppointment(t *testing.T) {
 					SlotDuration: 30,
 					LiveAt:       liveAt,
 					ExpireAt:     expireAt,
-					StartTime:    540,  // 9:00 AM
-					StopTime:     1020, // 5:00 PM
+					StartTime:    540,
+					StopTime:     1020,
 					WeekDays:     []int32{1, 2, 3, 4, 5},
 					CreatedAt:    sql.NullTime{Time: now, Valid: true},
 					UpdatedAt:    sql.NullTime{Time: now, Valid: true},
@@ -415,7 +429,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         7,
 					CalendarID: cal.ID,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -427,17 +441,18 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
 					Return(cal, nil)
 
-				newStartTime := int32(480) // 8:00 AM - before calendar start time
+				newStartTime := int32(480)
 				newStopTime := int32(540)
 
-				return &timesensev1.UpdateAppointmentRequest{
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
 					Id:        appointment.ID,
-					BookerId:  appointment.BookerID,
 					StartTime: &newStartTime,
 					StopTime:  &newStopTime,
 				}
@@ -449,18 +464,20 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "internal_error_get_appointment",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				appointmentId := int64(8)
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointmentId).
 					Return(db.Appointment{}, sql.ErrConnDone)
 
-				return &timesensev1.UpdateAppointmentRequest{
-					Id:       appointmentId,
-					BookerId: 1,
-					Title:    strPtr("Updated Title"),
+				newTitle := "Updated Title"
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
+					Id:    appointmentId,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
@@ -470,7 +487,7 @@ func TestUpdateAppointment(t *testing.T) {
 		},
 		{
 			name: "internal_error_update_appointment",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
 				now := time.Now()
@@ -494,7 +511,7 @@ func TestUpdateAppointment(t *testing.T) {
 				appointment := db.Appointment{
 					ID:         10,
 					CalendarID: cal.ID,
-					BookerID:   1,
+					BookerID:   user.ID,
 					Title:      "Test Appointment",
 					StartTime:  540,
 					StopTime:   600,
@@ -506,6 +523,8 @@ func TestUpdateAppointment(t *testing.T) {
 					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
 				}
 
+				store.EXPECT().GetUserByEmail(gomock.Any(), user.Email).
+					Return(user, nil)
 				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
 					Return(appointment, nil)
 				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
@@ -516,11 +535,9 @@ func TestUpdateAppointment(t *testing.T) {
 					Return(db.Appointment{}, sql.ErrConnDone)
 
 				newTitle := "Updated Title"
-
-				return &timesensev1.UpdateAppointmentRequest{
-					Id:       appointment.ID,
-					BookerId: appointment.BookerID,
-					Title:    &newTitle,
+				return authContextAppointment(context.Background(), user), &timesensev1.UpdateAppointmentRequest{
+					Id:    appointment.ID,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
@@ -529,61 +546,21 @@ func TestUpdateAppointment(t *testing.T) {
 			},
 		},
 		{
-			name: "internal_error_list_appointments",
-			builder: func(store *mockdb.MockStore, cache *redis.Client) *timesensev1.UpdateAppointmentRequest {
+			name: "unauthorized_no_token",
+			builder: func(store *mockdb.MockStore, cache *redis.Client, user db.User) (context.Context, *timesensev1.UpdateAppointmentRequest) {
 				cache.FlushAll(context.Background())
 
-				now := time.Now()
-				liveAt := now.Add(24 * time.Hour)
-				expireAt := now.Add(30 * 24 * time.Hour)
-
-				cal := db.Calendar{
-					ID:           11,
-					OwnerID:      1,
-					Title:        "Test Calendar",
-					SlotDuration: 30,
-					LiveAt:       liveAt,
-					ExpireAt:     expireAt,
-					StartTime:    540,
-					StopTime:     1020,
-					WeekDays:     []int32{1, 2, 3, 4, 5},
-					CreatedAt:    sql.NullTime{Time: now, Valid: true},
-					UpdatedAt:    sql.NullTime{Time: now, Valid: true},
-				}
-
-				appointment := db.Appointment{
-					ID:         11,
-					CalendarID: cal.ID,
-					BookerID:   1,
-					Title:      "Test Appointment",
-					StartTime:  540,
-					StopTime:   600,
-					Days:       []int32{6},
-					Recurrence: db.RecurrenceTypeWeekly,
-					LiveAt:     liveAt,
-					ExpireAt:   expireAt,
-					CreatedAt:  sql.NullTime{Time: now, Valid: true},
-					UpdatedAt:  sql.NullTime{Time: now, Valid: true},
-				}
-
-				store.EXPECT().GetAppointment(gomock.Any(), appointment.ID).
-					Return(appointment, nil)
-				store.EXPECT().GetCalendar(gomock.Any(), cal.ID).
-					Return(cal, nil)
-				store.EXPECT().ListCalendarAppointments(gomock.Any(), cal.ID).
-					Return([]db.Appointment{}, sql.ErrConnDone)
-
 				newTitle := "Updated Title"
-
-				return &timesensev1.UpdateAppointmentRequest{
-					Id:       appointment.ID,
-					BookerId: appointment.BookerID,
-					Title:    &newTitle,
+				return context.Background(), &timesensev1.UpdateAppointmentRequest{
+					Id:    1,
+					Title: &newTitle,
 				}
 			},
 			checker: func(res *timesensev1.UpdateAppointmentResponse, err error) {
 				require.Error(t, err)
-				require.True(t, strings.Contains(err.Error(), "failed to fetch calendar appointments"))
+				st, ok := status.FromError(err)
+				require.True(t, ok)
+				require.Equal(t, codes.Unauthenticated, st.Code())
 			},
 		},
 	}
@@ -596,6 +573,7 @@ func TestUpdateAppointment(t *testing.T) {
 			defer ctrl.Finish()
 
 			store := mockdb.NewMockStore(ctrl)
+			user := testUserAppointment()
 
 			config := utils.TestConfig()
 			cache := redis.NewClient(&redis.Options{
@@ -604,15 +582,11 @@ func TestUpdateAppointment(t *testing.T) {
 				DB:       0,
 			})
 
-			req := tc.builder(store, cache)
+			ctx, req := tc.builder(store, cache, user)
 
 			handler := NewHandler(config, store, cache)
-			res, err := handler.UpdateAppointmentService(t.Context(), req)
+			res, err := handler.UpdateAppointmentService(ctx, req)
 			tc.checker(res, err)
 		})
 	}
-}
-
-func strPtr(s string) *string {
-	return &s
 }

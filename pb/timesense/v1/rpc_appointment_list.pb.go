@@ -25,11 +25,12 @@ const (
 
 type ListAppointmentsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CalendarId    int64                  `protobuf:"varint,1,opt,name=calendar_id,json=calendarId,proto3" json:"calendar_id,omitempty"`
-	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
-	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=live_at,json=liveAt,proto3" json:"live_at,omitempty"`
-	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expire_at,json=expireAt,proto3" json:"expire_at,omitempty"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=live_at,json=liveAt,proto3,oneof" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expire_at,json=expireAt,proto3,oneof" json:"expire_at,omitempty"`
+	CalendarId    *int64                 `protobuf:"varint,5,opt,name=calendar_id,json=calendarId,proto3,oneof" json:"calendar_id,omitempty"`
+	BookerId      *int64                 `protobuf:"varint,6,opt,name=booker_id,json=bookerId,proto3,oneof" json:"booker_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -64,13 +65,6 @@ func (*ListAppointmentsRequest) Descriptor() ([]byte, []int) {
 	return file_timesense_v1_rpc_appointment_list_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ListAppointmentsRequest) GetCalendarId() int64 {
-	if x != nil {
-		return x.CalendarId
-	}
-	return 0
-}
-
 func (x *ListAppointmentsRequest) GetLimit() int32 {
 	if x != nil {
 		return x.Limit
@@ -97,6 +91,20 @@ func (x *ListAppointmentsRequest) GetExpireAt() *timestamppb.Timestamp {
 		return x.ExpireAt
 	}
 	return nil
+}
+
+func (x *ListAppointmentsRequest) GetCalendarId() int64 {
+	if x != nil && x.CalendarId != nil {
+		return *x.CalendarId
+	}
+	return 0
+}
+
+func (x *ListAppointmentsRequest) GetBookerId() int64 {
+	if x != nil && x.BookerId != nil {
+		return *x.BookerId
+	}
+	return 0
 }
 
 type ListAppointmentsResponse struct {
@@ -163,15 +171,23 @@ var File_timesense_v1_rpc_appointment_list_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_appointment_list_proto_rawDesc = "" +
 	"\n" +
-	"'timesense/v1/rpc_appointment_list.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xe3\x02\n" +
-	"\x17ListAppointmentsRequest\x12(\n" +
-	"\vcalendar_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
-	"calendarId\x12\x1f\n" +
-	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x05limit\x12\x1f\n" +
-	"\x06offset\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\x12;\n" +
-	"\alive_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x06liveAt\x12?\n" +
-	"\texpire_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bexpireAt:^\xbaH[\x1aY\n" +
-	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_at\"}\n" +
+	"'timesense/v1/rpc_appointment_list.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xd5\x03\n" +
+	"\x17ListAppointmentsRequest\x12\x1f\n" +
+	"\x05limit\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x05limit\x12\x1f\n" +
+	"\x06offset\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\x12@\n" +
+	"\alive_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01H\x00R\x06liveAt\x88\x01\x01\x12D\n" +
+	"\texpire_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01H\x01R\bexpireAt\x88\x01\x01\x12-\n" +
+	"\vcalendar_id\x18\x05 \x01(\x03B\a\xbaH\x04\"\x02 \x00H\x02R\n" +
+	"calendarId\x88\x01\x01\x12)\n" +
+	"\tbooker_id\x18\x06 \x01(\x03B\a\xbaH\x04\"\x02 \x00H\x03R\bbookerId\x88\x01\x01:^\xbaH[\x1aY\n" +
+	"\x17expire_at_after_live_at\x12\x1fexpire_at must be after live_at\x1a\x1dthis.expire_at > this.live_atB\n" +
+	"\n" +
+	"\b_live_atB\f\n" +
+	"\n" +
+	"_expire_atB\x0e\n" +
+	"\f_calendar_idB\f\n" +
+	"\n" +
+	"_booker_id\"}\n" +
 	"\x18ListAppointmentsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12-\n" +
@@ -214,6 +230,7 @@ func file_timesense_v1_rpc_appointment_list_proto_init() {
 		return
 	}
 	file_timesense_v1_appointment_proto_init()
+	file_timesense_v1_rpc_appointment_list_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

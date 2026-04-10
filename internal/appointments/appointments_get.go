@@ -8,6 +8,7 @@ import (
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"github.com/MaraSystems/timesense/utils"
+	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -44,14 +45,14 @@ func PBResponse(appointment db.Appointment) *timesensev1.Appointment {
 	}
 }
 
-func (h *Handler) GetCachedAppointmentService(ctx context.Context, id int64) (*db.Appointment, error) {
+func GetCachedAppointmentService(ctx context.Context, store db.Store, cache *redis.Client, id int64) (*db.Appointment, error) {
 	data := &db.Appointment{}
 	key := fmt.Sprintf("appointments:%d", id)
 	loader := func() (any, error) {
-		return h.store.GetAppointment(ctx, id)
+		return store.GetAppointment(ctx, id)
 	}
 
-	if err := utils.LazyLoad(ctx, h.cache, key, data, loader); err != nil {
+	if err := utils.LazyLoad(ctx, cache, key, data, loader); err != nil {
 		return nil, err
 	}
 
@@ -59,7 +60,7 @@ func (h *Handler) GetCachedAppointmentService(ctx context.Context, id int64) (*d
 }
 
 func (h *Handler) GetAppointmentService(ctx context.Context, req *timesensev1.GetAppointmentRequest) (*timesensev1.GetAppointmentResponse, error) {
-	appointment, err := h.GetCachedAppointmentService(ctx, req.GetId())
+	appointment, err := GetCachedAppointmentService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrAppointmentDoesNotExist

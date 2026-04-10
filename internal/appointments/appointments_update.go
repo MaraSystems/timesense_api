@@ -3,8 +3,10 @@ package appointments
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
+	"github.com/MaraSystems/timesense/interceptors"
 	"github.com/MaraSystems/timesense/internal/calendars"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
 	"google.golang.org/grpc/codes"
@@ -12,8 +14,15 @@ import (
 )
 
 func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1.UpdateAppointmentRequest) (*timesensev1.UpdateAppointmentResponse, error) {
-	// Get existing appointment
-	appointment, err := h.store.GetAppointment(ctx, req.Id)
+	user, err := interceptors.UserFromContext(ctx, h.store, h.cache)
+	if err != nil {
+		return nil, status.Error(
+			codes.Unauthenticated,
+			err.Error(),
+		)
+	}
+
+	appointment, err := GetCachedAppointmentService(ctx, h.store, h.cache, req.GetId())
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrAppointmentDoesNotExist
@@ -21,8 +30,7 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
 
-	// Validate booker authorization
-	if appointment.BookerID != req.BookerId {
+	if appointment.BookerID != user.ID {
 		return nil, status.Errorf(codes.PermissionDenied, "not authorized to update this appointment")
 	}
 
@@ -92,7 +100,7 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	if err := ValidateOverlaps(ctx, h.store, h.cache, cal, validateArg); err != nil {
+	if err := ValidateOverlaps(ctx, h.store, h.cache, cal, validateArg, appointment.ID); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
@@ -109,10 +117,20 @@ func (h *Handler) UpdateAppointmentService(ctx context.Context, req *timesensev1
 		ID:         req.Id,
 	}
 
-	updatedAppointment, err := h.store.UpdateAppointment(ctx, arg)
+	var updatedAppointment db.Appointment
+	err = h.store.ExecuteTx(ctx, func(q *db.Queries) error {
+		updatedAppointment, err = h.store.UpdateAppointment(ctx, arg)
+		return err
+	})
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "internal server error: %s", err)
 	}
+
+	key := fmt.Sprintf("calendar:%d:appointments", cal.ID)
+	h.cache.Del(ctx, key)
+
+	key = fmt.Sprintf("appointments:%d", req.Id)
+	h.cache.Del(ctx, key)
 
 	return &timesensev1.UpdateAppointmentResponse{
 		Success: true,

@@ -2,6 +2,7 @@ package appointments
 
 import (
 	"context"
+	"fmt"
 
 	db "github.com/MaraSystems/timesense/db/sqlc"
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -11,10 +12,27 @@ import (
 
 func (h *Handler) ListAppointmentsService(ctx context.Context, req *timesensev1.ListAppointmentsRequest) (*timesensev1.ListAppointmentsResponse, error) {
 	arg := db.ListAppointmentsParams{
-		CalendarID: req.CalendarId,
-		Limit:      req.Limit + 1,
-		Offset:     req.Offset * req.Limit,
+		PageSize:   req.Limit + 1,
+		PageOffset: req.Offset * req.Limit,
 	}
+
+	if req.CalendarId != nil {
+		arg.CalendarID = *req.CalendarId
+	}
+
+	if req.BookerId != nil {
+		arg.BookerID = *req.BookerId
+	}
+
+	if req.LiveAt != nil {
+		arg.LiveAt = req.LiveAt.AsTime()
+	}
+
+	if req.ExpireAt != nil {
+		arg.ExpireAt = req.ExpireAt.AsTime()
+	}
+
+	fmt.Println(arg)
 
 	appointments, err := h.store.ListAppointments(ctx, arg)
 	if err != nil {

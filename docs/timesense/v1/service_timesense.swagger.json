@@ -36,13 +36,6 @@
         },
         "parameters": [
           {
-            "name": "calendarId",
-            "in": "query",
-            "required": false,
-            "type": "string",
-            "format": "int64"
-          },
-          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -69,6 +62,20 @@
             "required": false,
             "type": "string",
             "format": "date-time"
+          },
+          {
+            "name": "calendarId",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "bookerId",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
           }
         ],
         "tags": [
@@ -160,13 +167,6 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string",
-            "format": "int64"
-          },
-          {
-            "name": "bookerId",
-            "in": "query",
-            "required": false,
             "type": "string",
             "format": "int64"
           }
@@ -637,10 +637,6 @@
     "TimeSenseServiceUpdateAppointmentBody": {
       "type": "object",
       "properties": {
-        "bookerId": {
-          "type": "string",
-          "format": "int64"
-        },
         "title": {
           "type": "string"
         },
@@ -895,10 +891,6 @@
       "type": "object",
       "properties": {
         "calendarId": {
-          "type": "string",
-          "format": "int64"
-        },
-        "bookerId": {
           "type": "string",
           "format": "int64"
         },

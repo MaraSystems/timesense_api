@@ -20,11 +20,11 @@ func NewLoggerInterceptor() connect.UnaryInterceptorFunc {
 			code := codes.OK
 			if err != nil {
 				code = status.Code(err)
-				log.Printf("gRPC request - method: %s. duration: %d. code: %d. status: %s.", req.HTTPMethod(), duration, code, err.Error())
+				log.Printf("gRPC request - method: %s. endpoint: %s. duration: %d. code: %d. status: %s.", req.HTTPMethod(), req.Spec().Procedure, duration, code, err.Error())
 				return res, err
 			}
 
-			log.Printf("gRPC request - method: %s. duration: %d. code: %d. status: %s.", req.HTTPMethod(), duration, code, code.String())
+			log.Printf("gRPC request - method: %s. endpoint: %s. duration: %d. code: %d. status: %s.", req.HTTPMethod(), req.Spec().Procedure, duration, code, code.String())
 			return res, err
 		}
 	}

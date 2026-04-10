@@ -26,15 +26,14 @@ const (
 type UpdateAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	BookerId      int64                  `protobuf:"varint,2,opt,name=booker_id,json=bookerId,proto3" json:"booker_id,omitempty"`
-	Title         *string                `protobuf:"bytes,3,opt,name=title,proto3,oneof" json:"title,omitempty"`
-	StartTime     *int32                 `protobuf:"varint,4,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
-	StopTime      *int32                 `protobuf:"varint,5,opt,name=stop_time,json=stopTime,proto3,oneof" json:"stop_time,omitempty"`
-	Days          *Days                  `protobuf:"bytes,6,opt,name=days,proto3,oneof" json:"days,omitempty"`
-	Recurrence    *Recurrence            `protobuf:"varint,7,opt,name=recurrence,proto3,enum=timesense.v1.Recurrence,oneof" json:"recurrence,omitempty"`
-	Months        *Months                `protobuf:"bytes,8,opt,name=months,proto3,oneof" json:"months,omitempty"`
-	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=live_at,json=liveAt,proto3,oneof" json:"live_at,omitempty"`
-	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=expire_at,json=expireAt,proto3,oneof" json:"expire_at,omitempty"`
+	Title         *string                `protobuf:"bytes,2,opt,name=title,proto3,oneof" json:"title,omitempty"`
+	StartTime     *int32                 `protobuf:"varint,3,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
+	StopTime      *int32                 `protobuf:"varint,4,opt,name=stop_time,json=stopTime,proto3,oneof" json:"stop_time,omitempty"`
+	Days          *Days                  `protobuf:"bytes,5,opt,name=days,proto3,oneof" json:"days,omitempty"`
+	Recurrence    *Recurrence            `protobuf:"varint,6,opt,name=recurrence,proto3,enum=timesense.v1.Recurrence,oneof" json:"recurrence,omitempty"`
+	Months        *Months                `protobuf:"bytes,7,opt,name=months,proto3,oneof" json:"months,omitempty"`
+	LiveAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=live_at,json=liveAt,proto3,oneof" json:"live_at,omitempty"`
+	ExpireAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expire_at,json=expireAt,proto3,oneof" json:"expire_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -72,13 +71,6 @@ func (*UpdateAppointmentRequest) Descriptor() ([]byte, []int) {
 func (x *UpdateAppointmentRequest) GetId() int64 {
 	if x != nil {
 		return x.Id
-	}
-	return 0
-}
-
-func (x *UpdateAppointmentRequest) GetBookerId() int64 {
-	if x != nil {
-		return x.BookerId
 	}
 	return 0
 }
@@ -203,24 +195,22 @@ var File_timesense_v1_rpc_appointment_update_proto protoreflect.FileDescriptor
 
 const file_timesense_v1_rpc_appointment_update_proto_rawDesc = "" +
 	"\n" +
-	")timesense/v1/rpc_appointment_update.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xea\x04\n" +
+	")timesense/v1/rpc_appointment_update.proto\x12\ftimesense.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1etimesense/v1/appointment.proto\"\xc4\x04\n" +
 	"\x18UpdateAppointmentRequest\x12\x17\n" +
-	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12$\n" +
-	"\tbooker_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bbookerId\x12\"\n" +
-	"\x05title\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x03H\x00R\x05title\x88\x01\x01\x12.\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\"\n" +
+	"\x05title\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x03H\x00R\x05title\x88\x01\x01\x12.\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\x05B\n" +
+	"start_time\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x01R\tstartTime\x88\x01\x01\x12,\n" +
-	"\tstop_time\x18\x05 \x01(\x05B\n" +
+	"\tstop_time\x18\x04 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xa0\v(\x00H\x02R\bstopTime\x88\x01\x01\x12+\n" +
-	"\x04days\x18\x06 \x01(\v2\x12.timesense.v1.DaysH\x03R\x04days\x88\x01\x01\x12=\n" +
+	"\x04days\x18\x05 \x01(\v2\x12.timesense.v1.DaysH\x03R\x04days\x88\x01\x01\x12=\n" +
 	"\n" +
-	"recurrence\x18\a \x01(\x0e2\x18.timesense.v1.RecurrenceH\x04R\n" +
+	"recurrence\x18\x06 \x01(\x0e2\x18.timesense.v1.RecurrenceH\x04R\n" +
 	"recurrence\x88\x01\x01\x121\n" +
-	"\x06months\x18\b \x01(\v2\x14.timesense.v1.MonthsH\x05R\x06months\x88\x01\x01\x12B\n" +
-	"\alive_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\x06R\x06liveAt\x88\x01\x01\x12F\n" +
-	"\texpire_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\aR\bexpireAt\x88\x01\x01B\b\n" +
+	"\x06months\x18\a \x01(\v2\x14.timesense.v1.MonthsH\x05R\x06months\x88\x01\x01\x12B\n" +
+	"\alive_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\x06R\x06liveAt\x88\x01\x01\x12F\n" +
+	"\texpire_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01H\aR\bexpireAt\x88\x01\x01B\b\n" +
 	"\x06_titleB\r\n" +
 	"\v_start_timeB\f\n" +
 	"\n" +

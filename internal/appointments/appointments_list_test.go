@@ -42,12 +42,12 @@ func TestListAppointments(t *testing.T) {
 
 				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
 					CalendarID: calendarID,
-					Limit:      limit + 1,
-					Offset:     offset * limit,
+					PageSize:   limit + 1,
+					PageOffset: offset * limit,
 				}).Return(appointments, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
-					CalendarId: calendarID,
+					CalendarId: &calendarID,
 					Limit:      limit,
 					Offset:     offset,
 					LiveAt:     timestamppb.New(now),
@@ -72,12 +72,12 @@ func TestListAppointments(t *testing.T) {
 
 				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
 					CalendarID: calendarID,
-					Limit:      limit + 1,
-					Offset:     offset * limit,
+					PageSize:   limit + 1,
+					PageOffset: offset * limit,
 				}).Return([]db.Appointment{}, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
-					CalendarId: calendarID,
+					CalendarId: &calendarID,
 					Limit:      limit,
 					Offset:     offset,
 					LiveAt:     timestamppb.New(now),
@@ -103,12 +103,12 @@ func TestListAppointments(t *testing.T) {
 
 				store.EXPECT().ListAppointments(gomock.Any(), db.ListAppointmentsParams{
 					CalendarID: calendarID,
-					Limit:      limit + 1,
-					Offset:     offset * limit,
+					PageSize:   limit + 1,
+					PageOffset: offset * limit,
 				}).Return(appointments, nil)
 
 				return &timesensev1.ListAppointmentsRequest{
-					CalendarId: calendarID,
+					CalendarId: &calendarID,
 					Limit:      limit,
 					Offset:     offset,
 					LiveAt:     timestamppb.New(now),
@@ -135,7 +135,7 @@ func TestListAppointments(t *testing.T) {
 					Return(nil, sql.ErrConnDone)
 
 				return &timesensev1.ListAppointmentsRequest{
-					CalendarId: calendarID,
+					CalendarId: &calendarID,
 					Limit:      limit,
 					Offset:     offset,
 					LiveAt:     timestamppb.New(now),

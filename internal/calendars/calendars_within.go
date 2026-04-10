@@ -17,7 +17,7 @@ func (h *Handler) ListCalendarsInRangeService(ctx context.Context, req *timesens
 		StartTime:  req.StartTime,
 		StopTime:   req.StopTime,
 		PageSize:   req.Limit + 1,
-		PageOffset: req.Offset * req.Limit,
+		PageOffset: req.Offset,
 	}
 
 	calendars, err := h.store.ListCalendarsWithinRange(ctx, arg)
@@ -26,13 +26,11 @@ func (h *Handler) ListCalendarsInRangeService(ctx context.Context, req *timesens
 	}
 
 	calendarResponse := []*timesensev1.Calendar{}
-	next := false
+	next := len(calendars) > int(req.Limit)
 	for i, c := range calendars {
-		if i > int(req.Limit) {
-			next = true
+		if i == int(req.Limit) {
 			break
 		}
-
 		calendarResponse = append(calendarResponse, PBResponse(c))
 	}
 

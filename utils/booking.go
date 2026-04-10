@@ -1,6 +1,9 @@
 package utils
 
 import (
+	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	timesensev1 "github.com/MaraSystems/timesense/pb/timesense/v1"
@@ -8,18 +11,99 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+func ParseTime(value int32) (hours int32, minutes int32) {
+	hours = value / 60
+	minutes = value % 60
+	return
+}
+
+func ValidateDayTime(value int32) error {
+	if value < 0 {
+		return fmt.Errorf("time must be non-negative, got: %d", value)
+	}
+
+	hours, minutes := ParseTime(value)
+	if hours > 24 {
+		return fmt.Errorf("time must have atmost 24 hours, got: %d", hours)
+	}
+
+	if minutes > 60 {
+		return fmt.Errorf("time must have atmost 60 minutes, got: %d", minutes)
+	}
+
+	return nil
+}
+
+func NewSpec(minute int32, hour int32, days, months []int32, dayType string) string {
+	var dayStrings []string
+	for _, n := range days {
+		dayStrings = append(dayStrings, strconv.Itoa(int(n)))
+	}
+
+	weekDaysSpec := "*"
+	monthDaysSpec := "*"
+	monthSpec := "*"
+
+	if len(months) > 0 {
+		var monthStrings []string
+		for _, n := range months {
+			monthStrings = append(monthStrings, strconv.Itoa(int(n)))
+		}
+		monthSpec = strings.Join(monthStrings, ",")
+	}
+
+	switch dayType {
+	case "weekly":
+		weekDaysSpec = strings.Join(dayStrings, ",")
+	default:
+		monthDaysSpec = strings.Join(dayStrings, ",")
+	}
+
+	return fmt.Sprintf("%d %d %s %s %s", minute, hour, monthDaysSpec, monthSpec, weekDaysSpec)
+}
+
+func SpecToSchedule(spec string) (cron.Schedule, error) {
+	parser := cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
+	schedule, err := parser.Parse(spec)
+	if err != nil {
+		err = fmt.Errorf("failed to parse booked spec: %s", err)
+		return nil, err
+	}
+	return schedule, nil
+}
+
+func SpecSlots(spec string, startTime, stopTime int32, liveAt, expireAt time.Time) ([]string, error) {
+	schedule, err := SpecToSchedule(spec)
+	if err != nil {
+		return nil, err
+	}
+
+	midnight := time.Date(liveAt.Year(), liveAt.Month(), liveAt.Day(), 0, 0, 0, 0, liveAt.Location())
+	next := schedule.Next(midnight)
+	slots := []string{}
+
+	for next.Before(expireAt) {
+		date := next.Unix()
+		fmt.Println(startTime, stopTime, next)
+		slots = append(slots, fmt.Sprintf("%d-%d", date+int64(startTime), date+int64(stopTime)))
+		next = schedule.Next(next)
+	}
+
+	return slots, nil
+}
+
 func IsBooked(s cron.Schedule, date time.Time, slotStart, slotStop int32) bool {
 	// Get the next occurrence from just before midnight on the slot's date
 	midnight := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
-	bookedTime := s.Next(midnight.Add(-1 * time.Second))
+	nextBookedDay := s.Next(midnight.Add(-1 * time.Second))
 
 	// Check if the booking is on the same date
-	if bookedTime.Year() != date.Year() || bookedTime.Month() != date.Month() || bookedTime.Day() != date.Day() {
+	if nextBookedDay.Year() != date.Year() || nextBookedDay.Month() != date.Month() || nextBookedDay.Day() != date.Day() {
 		return false
 	}
 
 	// Convert booking time to minutes from midnight
-	bookedMinutes := int32(bookedTime.Hour()*60 + bookedTime.Minute())
+	bookedMinutes := int32(nextBookedDay.Hour()*60 + nextBookedDay.Minute())
 
 	// Check if booking time falls within slot's time range
 	if bookedMinutes >= slotStart && bookedMinutes < slotStop {
@@ -62,7 +146,8 @@ func GetOccurrences(
 
 	duration := stopTime - startTime
 	numDailySlots := duration / slotDuration
-	next = schedule.Next(liveAt)
+	midnight := time.Date(liveAt.Year(), liveAt.Month(), liveAt.Day(), 0, 0, 0, 0, liveAt.Location())
+	next = schedule.Next(midnight.Add(-1 * time.Second))
 
 	for next.Before(expireAt) {
 		for i := range numDailySlots {
